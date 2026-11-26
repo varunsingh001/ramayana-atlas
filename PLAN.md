@@ -190,6 +190,9 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
   - Hills now come from **local prominence** (hex elevation minus its neighbourhood mean), not just absolute height, so the Aravalli, Vindhya, Satpura and Eastern Ghats show up.
   - Removed the sea labels (Arabian Sea, Bay of Bengal, Indian Ocean). Vindhya uses the normal range style.
   - Modern typography: self-hosted **Inter** (`@fontsource-variable/inter`, `src/fonts.ts`) for map labels, pins, tokens and UI, with lighter halos. Canvas text waits for `fontsReady()`.
+  - Richer tile art: inset bevel per hex, twin-peak mountains with snow caps and shadow faces, layered shaded hill mounds, clusters of 7 two-tone trees, grass tufts, dunes, plains specks. Hill threshold lowered (prominence > 80 m).
+  - Gotcha: never set `app.stage.eventMode = 'static'`. Pixi then resolves all descendants as stage hits and pins stop receiving taps. Empty-map clicks are detected with a DOM `pointerup` listener instead.
+  - `?debug` exposes `window.__yatra` (app, camera, engine, content, popup) for automated tests.
 - Testing note: headless `--screenshot` is unreliable with WebGL. Use a CDP driver that waits for `body[data-ready]` (the scratch `shot.mjs` pattern). Ready time is about 2 s even on software WebGL.
 
 ### Session 6: Content, part 2
@@ -199,7 +202,9 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 
 ### Session 7: Timeline, explore mode and polish
 - [ ] Kanda-segmented timeline scrubber
-- [ ] Click a location to list its events; character path filter
+- [x] Click a location to see a details popup (modern site, confidence, note, other traditions, its events with jump links); `ui/placePopup.ts`. Pulled forward.
+- [x] **Card** toggle in the control bar hides or shows the story card, and the map re-centres. Pulled forward.
+- [ ] Character path filter
 - [ ] "About sources and dating" panel; mobile touch controls; keyboard (←/→/space)
 - [ ] The About panel credits the map sources and states that the India boundary follows the Government of India depiction
 - [ ] Deep links `#event=<id>`

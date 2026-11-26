@@ -95,7 +95,7 @@ export function hexDistance(a: Axial, b: Axial): number {
 }
 
 /** Flat [x0,y0,x1,y1,...] corners of a pointy-top hex centred at (x,y). */
-export function hexCorners(x: number, y: number, size = MAP.hexSize): number[] {
+export function hexCorners(x: number, y: number, size: number = MAP.hexSize): number[] {
   const pts: number[] = [];
   for (let i = 0; i < 6; i++) {
     const a = (Math.PI / 180) * (60 * i - 30);

@@ -8,7 +8,7 @@
   <style>
     :root {
       --parchment: #f6ecd6; --ink: #2a1d0e; --muted: #6b5a40; --rule: #d9c39a; --accent: #b5541b;
-      --panel-w: 360px; --gap: 16px;
+      --panel-w: 380px; --gap: 16px;
       --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2a45; color: #f3ead7; font-family: var(--font); -webkit-font-smoothing: antialiased; }
@@ -60,8 +60,34 @@
     #controls svg { width: 16px; height: 16px; fill: currentColor; }
     #btn-play .i-pause, #btn-play.playing .i-play { display: none; }
     #btn-play.playing .i-pause { display: block; }
-    #btn-fog { width: auto !important; padding: 0 8px !important; font: 500 12px var(--font); }
-    #btn-fog[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+    #controls .text-btn { width: auto; padding: 0 8px; font: 500 12px var(--font); white-space: nowrap; }
+    #controls .text-btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+    body.card-hidden #card { display: none; }
+
+    /* ---- place popup ---- */
+    #place-pop {
+      position: fixed; left: 0; top: 0; z-index: 5; width: 290px; max-height: 60vh; overflow-y: auto; box-sizing: border-box;
+      padding: 14px 16px; background: var(--parchment); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.5); font-size: 13.5px; line-height: 1.5;
+    }
+    #place-pop .head { display: flex; align-items: start; gap: 8px; }
+    #place-pop h3 { flex: 1; margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    #place-pop .close { flex: none; width: 28px; height: 28px; margin: -4px -6px 0 0; font: 20px/1 var(--font); color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+    #place-pop .close:hover { background: rgba(0,0,0,.06); }
+    #place-pop .meta { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+    #place-pop .note { margin: 8px 0; }
+    #place-pop .alt { margin: 6px 0; font-size: 12.5px; color: var(--muted); }
+    #place-pop .sub { margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+    #place-pop .events { list-style: none; margin: 6px 0 0; padding: 0; }
+    #place-pop .events button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 6px 8px; margin: 2px 0; text-align: left; font: 500 13px var(--font); color: var(--ink); background: #fff8e8; border: 1px solid var(--rule); border-radius: 7px; cursor: pointer; }
+    #place-pop .events button:hover { border-color: var(--accent); }
+    #place-pop .events .num { flex: none; min-width: 20px; font-size: 11px; font-weight: 700; color: var(--accent); }
+    #place-pop .events .k { margin-left: auto; flex: none; font-size: 11px; color: var(--muted); }
+    #place-pop .conf { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; white-space: nowrap; }
+    #place-pop .conf.widely-accepted { color: #2b7a3d; }
+    #place-pop .conf.traditional { color: #8a5a00; }
+    #place-pop .conf.speculative { color: #8a4b6b; border-style: dashed; }
+    #place-pop button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     #progress { flex: 1; height: 6px; background: rgba(243,234,215,.18); border-radius: 3px; overflow: hidden; min-width: 30px; }
     #progress-fill { height: 100%; width: 0; background: #ffb347; transition: width .4s; }
     #counter { flex: none; font-size: 12px; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -71,7 +97,9 @@
       #title { font-size: 17px; }
       #card { top: auto; left: var(--gap); right: var(--gap); width: auto; bottom: calc(64px + env(safe-area-inset-bottom)); max-height: 42vh; padding: 14px 16px; font-size: 14px; }
       #card h2 { font-size: 20px; }
-      #controls { left: var(--gap); right: var(--gap); width: auto; }
+      #controls { left: var(--gap); right: var(--gap); width: auto; gap: 4px; }
+      #controls button { width: 32px; height: 32px; }
+      #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); width: auto; max-height: 50vh; }
     }
     @media (prefers-reduced-motion: reduce) { #progress-fill { transition: none; } }
   </style>
@@ -88,8 +116,10 @@
     <button id="btn-next" aria-label="Next event"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12l8-6z"/></svg></button>
     <div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
     <span id="counter"></span>
-    <button id="btn-fog" aria-pressed="true" title="Fog of war: hide places the story has not reached yet">Fog</button>
+    <button id="btn-fog" class="text-btn" aria-pressed="true" title="Fog of war: hide places the story has not reached yet">Fog</button>
+    <button id="btn-card" class="text-btn" aria-pressed="true" title="Hide the story card">Card</button>
   </nav>
+  <section id="place-pop" role="dialog" aria-label="Place details" hidden></section>
   <div id="loading">Unrolling the map of Bharata…</div>
   <script type="module" src="/src/main.ts"></script>
 </body>

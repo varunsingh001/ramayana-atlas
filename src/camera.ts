@@ -10,6 +10,9 @@ const MAX_ZOOM = 4;
  */
 export class Camera {
   insets = { right: 0, bottom: 0 };
+  /** True if the current/last pointer gesture moved the map (so it was a drag, not a click). */
+  dragged = false;
+  private downAt = { x: 0, y: 0 };
   private pointers = new Map<number, { x: number; y: number }>();
   private pinchDist = 0;
   private anim: Tween | null = null;
@@ -30,6 +33,11 @@ export class Camera {
   get zoom(): number { return this.world.scale.x; }
   private get viewW(): number { return Math.max(100, this.canvas.clientWidth - this.insets.right); }
   private get viewH(): number { return Math.max(100, this.canvas.clientHeight - this.insets.bottom); }
+
+  /** World → screen (canvas CSS px). */
+  toScreen(wx: number, wy: number): { x: number; y: number } {
+    return { x: this.world.x + wx * this.zoom, y: this.world.y + wy * this.zoom };
+  }
 
   /** Screen (canvas CSS px) → world coordinates. */
   toWorld(sx: number, sy: number): { x: number; y: number } {
@@ -84,6 +92,8 @@ export class Camera {
     this.stop();
     this.canvas.setPointerCapture(e.pointerId);
     this.pointers.set(e.pointerId, this.local(e));
+    if (this.pointers.size === 1) { this.dragged = false; this.downAt = this.local(e); }
+    else this.dragged = true; // multi-touch is never a click
     if (this.pointers.size === 2) this.pinchDist = this.currentPinch().dist;
   };
 
@@ -91,6 +101,7 @@ export class Camera {
     const prev = this.pointers.get(e.pointerId);
     if (!prev) return;
     const p = this.local(e);
+    if (Math.hypot(p.x - this.downAt.x, p.y - this.downAt.y) > 6) this.dragged = true;
     if (this.pointers.size === 1) {
       this.world.x += p.x - prev.x;
       this.world.y += p.y - prev.y;

@@ -5,6 +5,7 @@ import { addLocationPins } from './story/pins.ts';
 import { TokenLayer } from './story/tokens.ts';
 import { StoryEngine } from './story/engine.ts';
 import { StoryUI } from './ui/storyUI.ts';
+import { PlacePopup } from './ui/placePopup.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
 import { LabelLayer, addGeoLabels, addRiverLabels } from './map/labels.ts';
 import { BoundaryLayer, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
@@ -28,7 +29,12 @@ async function main(): Promise<void> {
   const labels = new LabelLayer();
   addRiverLabels(labels, map.rivers);
   addGeoLabels(labels, geoLabels);
-  addLocationPins(labels, content.locations.values());
+  let popup: PlacePopup | undefined; // created below, once the camera and engine exist
+  let pinTapped = false;
+  addLocationPins(labels, content.locations.values(), loc => {
+    pinTapped = true;
+    if (!camera.dragged) popup?.open(loc);
+  });
   const fog = new Fog();
   fog.visible = false;
   const tokens = new TokenLayer(content.characters);
@@ -40,12 +46,24 @@ async function main(): Promise<void> {
   const camera = new Camera(world, app.canvas);
   const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera });
   new StoryUI(content, engine, camera);
+  popup = new PlacePopup(content, engine, camera);
+
+  // A click on empty map closes the place popup. (Don't make the stage 'static' for this: Pixi then
+  // resolves every descendant as a stage hit and the pins stop receiving taps.) Checked after Pixi's
+  // own pointerup handling so a pin tap in the same gesture wins.
+  app.canvas.addEventListener('pointerup', () => {
+    setTimeout(() => {
+      if (!pinTapped && !camera.dragged) popup?.close();
+      pinTapped = false;
+    }, 0);
+  });
 
   app.ticker.add(() => {
     const z = camera.zoom;
     labels.update(z);
     boundaries.update(z);
     tokens.update(z);
+    if (popup?.isOpen) popup.update();
   });
 
   // Start view. URL hash: #event=<id> jumps to an event; #@lon,lat,zoom centres the map (debug).
@@ -64,7 +82,10 @@ async function main(): Promise<void> {
     }
   }
 
-  if (new URLSearchParams(location.search).has('debug')) enableDebugHud(app, world, camera, map.terrain);
+  if (new URLSearchParams(location.search).has('debug')) {
+    enableDebugHud(app, world, camera, map.terrain);
+    (window as unknown as Record<string, unknown>).__yatra = { app, camera, engine, content, lonLatToPixel, popup }; // test hook
+  }
   document.body.dataset.ready = '1'; // signal for automated screenshots
 }
 

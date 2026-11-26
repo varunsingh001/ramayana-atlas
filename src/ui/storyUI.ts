@@ -23,6 +23,7 @@ export class StoryUI {
     play: document.getElementById('btn-play') as HTMLButtonElement,
     next: document.getElementById('btn-next') as HTMLButtonElement,
     fog: document.getElementById('btn-fog') as HTMLButtonElement,
+    card: document.getElementById('btn-card') as HTMLButtonElement,
   };
   private lastIndex = NaN;
   private content: Content;
@@ -38,6 +39,13 @@ export class StoryUI {
     this.btn.play.onclick = () => engine.togglePlay();
     this.btn.next.onclick = () => { engine.pause(); engine.next(); };
     this.btn.fog.onclick = () => engine.setFog(!engine.fogEnabled);
+    this.btn.card.onclick = () => {
+      const hidden = document.body.classList.toggle('card-hidden');
+      this.btn.card.setAttribute('aria-pressed', String(!hidden));
+      this.btn.card.title = hidden ? 'Show the story card' : 'Hide the story card';
+      this.updateInsets();
+      engine.reframe();
+    };
 
     window.addEventListener('keydown', e => {
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
@@ -61,7 +69,7 @@ export class StoryUI {
       this.card.replaceChildren(...(engine.current ? this.eventCard(engine.current) : this.introCard()));
       this.card.scrollTop = 0;
     }
-    this.counter.textContent = i < 0 ? `${n} events` : `${i + 1} / ${n}`;
+    this.counter.textContent = `${i + 1} / ${n}`;
     this.fill.style.width = `${((i + 1) / n) * 100}%`;
     this.btn.first.disabled = this.btn.prev.disabled = i < 0;
     this.btn.next.disabled = engine.isLast;
@@ -73,8 +81,12 @@ export class StoryUI {
 
   /** Tell the camera which part of the screen the card covers. */
   private updateInsets(): void {
-    const r = this.card.getBoundingClientRect();
     const mobile = window.matchMedia('(max-width: 760px)').matches;
+    if (document.body.classList.contains('card-hidden')) {
+      this.camera.insets = { right: 0, bottom: mobile ? 64 : 0 };
+      return;
+    }
+    const r = this.card.getBoundingClientRect();
     this.camera.insets = mobile
       ? { right: 0, bottom: Math.max(0, window.innerHeight - r.top) }
       : { right: Math.max(0, window.innerWidth - r.left + 8), bottom: 0 };
@@ -85,11 +97,10 @@ export class StoryUI {
     begin.onclick = () => this.engine.play();
     const total = this.content.events.length;
     return [
-      el('div', 'kanda', 'An illustrated journey'),
       el('h2', '', 'Ramayana Yatra'),
       el('p', 'text', 'Follow Rama, Sita and Lakshmana across the map of Bharata: from Ayodhya on the Sarayu, through the forests of Dandaka, to Lanka across the sea. Each step of the story happens at a real place you can explore.'),
       begin,
-      el('p', 'hint', `${total} events so far. Use ← → to step, Space to play or pause. Drag to pan, scroll or pinch to zoom.`),
+      el('p', 'hint', `${total} events so far. Use ← → to step, Space to play or pause. Drag to pan, scroll or pinch to zoom. Click any place on the map for its details.`),
       el('p', 'src', 'Places follow living tradition and are marked by confidence. The text gives an order of events, not calendar dates. Primary source: the Valmiki Ramayana.'),
     ];
   }

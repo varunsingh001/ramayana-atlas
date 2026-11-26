@@ -386,7 +386,7 @@ def main() -> None:
     # Hills by local prominence, so old low ranges (Aravalli, Vindhya, Satpura, Eastern Ghats) show up,
     # not just high ground. prominence = hex mean elevation minus the mean of its ~3-hex neighbourhood.
     prom = emean - box_mean(np.maximum(emean, 0), 3)
-    t[lm & (((prom > 110) & (emean > 250)) | ((estd > 110) & (emean > 350)) | (emean > 1000))] = HILLS
+    t[lm & (((prom > 80) & (emean > 200)) | ((estd > 90) & (emean > 300)) | (emean > 900))] = HILLS
     t[lm & ((emean > 2200) | ((emean > 1300) & (estd > 450)))] = MOUNTAINS
     t[lm & ((emean > 5300) | (emax > 6800))] = SNOW
     t = despeckle(t, is_land)

@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import { lonLatToPixel } from '../hex.ts';
 import type { LabelLayer } from '../map/labels.ts';
 import type { Location } from './content.ts';
@@ -6,8 +6,11 @@ import { FONT } from '../fonts.ts';
 
 const TIER_MIN_ZOOM = { 1: 0, 2: 0.55, 3: 1.6 } as const;
 
-/** Location pins: filled = widely accepted, ringed = traditional, hollow = speculative. */
-export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>): void {
+/**
+ * Location pins: filled = widely accepted, ringed = traditional, hollow = speculative.
+ * Pin and label are clickable; onSelect receives the location.
+ */
+export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>, onSelect: (loc: Location) => void): void {
   for (const loc of locations) {
     const pin = new Container();
     pin.position.copyFrom(lonLatToPixel(loc.lon, loc.lat));
@@ -29,6 +32,17 @@ export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>
     else if (loc.labelSide === 'below') label.position.set(-label.width / 2, 6);
     else label.position.set(8, -8);
     pin.addChild(label);
+
+    // generous hit area covering the pin and its label
+    const b = label.getLocalBounds();
+    const x0 = Math.min(-9, label.x + b.x - 3), y0 = Math.min(-9, label.y + b.y - 3);
+    const x1 = Math.max(9, label.x + b.x + b.width + 3), y1 = Math.max(9, label.y + b.y + b.height + 3);
+    pin.hitArea = new Rectangle(x0, y0, x1 - x0, y1 - y0);
+    pin.eventMode = 'static';
+    pin.cursor = 'pointer';
+    pin.label = loc.name;
+    pin.on('pointertap', e => { e.stopPropagation(); onSelect(loc); });
+
     layer.add(pin, TIER_MIN_ZOOM[loc.tier]);
   }
 }
