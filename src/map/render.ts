@@ -130,9 +130,9 @@ export class BoundaryLayer extends Container {
     traceBorders();
     g.stroke({ width: 1.9 * px, color: 0x555555, join: 'round', cap: 'round' });
     for (const r of this.rings) g.poly(r);
-    g.stroke({ width: 5 * px, color: 0x3b1d00, alpha: 0.55, join: 'round' });
+    g.stroke({ width: 5 * px, color: 0x3b1d00, alpha: 0.3, join: 'round' });
     for (const r of this.rings) g.poly(r);
-    g.stroke({ width: 2.75 * px, color: 0xff9933, join: 'round' });
+    g.stroke({ width: 2.75 * px, color: 0xff9933, alpha: 0.7, join: 'round' });
   }
 }
 
