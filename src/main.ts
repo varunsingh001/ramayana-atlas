@@ -1,7 +1,7 @@
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { WORLD_W, WORLD_H, axialToPixel, axialToOffset, inBounds, lonLatToPixel, pixelToAxial, pixelToLonLat, tileIndex } from './hex.ts';
-import { buildPlaceholderTerrain } from './map/placeholder.ts';
-import { createHoverMarker, renderTerrain } from './map/render.ts';
+import { loadMap } from './map/mapData.ts';
+import { createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
 import { Camera } from './camera.ts';
 
@@ -20,9 +20,10 @@ async function main(): Promise<void> {
   await app.init({ resizeTo: window, background: 0x0d2a45, antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
   document.getElementById('app')!.appendChild(app.canvas);
 
-  const tiles = buildPlaceholderTerrain();
+  const map = await loadMap();
+  const tiles = map.terrain;
   const world = new Container();
-  world.addChild(renderTerrain(tiles));
+  world.addChild(renderTerrain(tiles), renderRivers(map.rivers));
 
   const hover = createHoverMarker();
   world.addChild(hover);
@@ -41,8 +42,15 @@ async function main(): Promise<void> {
   app.stage.addChild(world);
 
   const camera = new Camera(world, app.canvas);
-  camera.fit(WORLD_W, WORLD_H);
-  window.addEventListener('resize', () => camera.fit(WORLD_W, WORLD_H));
+  // Optional view from URL: #@lon,lat,zoom  (e.g. #@79.5,9.3,2)
+  const view = /^#@(-?[\d.]+),(-?[\d.]+),([\d.]+)$/.exec(location.hash);
+  if (view) {
+    const p = lonLatToPixel(+view[1], +view[2]);
+    camera.centerOn(p.x, p.y, +view[3]);
+  } else {
+    camera.fit(WORLD_W, WORLD_H);
+    window.addEventListener('resize', () => camera.fit(WORLD_W, WORLD_H));
+  }
 
   // Keep pins a constant on-screen size regardless of zoom.
   app.ticker.add(() => {

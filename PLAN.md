@@ -146,10 +146,17 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - Notes: the grid is 145×179 (~26k hexes, 0.22° each). `src/map/placeholder.ts` is throwaway; Session 2 replaces it with `map.json`, keeping the `Terrain` ids in `src/map/terrain.ts`. A debug HUD (bottom left) shows lat/lon, terrain and hex under the cursor.
 
 ### Session 2: Real geography pipeline
-- [ ] Download Natural Earth (10m land, rivers, lakes) and ETOPO1 into `tools/raw/`
-- [ ] `build_map.py`: classify hexes, rasterize rivers to edges, emit `map.json`
-- [ ] Renderer draws terrain colors, rivers and mountain glyphs
-- **Done when:** India and Sri Lanka are recognizable, with the Ganga, Godavari, Himalaya and Vindhya visible
+- [x] Download Natural Earth (10m land, minor islands, rivers) and ETOPO1 into `tools/raw/` (`tools/fetch_data.sh`)
+- [x] `build_map.py`: classify hexes, emit `map.json` (`uv run tools/build_map.py`, ~13s)
+- [x] Renderer draws terrain colors, rivers and mountain/hill/forest glyphs
+- **Done when:** India and Sri Lanka are recognizable, with the Ganga, Godavari, Himalaya and Vindhya visible ✅
+- Notes:
+  - **Change from plan:** rivers are smooth simplified polylines, not hex edges. They look better and the story has no river-crossing mechanic. 35 rivers carry epic names (Sarayu = Ghaghara, Pampa = Tungabhadra).
+  - Biomes (forest/desert/grassland) come from hand-drawn polygons in `BIOMES` in `build_map.py`; edit them there. Elevation rules (hills/mountains/snow) override biomes.
+  - `FORCE_LAND` keeps story-critical tiny islands (Rameswaram/Pamban) as land.
+  - `map.json` is committed (112 KB) so deploys don't need the raw data.
+  - Debug view via URL: `#@lon,lat,zoom`, e.g. `#@79.5,9.3,2.2`.
+  - Polish for Session 3: Tibet's snow is patchy and noisy; there's no relief shading yet.
 
 ### Session 3: Art pass
 - [ ] Flat hex tileset (SVG → atlas), forest/hill/mountain glyphs, coastline shading
