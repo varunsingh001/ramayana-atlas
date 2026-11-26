@@ -35,6 +35,10 @@ export interface StoryEvent {
   carry?: { char: string; item: 'mountain' };
   /** Something supernatural happens: shown with a sparkle effect. */
   magic?: boolean;
+  /** A festival moment (Diwali): diyas are lit around the location. */
+  celebrate?: boolean;
+  /** Photo for this event's card (overrides the location's photo). */
+  image?: PlaceImage;
 }
 
 export interface Content {

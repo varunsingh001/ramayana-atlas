@@ -189,7 +189,7 @@ export class StoryEngine {
     tokens.setTrails(s.trails, s.bridges);
     tokens.setCarry(this.events[this.index]?.carry?.char ?? null);
     const cur = this.events[this.index];
-    this.d.sparkles.setAura(cur?.magic ? [this.loc(cur.location)] : null);
+    this.d.sparkles.setAura((cur?.magic || cur?.celebrate) ? [this.loc(cur.location)] : null);
 
     fog.clear();
     for (let k = 0; k <= this.index; k++) {
@@ -228,7 +228,7 @@ export class StoryEngine {
     tokens.setCarry(e.carry?.char ?? null);
     const { sparkles } = this.d;
     sparkles.setAura(null);
-    if (e.magic) sparkles.burst(this.loc(e.location), 24, 40);
+    if (e.magic || e.celebrate) sparkles.burst(this.loc(e.location), 24, 40);
 
     fog.reveal(this.loc(e.location), REVEAL_AT_LOCATION);
     fog.commit();

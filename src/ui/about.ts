@@ -20,10 +20,12 @@ export function setupAbout(content: Content): void {
     const close = h('button', { class: 'close', type: 'button', 'aria-label': 'Close' }, '×');
     close.onclick = () => dlg.close();
 
-    const photos = [...content.locations.values()].filter(l => l.image).map(l => {
-      const im = l.image!;
-      return h('li', null, `${l.name}: ${im.credit}, `, a(im.license, im.licenseUrl), ', via ', a('Wikimedia Commons', im.sourceUrl), im.changes ? ` (${im.changes})` : '');
-    });
+    const credited = [
+      ...[...content.locations.values()].filter(l => l.image).map(l => ({ name: l.name, im: l.image! })),
+      ...content.events.filter(e => e.image).map(e => ({ name: e.title, im: e.image! })),
+    ];
+    const photos = credited.map(({ name, im }) =>
+      h('li', null, `${name}: ${im.credit}, `, a(im.license, im.licenseUrl), ', via ', a('Wikimedia Commons', im.sourceUrl), im.changes ? ` (${im.changes})` : ''));
 
     const legend = (cls: string, label: string, text: string) =>
       h('li', null, h('span', { class: 'legend' }, h('span', { class: `pin ${cls}` }), h('b', null, label)), ` — ${text}`);

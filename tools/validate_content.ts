@@ -19,6 +19,14 @@ const map = load('map.json');
 const terrain = Buffer.from(map.terrain, 'base64');
 if (terrain.length !== COLS * ROWS) err('map.json does not match the hex grid');
 
+/** Photos must be openly licensed and fully attributed, and the file must exist. */
+function checkImage(where: string, im: any): void {
+  for (const f of ['src', 'alt', 'caption', 'credit', 'license', 'licenseUrl', 'sourceUrl']) if (!im[f]) err(`${where}: image.${f} is required (attribution)`);
+  for (const f of ['licenseUrl', 'sourceUrl']) if (im[f] && !/^https:\/\//.test(im[f])) err(`${where}: image.${f} must be https`);
+  if (!(im.width > 0 && im.height > 0)) err(`${where}: image width/height required (prevents layout shift)`);
+  if (im.src && !existsSync(new URL(`../public/${im.src}`, import.meta.url))) err(`${where}: image file public/${im.src} not found`);
+}
+
 function uniqueIds(kind: string, items: { id: string }[]): Map<string, any> {
   const m = new Map<string, any>();
   for (const it of items) {
@@ -37,13 +45,7 @@ for (const l of locations) {
   if (!['widely-accepted', 'traditional', 'speculative'].includes(l.confidence)) err(`${where}: bad confidence ${l.confidence}`);
   if (![1, 2, 3].includes(l.tier)) err(`${where}: tier must be 1, 2 or 3`);
   if (l.labelSide !== undefined && !['right', 'left', 'below'].includes(l.labelSide)) err(`${where}: bad labelSide ${l.labelSide}`);
-  if (l.image) {
-    const im = l.image;
-    for (const f of ['src', 'alt', 'caption', 'credit', 'license', 'licenseUrl', 'sourceUrl']) if (!im[f]) err(`${where}: image.${f} is required (attribution)`);
-    for (const f of ['licenseUrl', 'sourceUrl']) if (im[f] && !/^https:\/\//.test(im[f])) err(`${where}: image.${f} must be https`);
-    if (!(im.width > 0 && im.height > 0)) err(`${where}: image width/height required (prevents layout shift)`);
-    if (im.src && !existsSync(new URL(`../public/${im.src}`, import.meta.url))) err(`${where}: image file public/${im.src} not found`);
-  }
+  if (l.image) checkImage(where, l.image);
   if (!(l.lon >= MAP.lon0 && l.lon <= MAP.lon1 && l.lat >= MAP.lat0 && l.lat <= MAP.lat1)) {
     err(`${where}: ${l.lat},${l.lon} is outside the map`);
     continue;
@@ -112,6 +114,8 @@ events.forEach((e: any, i: number) => {
     usedLocs.add(e.build.from); usedLocs.add(e.build.to);
   }
   if (e.magic !== undefined && typeof e.magic !== 'boolean') err(`${where}: magic must be true/false`);
+  if (e.celebrate !== undefined && typeof e.celebrate !== 'boolean') err(`${where}: celebrate must be true/false`);
+  if (e.image) checkImage(where, e.image);
   if (e.carry) {
     if (!isToken(e.carry.char, 'carry')) { /* reported */ }
     else if (!pos.has(e.carry.char)) err(`${where}: ${e.carry.char} carries an item but is not on the map`);

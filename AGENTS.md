@@ -3,7 +3,7 @@
 Read this first, then `PLAN.md` (the session checklist and decision log). Sessions 1–7 are done; **Session 8 (Ship)** is next.
 
 ## What this is
-A static, browser-only, Civ-style hex map of India + Sri Lanka that tells the Valmiki Ramayana as an animated journey: 73 events across six Kandas, character sprites that travel along routes, fog of war, a Kanda timeline, place and terrain popups, follow-a-character paths, and an About dialog. No backend. It deploys as static files to a CDN.
+A static, browser-only, Civ-style hex map of India + Sri Lanka that tells the Valmiki Ramayana as an animated journey: 73 events across six Kandas plus a Diwali epilogue (event 74, flagged as later tradition), character sprites that travel along routes, fog of war, a Kanda timeline, place and terrain popups, follow-a-character paths, and an About dialog. No backend. It deploys as static files to a CDN.
 
 ## Stack and layout
 - Vite 6 + TypeScript (strict) + PixiJS 8, self-hosted Inter font. Entry `index.html` → `src/main.ts`.

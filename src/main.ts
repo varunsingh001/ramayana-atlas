@@ -15,6 +15,7 @@ import { describeTile } from './map/terrainInfo.ts';
 import { Fog } from './map/fog.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
 import { Sparkles } from './fx/sparkles.ts';
+import { Diyas } from './fx/diyas.ts';
 import { PathFinder } from './path.ts';
 import { Camera } from './camera.ts';
 import { fontsReady } from './fonts.ts';
@@ -49,7 +50,8 @@ async function main(): Promise<void> {
     if (!camera.dragged) engine.follow(engine.focus === id ? null : id);
   };
   const sparkles = new Sparkles();
-  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, tokens, sparkles);
+  const diyas = new Diyas();
+  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, diyas, tokens, sparkles);
   app.stage.addChild(world);
   console.info(`map built in ${Math.round(performance.now() - t0)} ms`);
   document.getElementById('loading')?.remove();
@@ -57,6 +59,12 @@ async function main(): Promise<void> {
   const camera = new Camera(world, app.canvas);
   const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles });
   new StoryUI(content, engine, camera);
+  // Diwali: light diyas around the place of any 'celebrate' event
+  engine.onChange(() => {
+    const e = engine.current;
+    const l = e?.celebrate ? content.locations.get(e.location) : undefined;
+    diyas.setAt(l ? lonLatToPixel(l.lon, l.lat) : null);
+  });
   setupAbout(content);
   popup = new PlacePopup(content, engine, camera);
 
@@ -98,6 +106,7 @@ async function main(): Promise<void> {
     boundaries.update(z);
     tokens.update(z);
     sparkles.update(ticker.deltaMS, z);
+    diyas.update(ticker.deltaMS, z);
     if (popup?.isOpen) popup.update();
   });
 

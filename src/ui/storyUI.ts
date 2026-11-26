@@ -219,7 +219,8 @@ export class StoryUI {
       out.push(line);
     }
 
-    if (loc.image) out.push(placeFigure(loc.image));
+    const photo = e.image ?? loc.image;
+    if (photo) out.push(placeFigure(photo));
     out.push(el('p', 'text', e.text));
     const why = el('p', 'why');
     why.append(el('strong', '', 'Why it matters: '), document.createTextNode(e.significance));

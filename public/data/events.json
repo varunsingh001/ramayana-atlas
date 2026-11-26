@@ -781,8 +781,23 @@
         { "char": "hanuman", "from": "nandigram", "to": "ayodhya", "mode": "chariot" }
       ],
       "text": "Ayodhya is decorated as never before. Vasishtha crowns Rama on the jewelled throne with Sita beside him. Sita gives Hanuman her pearl necklace, and Rama rules for many thousands of years. It is a time remembered as Rama-rajya, when no one suffered want, fear or injustice.",
-      "significance": "Diwali's lamps are said to recall Ayodhya lighting up for Rama's return.",
+      "significance": "Rama-rajya became the lasting ideal of just and caring rule, invoked in Indian thought down to modern times.",
       "source": "Yuddha Kanda, sargas 127–128"
+    },
+    {
+      "id": "diwali", "celebrate": true, "order": 74, "kanda": "yuddha", "location": "ayodhya",
+      "title": "Lamps for the homecoming: Diwali",
+      "present": ["rama", "sita", "lakshmana", "bharata", "hanuman"],
+      "text": "Valmiki describes Ayodhya overflowing with joy at Rama's return: roads sprinkled and strewn with flowers, banners on every rooftop, the whole city out to welcome him. Later tradition remembers that night with rows of lamps, and for many Hindus Diwali, the festival of lights, celebrates the day Rama came home. Today Ayodhya's Deepotsav lines the ghats of the Sarayu with lakhs of clay diyas, and families across India and around the world light lamps at their doors.",
+      "significance": "Across India Diwali carries other stories too, such as Lakshmi's blessing and Krishna's victory over Narakasura, but its lamps remain one of the most widely shared ways the Ramayana is remembered.",
+      "source": "Yuddha Kanda, sarga 127 (Ayodhya decorated for the return). Lighting lamps for Rama's homecoming is later tradition, not described by Valmiki.",
+      "image": {
+        "src": "images/ayodhya-diwali-sarayu.jpg", "width": 720, "height": 439,
+        "alt": "At night on the banks of the Sarayu in Ayodhya, a woman lights rows of small clay lamps on the ghat steps, while brightly illuminated buildings across the water reflect in the river.",
+        "caption": "Diwali today: lighting diyas on the banks of the Sarayu in Ayodhya, 2021.",
+        "credit": "Photo: Abhimanyu7793", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ayodhya_Diwali_2021_14.jpg", "changes": "resized"
+      }
     }
   ]
 }
