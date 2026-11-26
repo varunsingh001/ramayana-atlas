@@ -27,7 +27,7 @@ RAW = ROOT / "tools" / "raw"
 OUT = ROOT / "public" / "data" / "map.json"
 
 # ---- must match src/hex.ts MAP ----
-LON0, LON1, LAT0, LAT1 = 66.0, 98.0, 5.0, 37.0
+LON0, LON1, LAT0, LAT1 = 66.0, 98.0, 5.0, 38.0
 PX_PER_DEG, HEX_SIZE = 100.0, 12.0
 SQRT3 = math.sqrt(3)
 LON_SCALE = PX_PER_DEG * math.cos(math.radians((LAT0 + LAT1) / 2))
@@ -211,6 +211,41 @@ def load_rivers() -> list[dict]:
     return sorted(out, key=lambda r: r["rank"])
 
 
+# ---------- India boundary (Government of India point of view) ----------
+# Points that must fall inside the official boundary — guards against using the wrong dataset.
+INDIA_MUST_CONTAIN = [
+    (79.5, 35.0, "Aksai Chin"),
+    (74.5, 35.9, "Gilgit-Baltistan"),
+    (73.9, 34.0, "Muzaffarabad"),
+    (77.0, 35.4, "Siachen"),
+    (93.5, 28.0, "Arunachal Pradesh"),
+]
+
+
+def india_boundary() -> list[list[float]]:
+    feats = [f for f in json.loads((RAW / "india_pov.geojson").read_text())["features"]
+             if f["properties"].get("ADMIN") == "India"]
+    if len(feats) != 1:
+        raise SystemExit(f"expected one India feature in india_pov.geojson, got {len(feats)}")
+    g = feats[0]["geometry"]
+    polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+
+    img = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(img)
+    rings = []
+    for poly in polys:
+        ext = poly[0]
+        d.polygon([to_raster(x, y) for x, y in ext], fill=1)
+        s = douglas_peucker(np.array(ext), 0.01)
+        if len(s) >= 4:  # drop specks that simplify away
+            rings.append([round(float(v), 3) for v in s.ravel()])
+    mask = np.asarray(img)
+    for lon, lat, name in INDIA_MUST_CONTAIN:
+        if not raster_lookup(mask, np.array([lon]), np.array([lat]))[0]:
+            raise SystemExit(f"India boundary does not contain {name} — wrong dataset?")
+    return rings
+
+
 # ---------- elevation ----------
 def load_elevation():
     data = np.loadtxt(RAW / "etopo.csv", delimiter=",", dtype=np.float32)
@@ -224,6 +259,20 @@ def load_elevation():
         return grid[i, j]
 
     return lookup
+
+
+def despeckle(t: np.ndarray, is_land: np.ndarray) -> np.ndarray:
+    """Replace land hexes that share their type with no neighbour by the dominant neighbour type."""
+    out = t.copy()
+    for idx in np.flatnonzero(is_land):
+        col, row = idx % COLS, idx // COLS
+        nb = [t[r * COLS + c] for c, r in neighbors(col, row) if is_land[r * COLS + c]]
+        if not nb or t[idx] in nb:
+            continue
+        vals, counts = np.unique(nb, return_counts=True)
+        if counts.max() >= 4:
+            out[idx] = vals[counts.argmax()]
+    return out
 
 
 # ---------- classify ----------
@@ -244,7 +293,10 @@ def main() -> None:
     emean, estd, emax = e.mean(axis=1), e.std(axis=1), e.max(axis=1)
     print("rivers…")
     rivers = load_rivers()
-    biome = raster_lookup(biome_mask(), clon, clat)
+    # Warp the lookup with smooth noise (±~0.4°) so hand-drawn biome edges look organic, not boxy.
+    wx = 0.25 * np.sin(clat * 2.9 + clon * 1.3) + 0.15 * np.sin(clon * 5.1 - clat * 3.7)
+    wy = 0.25 * np.sin(clon * 2.3 - clat * 1.1) + 0.15 * np.sin(clat * 4.7 + clon * 3.3)
+    biome = raster_lookup(biome_mask(), clon + wx, clat + wy)
 
     is_land = land >= 0.4
     for lon, lat, _note in FORCE_LAND:
@@ -256,7 +308,8 @@ def main() -> None:
     t[b] = biome[b]
     t[lm & ((emean > 700) & (estd > 120) | (emean > 1100))] = HILLS
     t[lm & ((emean > 2200) | ((emean > 1300) & (estd > 450)))] = MOUNTAINS
-    t[lm & ((emean > 5000) | (emax > 6200))] = SNOW
+    t[lm & ((emean > 5300) | (emax > 6800))] = SNOW
+    t = despeckle(t, is_land)
 
     # Shallow water / water touching land becomes coast.
     t2 = t.copy()
@@ -269,15 +322,19 @@ def main() -> None:
     t = t2
 
     elev_q = np.clip(np.where(is_land, emean, 0) / 25, 0, 255).astype(np.uint8)  # 25 m steps
+    depth_q = np.clip(np.where(is_land, 0, -emean) / 25, 0, 255).astype(np.uint8)  # 25 m steps, caps at ~6 km
 
     doc = {
-        "version": 1,
+        "version": 2,
         "cols": COLS, "rows": ROWS, "hexSize": HEX_SIZE,
         "bbox": [LON0, LAT0, LON1, LAT1],
         "terrain": base64.b64encode(t.tobytes()).decode(),
         "elev25m": base64.b64encode(elev_q.tobytes()).decode(),
+        "depth25m": base64.b64encode(depth_q.tobytes()).decode(),
         "rivers": rivers,
-        "sources": ["Natural Earth 10m (public domain)", "NOAA ETOPO1 (public domain)"],
+        "india": india_boundary(),  # outer rings, flat [lon, lat, ...]
+        "sources": ["Natural Earth 10m (public domain)", "Natural Earth 10m admin-0, India point of view",
+                    "NOAA ETOPO1 (public domain)"],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, separators=(",", ":")))

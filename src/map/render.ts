@@ -1,24 +1,65 @@
 import { Container, Graphics } from 'pixi.js';
-import { COLS, ROWS, MAP, axialToPixel, hexCorners, lonLatToPixel, offsetToAxial } from '../hex.ts';
-import { TERRAIN_COLOR, Terrain } from './terrain.ts';
-import type { RiverData } from './mapData.ts';
+import { AXIAL_DIRS, COLS, ROWS, MAP, axialToOffset, axialToPixel, hexCorners, inBounds, lonLatToPixel, offsetToAxial, tileIndex, type Axial } from '../hex.ts';
+import { TERRAIN_COLOR, Terrain, isWater } from './terrain.ts';
+import type { MapData, RiverData } from './mapData.ts';
 
-/** Static terrain layer: hex fills plus simple glyphs for mountains, hills and forest. */
-export function renderTerrain(tiles: Uint8Array): Container {
+const DIR_SE = 1, DIR_NW = 4; // indices into AXIAL_DIRS
+
+/** Static terrain layer: shaded hex fills, coastline, faint grid, and glyphs. */
+export function renderTerrain(map: MapData): Container {
+  const { terrain, elev, depth } = map;
   const layer = new Container();
   const fills = new Graphics();
   const glyphs = new Graphics();
+  const grid = new Graphics();
+  const coast = new Graphics();
   const s = MAP.hexSize;
+
+  const at = (a: Axial, dir: number): number => {
+    const o = axialToOffset({ q: a.q + AXIAL_DIRS[dir].q, r: a.r + AXIAL_DIRS[dir].r });
+    return inBounds(o) ? tileIndex(o) : -1;
+  };
 
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
-      const t = tiles[row * COLS + col] as Terrain;
-      const { x, y } = axialToPixel(offsetToAxial({ col, row }));
-      fills.poly(hexCorners(x, y)).fill(TERRAIN_COLOR[t]);
+      const i = row * COLS + col;
+      const t = terrain[i] as Terrain;
+      const ax = offsetToAxial({ col, row });
+      const { x, y } = axialToPixel(ax);
+      const corners = hexCorners(x, y);
+      const jitter = (hash(col, row) - 0.5) * 0.06;
+
+      let color: number;
+      if (t === Terrain.Ocean) {
+        // deeper → darker, 0..~4 km
+        color = mix(0x2b6a9e, 0x123456, Math.min(depth[i] / 160, 1));
+      } else if (t === Terrain.Coast) {
+        color = shade(TERRAIN_COLOR[t], jitter * 0.5);
+      } else {
+        // hillshade, light from the north-west
+        const se = at(ax, DIR_SE), nw = at(ax, DIR_NW);
+        const slope = se >= 0 && nw >= 0 ? elev[se] - elev[nw] : 0;
+        color = shade(TERRAIN_COLOR[t], clamp(slope * 0.006, -0.22, 0.22) + jitter);
+      }
+      fills.poly(corners).fill(color);
+      grid.poly(corners);
+
+      if (isWater(t)) continue;
+
+      // Coastline: stroke each edge that borders water. Edge d joins corners d and d+1.
+      for (let d = 0; d < 6; d++) {
+        const n = at(ax, d);
+        if (n >= 0 && isWater(terrain[n] as Terrain)) {
+          const a = d * 2, b = ((d + 1) % 6) * 2;
+          coast.moveTo(corners[a], corners[a + 1]).lineTo(corners[b], corners[b + 1]);
+        }
+      }
 
       if (t === Terrain.Mountains || t === Terrain.Snow) {
         glyphs.poly([x - s * 0.55, y + s * 0.4, x, y - s * 0.5, x + s * 0.55, y + s * 0.4])
           .fill(t === Terrain.Snow ? 0xb9c3cc : 0x5b544b);
+        glyphs.poly([x, y - s * 0.5, x + s * 0.55, y + s * 0.4, x + s * 0.1, y + s * 0.4])
+          .fill({ color: 0x000000, alpha: 0.18 }); // shadowed east face
         glyphs.poly([x - s * 0.18, y - s * 0.14, x, y - s * 0.5, x + s * 0.18, y - s * 0.14]).fill(0xf4f7f9);
       } else if (t === Terrain.Hills) {
         glyphs.poly(bump(x - s * 0.25, y + s * 0.25, s * 0.32)).fill(0x857449);
@@ -31,18 +72,79 @@ export function renderTerrain(tiles: Uint8Array): Container {
       }
     }
   }
-  // Faint grid on top of the fills, drawn once as a single stroked path.
-  const grid = new Graphics();
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      const { x, y } = axialToPixel(offsetToAxial({ col, row }));
-      grid.poly(hexCorners(x, y));
+  grid.stroke({ width: 0.6, color: 0x000000, alpha: 0.08 });
+  coast.stroke({ width: 2.4, color: 0xf2e6bf, alpha: 0.95, cap: 'round' });
+
+  layer.addChild(fills, grid, coast, glyphs);
+  return layer;
+}
+
+/** Rivers as smooth polylines (wider for bigger rivers), with a soft darker casing. */
+export function renderRivers(rivers: RiverData[]): Graphics {
+  const g = new Graphics();
+  for (const r of rivers) {
+    const width = r.rank <= 3 ? 3.2 : r.rank <= 6 ? 2.3 : 1.6;
+    tracePolylines(g, r.lines);
+    g.stroke({ width: width + 1.6, color: 0x1d4f7a, alpha: 0.35, cap: 'round', join: 'round' });
+    tracePolylines(g, r.lines);
+    g.stroke({ width, color: 0x4a9be0, cap: 'round', join: 'round' });
+  }
+  return g;
+}
+
+/**
+ * India's boundary as recognised by the Government of India: a solid saffron line with a dark casing
+ * and a faint tint. The line keeps a constant on-screen width; call update(zoom) each frame.
+ */
+export class IndiaBoundary extends Container {
+  private rings: number[][];
+  private line = new Graphics();
+  private drawnZoom = 0;
+
+  constructor(lonLatRings: number[][]) {
+    super();
+    this.rings = lonLatRings.map(flat => {
+      const pts: number[] = [];
+      for (let i = 0; i < flat.length; i += 2) {
+        const p = lonLatToPixel(flat[i], flat[i + 1]);
+        pts.push(p.x, p.y);
+      }
+      return pts;
+    });
+    const tint = new Graphics();
+    for (const r of this.rings) tint.poly(r).fill({ color: 0xff9933, alpha: 0.1 });
+    this.addChild(tint, this.line);
+  }
+
+  update(zoom: number): void {
+    // redraw only when zoom drifts >10% from the last drawn width
+    if (this.drawnZoom && Math.abs(zoom / this.drawnZoom - 1) < 0.1) return;
+    this.drawnZoom = zoom;
+    const px = 1 / zoom; // world units per screen pixel
+    const g = this.line.clear();
+    for (const r of this.rings) g.poly(r);
+    g.stroke({ width: 5 * px, color: 0x3b1d00, alpha: 0.55, join: 'round' });
+    for (const r of this.rings) g.poly(r);
+    g.stroke({ width: 2.75 * px, color: 0xff9933, join: 'round' });
+  }
+}
+
+function tracePolylines(g: Graphics, lines: number[][]): void {
+  for (const flat of lines) {
+    const p0 = lonLatToPixel(flat[0], flat[1]);
+    g.moveTo(p0.x, p0.y);
+    for (let i = 2; i < flat.length; i += 2) {
+      const p = lonLatToPixel(flat[i], flat[i + 1]);
+      g.lineTo(p.x, p.y);
     }
   }
-  grid.stroke({ width: 0.6, color: 0x000000, alpha: 0.1 });
+}
 
-  layer.addChild(fills, grid, glyphs);
-  return layer;
+/** Outline drawn over the hovered hex. */
+export function createHoverMarker(): Graphics {
+  const g = new Graphics().poly(hexCorners(0, 0)).stroke({ width: 2, color: 0xffffff, alpha: 0.9 });
+  g.visible = false;
+  return g;
 }
 
 /** Closed half-disc polygon (a hill bump) sitting on y. */
@@ -55,27 +157,24 @@ function bump(cx: number, cy: number, r: number): number[] {
   return pts;
 }
 
-/** Rivers as smooth polylines (wider for bigger rivers). */
-export function renderRivers(rivers: RiverData[]): Graphics {
-  const g = new Graphics();
-  for (const r of rivers) {
-    for (const flat of r.lines) {
-      const p0 = lonLatToPixel(flat[0], flat[1]);
-      g.moveTo(p0.x, p0.y);
-      for (let i = 2; i < flat.length; i += 2) {
-        const p = lonLatToPixel(flat[i], flat[i + 1]);
-        g.lineTo(p.x, p.y);
-      }
-    }
-    const width = r.rank <= 3 ? 3.2 : r.rank <= 6 ? 2.3 : 1.6;
-    g.stroke({ width, color: 0x3b8fd1, cap: 'round', join: 'round' });
-  }
-  return g;
+/** Deterministic 0..1 noise per tile. */
+function hash(x: number, y: number): number {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
 
-/** Outline drawn over the hovered hex. */
-export function createHoverMarker(): Graphics {
-  const g = new Graphics().poly(hexCorners(0, 0)).stroke({ width: 2, color: 0xffffff, alpha: 0.9 });
-  g.visible = false;
-  return g;
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function mix(a: number, b: number, t: number): number {
+  const ch = (c: number, s: number) => (c >> s) & 255;
+  const m = (s: number) => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * t) << s;
+  return m(16) | m(8) | m(0);
+}
+
+/** f > 0 lightens toward white, f < 0 darkens toward black. */
+function shade(c: number, f: number): number {
+  return f >= 0 ? mix(c, 0xffffff, f) : mix(c, 0x000000, -f);
 }

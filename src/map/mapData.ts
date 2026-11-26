@@ -9,18 +9,40 @@ export interface RiverData {
 export interface MapData {
   terrain: Uint8Array; // Terrain id per tile, row-major offset coords
   elev: Uint8Array;    // mean land elevation per tile, 25 m steps (0 for water)
+  depth: Uint8Array;   // mean water depth per tile, 25 m steps (0 for land)
   rivers: RiverData[];
+  india: number[][];   // official boundary (GoI point of view), outer rings as flat [lon, lat, ...]
+}
+
+export interface GeoLabel {
+  text: string;
+  epic?: string;
+  kind: 'range' | 'region' | 'sea' | 'strait';
+  lon: number;
+  lat: number;
+  angle: number;           // degrees, screen space, clockwise
+  zoom: [number, number];  // visible between these camera zooms
+}
+
+const base = import.meta.env.BASE_URL;
+
+async function getJson(path: string): Promise<any> {
+  const res = await fetch(`${base}data/${path}`);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
 }
 
 /** Loads the map baked by tools/build_map.py. */
 export async function loadMap(): Promise<MapData> {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/map.json`);
-  if (!res.ok) throw new Error(`map.json: HTTP ${res.status}`);
-  const raw = await res.json();
-  if (raw.version !== 1 || raw.cols !== COLS || raw.rows !== ROWS) {
+  const raw = await getJson('map.json');
+  if (raw.version !== 2 || raw.cols !== COLS || raw.rows !== ROWS) {
     throw new Error('map.json does not match the hex grid in src/hex.ts — rerun tools/build_map.py');
   }
-  return { terrain: decode(raw.terrain), elev: decode(raw.elev25m), rivers: raw.rivers };
+  return { terrain: decode(raw.terrain), elev: decode(raw.elev25m), depth: decode(raw.depth25m), rivers: raw.rivers, india: raw.india };
+}
+
+export async function loadGeoLabels(): Promise<GeoLabel[]> {
+  return (await getJson('labels.json')).labels;
 }
 
 function decode(b64: string): Uint8Array {

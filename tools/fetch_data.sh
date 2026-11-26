@@ -16,6 +16,8 @@ fetch() { # url dest
 fetch "$NE/ne_10m_land.geojson" land.geojson
 fetch "$NE/ne_10m_minor_islands.geojson" minor_islands.geojson
 fetch "$NE/ne_10m_rivers_lake_centerlines.geojson" rivers.geojson
+# Country borders as depicted by the Government of India (Natural Earth "point of view" edition).
+fetch "$NE/ne_10m_admin_0_countries_ind.geojson" india_pov.geojson
 # lat 4..38, lon 65..99, every 2nd sample (~2 arc-min). CSV: lat,lon,altitude
 fetch "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.csv0?altitude%5B(4):2:(38)%5D%5B(65):2:(99)%5D" etopo.csv
 

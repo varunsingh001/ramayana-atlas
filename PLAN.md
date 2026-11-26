@@ -159,9 +159,12 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
   - Polish for Session 3: Tibet's snow is patchy and noisy; there's no relief shading yet.
 
 ### Session 3: Art pass
-- [ ] Flat hex tileset (SVG → atlas), forest/hill/mountain glyphs, coastline shading
-- [ ] Labels for major rivers and ranges that fade in and out with zoom
-- **Done when:** it looks like a Civ map, not a heatmap
+- [x] Procedural hex art (no sprite atlas needed): hillshade from elevation, ocean depth gradient, beach coastline, per-tile colour jitter, mountain/hill/forest glyphs
+- [x] Labels for major rivers and ranges that fade in and out with zoom (`public/data/labels.json`, `src/map/labels.ts`), with epic names (Himavat, Sahyadri, Dandaka, Sagara)
+- [x] Noisy snow cleaned up (despeckle plus higher thresholds); biome edges warped so they look natural
+- [x] **India boundary as recognised by the Government of India**, drawn as a solid saffron line (constant screen width) with a faint tint. Source: Natural Earth admin-0 *India point of view*. `build_map.py` fails if the boundary does not contain Aksai Chin, Gilgit-Baltistan, Muzaffarabad, Siachen and Arunachal. The map now extends to 38°N so the northern tip fits.
+- **Done when:** it looks like a Civ map, not a heatmap ✅
+- Carry-over: on a real phone, check map build time (~27k hexes). If it's slow, cache the terrain layer to a texture (`cacheAsTexture`).
 
 ### Session 4: Content, part 1
 - [ ] `locations.json` (about 30 entries with lat/lon, confidence, note)
@@ -186,6 +189,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - [ ] Kanda-segmented timeline scrubber
 - [ ] Click a location to list its events; character path filter
 - [ ] "About sources and dating" panel; mobile touch controls; keyboard (←/→/space)
+- [ ] The About panel credits the map sources and states that the India boundary follows the Government of India depiction
 - [ ] Deep links `#event=<id>`
 
 ### Session 8: Ship
