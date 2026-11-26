@@ -1,0 +1,143 @@
+import type { Camera } from '../camera.ts';
+import type { StoryEngine } from '../story/engine.ts';
+import type { Content, StoryEvent } from '../story/content.ts';
+
+const CONFIDENCE_LABEL = { 'widely-accepted': 'widely accepted', traditional: 'traditional site', speculative: 'speculative' } as const;
+const MODE_LABEL = { walk: 'on foot', chariot: 'by chariot', boat: 'by boat', flight: 'through the air', leap: 'in a single leap' } as const;
+
+/** Builds a DOM element; text is always set via textContent (never parsed as HTML). */
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+export class StoryUI {
+  private card = document.getElementById('card')!;
+  private counter = document.getElementById('counter')!;
+  private fill = document.getElementById('progress-fill')!;
+  private btn = {
+    first: document.getElementById('btn-first') as HTMLButtonElement,
+    prev: document.getElementById('btn-prev') as HTMLButtonElement,
+    play: document.getElementById('btn-play') as HTMLButtonElement,
+    next: document.getElementById('btn-next') as HTMLButtonElement,
+    fog: document.getElementById('btn-fog') as HTMLButtonElement,
+  };
+  private lastIndex = NaN;
+  private content: Content;
+  private engine: StoryEngine;
+  private camera: Camera;
+
+  constructor(content: Content, engine: StoryEngine, camera: Camera) {
+    this.content = content;
+    this.engine = engine;
+    this.camera = camera;
+    this.btn.first.onclick = () => engine.first();
+    this.btn.prev.onclick = () => engine.prev();
+    this.btn.play.onclick = () => engine.togglePlay();
+    this.btn.next.onclick = () => { engine.pause(); engine.next(); };
+    this.btn.fog.onclick = () => engine.setFog(!engine.fogEnabled);
+
+    window.addEventListener('keydown', e => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
+      if (e.key === 'ArrowRight') { engine.pause(); engine.next(); }
+      else if (e.key === 'ArrowLeft') engine.prev();
+      else if (e.key === ' ') { e.preventDefault(); engine.togglePlay(); }
+      else if (e.key === 'Home') engine.first();
+      else if (e.key === 'End') engine.last();
+      else return;
+    });
+    window.addEventListener('resize', () => { this.updateInsets(); engine.reframe(); });
+    engine.onChange(() => this.render());
+    this.render();
+  }
+
+  private render(): void {
+    const { engine } = this;
+    const i = engine.index, n = engine.events.length;
+    if (i !== this.lastIndex) {
+      this.lastIndex = i;
+      this.card.replaceChildren(...(engine.current ? this.eventCard(engine.current) : this.introCard()));
+      this.card.scrollTop = 0;
+    }
+    this.counter.textContent = i < 0 ? `${n} events` : `${i + 1} / ${n}`;
+    this.fill.style.width = `${((i + 1) / n) * 100}%`;
+    this.btn.first.disabled = this.btn.prev.disabled = i < 0;
+    this.btn.next.disabled = engine.isLast;
+    this.btn.play.setAttribute('aria-label', engine.playing ? 'Pause' : 'Play');
+    this.btn.play.classList.toggle('playing', engine.playing);
+    this.btn.fog.setAttribute('aria-pressed', String(engine.fogEnabled));
+    this.updateInsets();
+  }
+
+  /** Tell the camera which part of the screen the card covers. */
+  private updateInsets(): void {
+    const r = this.card.getBoundingClientRect();
+    const mobile = window.matchMedia('(max-width: 760px)').matches;
+    this.camera.insets = mobile
+      ? { right: 0, bottom: Math.max(0, window.innerHeight - r.top) }
+      : { right: Math.max(0, window.innerWidth - r.left + 8), bottom: 0 };
+  }
+
+  private introCard(): HTMLElement[] {
+    const begin = el('button', 'begin', 'Begin the journey');
+    begin.onclick = () => this.engine.play();
+    const total = this.content.events.length;
+    return [
+      el('div', 'kanda', 'An illustrated journey'),
+      el('h2', '', 'Ramayana Yatra'),
+      el('p', 'text', 'Follow Rama, Sita and Lakshmana across the map of Bharata: from Ayodhya on the Sarayu, through the forests of Dandaka, to Lanka across the sea. Each step of the story happens at a real place you can explore.'),
+      begin,
+      el('p', 'hint', `${total} events so far. Use ← → to step, Space to play or pause. Drag to pan, scroll or pinch to zoom.`),
+      el('p', 'src', 'Places follow living tradition and are marked by confidence. The text gives an order of events, not calendar dates. Primary source: the Valmiki Ramayana.'),
+    ];
+  }
+
+  private eventCard(e: StoryEvent): HTMLElement[] {
+    const { content } = this;
+    const kanda = content.kandas.find(k => k.id === e.kanda);
+    const loc = content.locations.get(e.location)!;
+    const out: HTMLElement[] = [];
+
+    out.push(el('div', 'kanda', kanda ? `${kanda.name} · ${kanda.meaning}` : e.kanda));
+    out.push(el('h2', '', e.title));
+
+    const place = el('div', 'place');
+    place.append(el('strong', '', loc.name), el('span', '', ` — ${loc.modern} `), el('span', `conf ${loc.confidence}`, CONFIDENCE_LABEL[loc.confidence]));
+    out.push(place);
+
+    // journeys, grouped by (from, to, mode)
+    const groups = new Map<string, string[]>();
+    for (const m of e.moves ?? []) {
+      const k = `${m.from}|${m.to}|${m.mode}`;
+      groups.set(k, [...(groups.get(k) ?? []), content.characters.get(m.char)?.name ?? m.char]);
+    }
+    for (const [k, names] of groups) {
+      const [from, , mode] = k.split('|');
+      out.push(el('div', 'journey', `${names.join(', ')} ${names.length === 1 ? 'travels' : 'travel'} ${MODE_LABEL[mode as keyof typeof MODE_LABEL]} from ${content.locations.get(from)?.name ?? from}`));
+    }
+
+    out.push(el('p', 'text', e.text));
+    const why = el('p', 'why');
+    why.append(el('strong', '', 'Why it matters: '), document.createTextNode(e.significance));
+    out.push(why);
+
+    const chips = el('div', 'chips');
+    for (const id of e.present) {
+      const c = content.characters.get(id);
+      if (!c) continue;
+      const chip = el('span', 'chip', c.name);
+      chip.title = c.role;
+      if (c.color) chip.style.setProperty('--dot', c.color);
+      else chip.classList.add('plain');
+      chips.append(chip);
+    }
+    out.push(chips);
+
+    if (loc.alt?.length) out.push(el('p', 'alt', `Other traditions place this at: ${loc.alt.join('; ')}.`));
+    out.push(el('p', 'src', `Valmiki Ramayana · ${e.source}`));
+    if (this.engine.isLast) out.push(el('p', 'hint', 'The journey continues into the forest — the Aranya Kanda is coming soon.'));
+    return out;
+  }
+}

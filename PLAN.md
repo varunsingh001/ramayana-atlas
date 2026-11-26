@@ -179,11 +179,13 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - ⚠️ **Before launch:** check sarga citations against a reference edition (e.g. valmikiramayan.net / IIT Kanpur Valmiki Ramayana). Numbering differs between the critical edition and the Gita Press vulgate.
 
 ### Session 5: Story engine and animation
-- [ ] `story/engine.ts` step/play/pause/scrub
-- [ ] `path.ts` A* over land and flight arcs
-- [ ] Token movement with trails, camera flyTo, fog reveal
-- [ ] Story card UI
-- **Done when:** pressing Play animates the exile from Ayodhya to Chitrakoot with cards
+- [x] `story/engine.ts`: step/play/pause/jump. State at event i is always replayed from event 0; only single forward steps animate. Autoplay pauses for reading time.
+- [x] `path.ts`: A* over hexes with terrain costs (mountains expensive, water impassable on foot or by chariot, allowed by boat), smoothed. Flights and leaps follow arcs. `npm run check:routes` flags unreachable or detouring journeys.
+- [x] Tokens travel as a party (screen-space slots) with per-character trails; camera `flyToRect` frames each journey; soft-edged fog (`map/fog.ts`) clears around events and along routes, with a toggle
+- [x] Story card + controls (`ui/storyUI.ts`): side panel on desktop, bottom sheet on mobile. Keys ←/→/Space/Home/End. Supports reduced motion.
+- [x] Deep links `#event=<id>` (pulled forward from Session 7)
+- **Done when:** pressing Play animates the exile from Ayodhya to Chitrakoot with cards ✅
+- Testing note: headless `--screenshot` is unreliable with WebGL. Use a CDP driver that waits for `body[data-ready]` (the scratch `shot.mjs` pattern). Ready time is about 2 s even on software WebGL.
 
 ### Session 6: Content, part 2
 - [ ] Events for Aranya, Kishkindha, Sundara and Yuddha Kandas (source-cited)

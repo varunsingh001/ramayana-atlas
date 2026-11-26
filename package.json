@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "check:hex": "node tools/check_hex.ts",
-    "check:content": "node tools/validate_content.ts"
+    "check:content": "node tools/validate_content.ts",
+    "check:routes": "node tools/check_routes.ts"
   },
   "author": "",
   "license": "ISC",

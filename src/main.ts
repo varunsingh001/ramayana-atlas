@@ -1,11 +1,16 @@
 import { Application, Container } from 'pixi.js';
-import { WORLD_W, WORLD_H, axialToPixel, axialToOffset, inBounds, lonLatToPixel, pixelToAxial, pixelToLonLat, tileIndex } from './hex.ts';
+import { axialToPixel, axialToOffset, inBounds, lonLatToPixel, pixelToAxial, pixelToLonLat, tileIndex } from './hex.ts';
 import { loadContent } from './story/content.ts';
 import { addLocationPins } from './story/pins.ts';
+import { TokenLayer } from './story/tokens.ts';
+import { StoryEngine } from './story/engine.ts';
+import { StoryUI } from './ui/storyUI.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
 import { LabelLayer, addGeoLabels, addRiverLabels } from './map/labels.ts';
 import { BoundaryLayer, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
+import { Fog } from './map/fog.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
+import { PathFinder } from './path.ts';
 import { Camera } from './camera.ts';
 
 async function main(): Promise<void> {
@@ -14,41 +19,57 @@ async function main(): Promise<void> {
   document.getElementById('app')!.appendChild(app.canvas);
 
   const [map, geoLabels, content] = await Promise.all([loadMap(), loadGeoLabels(), loadContent()]);
-  const tiles = map.terrain;
-  const world = new Container();
   const t0 = performance.now();
-  const india = new BoundaryLayer(map.india, map.borders);
-  world.addChild(renderTerrain(map), renderRivers(map.rivers), india);
 
-  const hover = createHoverMarker();
-  world.addChild(hover);
-
+  // Layer order: terrain → rivers → borders → labels & pins → fog → trails & tokens
+  const world = new Container();
+  const boundaries = new BoundaryLayer(map.india, map.borders);
   const labels = new LabelLayer();
   addRiverLabels(labels, map.rivers);
   addGeoLabels(labels, geoLabels);
   addLocationPins(labels, content.locations.values());
-  world.addChild(labels);
+  const fog = new Fog();
+  fog.visible = false;
+  const tokens = new TokenLayer(content.characters);
+  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, labels, fog, tokens);
   app.stage.addChild(world);
   console.info(`map built in ${Math.round(performance.now() - t0)} ms`);
   document.getElementById('loading')?.remove();
 
   const camera = new Camera(world, app.canvas);
-  // Optional view from URL: #@lon,lat,zoom  (e.g. #@79.5,9.3,2)
-  const view = /^#@(-?[\d.]+),(-?[\d.]+),([\d.]+)$/.exec(location.hash);
-  if (view) {
-    const p = lonLatToPixel(+view[1], +view[2]);
-    camera.centerOn(p.x, p.y, +view[3]);
-  } else {
-    camera.fit(WORLD_W, WORLD_H);
-    window.addEventListener('resize', () => camera.fit(WORLD_W, WORLD_H));
-  }
+  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera });
+  new StoryUI(content, engine, camera);
 
   app.ticker.add(() => {
-    labels.update(camera.zoom);
-    india.update(camera.zoom);
+    const z = camera.zoom;
+    labels.update(z);
+    boundaries.update(z);
+    tokens.update(z);
   });
 
-  // Debug HUD: hovered hex, lat/lon, terrain.
+  // Start view. URL hash: #event=<id> jumps to an event; #@lon,lat,zoom centres the map (debug).
+  const hash = location.hash;
+  const ev = /^#event=([\w-]+)$/.exec(hash);
+  const at = /^#@(-?[\d.]+),(-?[\d.]+),([\d.]+)$/.exec(hash);
+  if (ev) {
+    const i = content.events.findIndex(e => e.id === ev[1]);
+    await engine.goTo(i, false);
+  } else {
+    await engine.goTo(-1, false);
+    if (at) {
+      const p = lonLatToPixel(+at[1], +at[2]);
+      camera.centerOn(p.x, p.y, +at[3]);
+    }
+  }
+
+  if (new URLSearchParams(location.search).has('debug')) enableDebugHud(app, world, camera, map.terrain);
+  document.body.dataset.ready = '1'; // signal for automated screenshots
+}
+
+/** ?debug: outline the hovered hex and show its lat/lon and terrain. */
+function enableDebugHud(app: Application, world: Container, camera: Camera, tiles: Uint8Array): void {
+  const hover = createHoverMarker();
+  world.addChild(hover);
   const hud = document.getElementById('hud')!;
   app.canvas.addEventListener('pointermove', e => {
     const r = app.canvas.getBoundingClientRect();

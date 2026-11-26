@@ -1,12 +1,18 @@
 import type { Container } from 'pixi.js';
+import { tween, type Tween } from './anim.ts';
 
 const MIN_ZOOM = 0.15;
 const MAX_ZOOM = 4;
 
-/** Pan (drag) + zoom (wheel / pinch) for a world container rendered on `canvas`. */
+/**
+ * Pan (drag) + zoom (wheel / pinch) for a world container rendered on `canvas`, plus animated framing.
+ * `insets` reserve screen space (e.g. under the story card) so framing centres in the visible area.
+ */
 export class Camera {
+  insets = { right: 0, bottom: 0 };
   private pointers = new Map<number, { x: number; y: number }>();
   private pinchDist = 0;
+  private anim: Tween | null = null;
   private world: Container;
   private canvas: HTMLCanvasElement;
 
@@ -22,23 +28,44 @@ export class Camera {
   }
 
   get zoom(): number { return this.world.scale.x; }
+  private get viewW(): number { return Math.max(100, this.canvas.clientWidth - this.insets.right); }
+  private get viewH(): number { return Math.max(100, this.canvas.clientHeight - this.insets.bottom); }
 
   /** Screen (canvas CSS px) → world coordinates. */
   toWorld(sx: number, sy: number): { x: number; y: number } {
     return { x: (sx - this.world.x) / this.zoom, y: (sy - this.world.y) / this.zoom };
   }
 
-  /** Centre the view on a world point at the given zoom. */
+  /** Centre the visible area on a world point at the given zoom. */
   centerOn(wx: number, wy: number, zoom = this.zoom): void {
     const z = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
     this.world.scale.set(z);
-    this.world.position.set(this.canvas.clientWidth / 2 - wx * z, this.canvas.clientHeight / 2 - wy * z);
+    this.world.position.set(this.viewW / 2 - wx * z, this.viewH / 2 - wy * z);
   }
 
-  /** Zoom so a world rectangle fits the viewport. */
+  /** Zoom so a world rectangle (origin 0,0) fits the visible area. */
   fit(w: number, h: number, pad = 0.95): void {
-    const z = Math.min(this.canvas.clientWidth / w, this.canvas.clientHeight / h) * pad;
-    this.centerOn(w / 2, h / 2, z);
+    this.stop();
+    this.centerOn(w / 2, h / 2, Math.min(this.viewW / w, this.viewH / h) * pad);
+  }
+
+  /** Animate so the world rect [x0,y0]-[x1,y1] fills the visible area. Resolves when done or interrupted. */
+  flyToRect(x0: number, y0: number, x1: number, y1: number, ms = 900, minZoom = 0.4, maxZoom = 2): Promise<void> {
+    this.stop();
+    const z1 = clamp(Math.min(this.viewW / Math.max(1, x1 - x0), this.viewH / Math.max(1, y1 - y0)), minZoom, maxZoom);
+    const c1 = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    const z0 = this.zoom;
+    const c0 = this.toWorld(this.viewW / 2, this.viewH / 2);
+    this.anim = tween(ms, t => {
+      const z = z0 * Math.pow(z1 / z0, t);
+      this.centerOn(c0.x + (c1.x - c0.x) * t, c0.y + (c1.y - c0.y) * t, z);
+    });
+    return this.anim.done;
+  }
+
+  stop(): void {
+    this.anim?.cancel();
+    this.anim = null;
   }
 
   private zoomAt(sx: number, sy: number, factor: number): void {
@@ -54,6 +81,7 @@ export class Camera {
   }
 
   private onDown = (e: PointerEvent): void => {
+    this.stop();
     this.canvas.setPointerCapture(e.pointerId);
     this.pointers.set(e.pointerId, this.local(e));
     if (this.pointers.size === 2) this.pinchDist = this.currentPinch().dist;
@@ -82,6 +110,7 @@ export class Camera {
 
   private onWheel = (e: WheelEvent): void => {
     e.preventDefault();
+    this.stop();
     const { x, y } = this.local(e);
     this.zoomAt(x, y, Math.exp(-e.deltaY * 0.0015));
   };
