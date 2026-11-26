@@ -26,11 +26,22 @@ ORDER = [["rama", "sita", "lakshmana", "bharata"], ["vishvamitra", "hanuman", "s
 TARGET_H = 168  # px height of the tallest figure in the exported PNGs (~2.8x on-screen size)
 
 
-def key_alpha(rgb: np.ndarray) -> np.ndarray:
-    """Alpha from 'magenta-ness' = min(R,B) - G. Background ≈ 255, figures well below."""
+def magentaness(rgb: np.ndarray) -> np.ndarray:
     r, g, b = (rgb[..., i].astype(np.float32) for i in range(3))
-    m = np.minimum(r, b) - g
-    lo, hi = 110.0, 190.0  # fully opaque below lo, fully transparent above hi
+    return np.minimum(r, b) - g
+
+
+def key_alpha(rgb: np.ndarray) -> np.ndarray:
+    """Alpha from 'magenta-ness' = min(R,B) - G, with thresholds measured from the sheet's border
+    (generators don't always produce pure #FF00FF: one sheet came out ≈ #DD17B1)."""
+    m = magentaness(rgb)
+    border = np.concatenate([m[:8].ravel(), m[-8:].ravel(), m[:, :8].ravel(), m[:, -8:].ravel()])
+    bg = float(np.percentile(border, 5))
+    hi = bg - 10.0   # at/above: fully transparent background
+    lo = hi - 70.0   # below: fully opaque figure
+    if lo < 30:
+        raise SystemExit(f"background is not magenta enough to key (score {bg:.0f}); regenerate on #FF00FF")
+    print(f"background magenta score ≈ {bg:.0f}; keying {lo:.0f}..{hi:.0f}")
     return np.clip((hi - m) / (hi - lo), 0.0, 1.0)
 
 
@@ -67,7 +78,7 @@ def main() -> None:
     solid = alpha > 0.5
 
     h = img.shape[0]
-    bands = runs(solid.sum(axis=1) > 3, min_gap=h // 20, min_len=h // 8)
+    bands = runs(solid.sum(axis=1) > 3, min_gap=h // 60, min_len=h // 8)
     if len(bands) != 2:
         raise SystemExit(f"expected 2 rows of figures, found {len(bands)}: {bands}")
 
