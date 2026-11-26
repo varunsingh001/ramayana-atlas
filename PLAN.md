@@ -1,0 +1,211 @@
+# Ramayana Yatra — Plan
+
+A browser-based, Civ/Unciv-style hex map of the Indian subcontinent and Sri Lanka that tells the Ramayana as an animated journey. Characters move between real locations along a timeline of events. Useful for teaching and fun to explore.
+
+**Constraints:** runs entirely in the browser, deploys as static files to a free CDN (no server, so traffic can't take it down), and has privacy-friendly analytics so you can see global interest.
+
+---
+
+## 1. Product scope
+
+### Core experience (MVP)
+- **Hex map** of India and Sri Lanka in a stylized Civ look, with terrain (plains, forest, hills, mountains, desert, coast, ocean), major rivers and mountain ranges.
+- **Story mode:** step through about 60–80 events in order. Each step:
+  - pans and zooms the camera to the location
+  - animates character tokens moving along a path (for example Ayodhya → Chitrakoot)
+  - shows a story card with title, Kanda, short narration, characters, a "why it matters" line and the source reference (Valmiki Kanda/Sarga)
+  - lifts the fog of war to reveal the region, like discovering territory in Civ
+- **Timeline bar** at the bottom: the 7 Kandas as segments, a scrubber, and play/pause/speed controls.
+- **Explore mode:** free pan and zoom, click any location to see every event that happened there.
+- **Character filter:** show only Rama's, Hanuman's or Ravana's path, drawn as a trail.
+
+### Later (post-MVP)
+- **Quiz mode:** "Where did Jatayu fall?" Click the hex to score.
+- **"Choose the path" mini-game:** lead Hanuman's search party south and unlock events as you go.
+- Hindi, Tamil and other languages through i18n JSON.
+- Narration audio and ambient music.
+- Shareable deep links (`#event=setu-bandhan`).
+- Variant traditions (Kamba Ramayanam, Ramcharitmanas) as alternate layers.
+
+### Content honesty (important for education)
+- **Dates are disputed.** The timeline is a **relative sequence by Kanda and event order**, not years. Proposed astronomical dates (for example ~5114 BCE) appear only in an "About dating" panel, labeled as contested.
+- **Locations are traditional identifications.** Each one gets a confidence field: `traditional` | `widely-accepted` | `speculative`, plus a note.
+- The primary source is the **Valmiki Ramayana**, with Kanda/Sarga cited on every event.
+
+---
+
+## 2. Tech stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| Build | **Vite + TypeScript** | Fast; outputs plain static files |
+| Rendering | **PixiJS v8** (WebGL, falls back to Canvas) | Handles thousands of hex sprites, tweens and camera smoothly |
+| Animation | **GSAP** (or a hand-rolled tween) | Token movement and camera pans |
+| UI (cards, timeline) | Plain TS + CSS, or **Preact** if it grows | Small bundle |
+| Map data pipeline | **Python script, run offline once** → baked JSON | Runtime needs no GIS libraries |
+| Geo sources | Natural Earth (coastline, rivers, lakes), ETOPO1 / SRTM 30 arc-sec elevation (downsampled), optional Köppen/landcover for forest and desert | Free and public domain |
+| Hosting | **Cloudflare Pages** (or GitHub Pages / Netlify) | Free, global CDN, unlimited static bandwidth on CF |
+| Analytics | **Cloudflare Web Analytics** or **GoatCounter** | Free, no cookies, shows countries and referrers |
+
+Scalability: everything is static and cached at the CDN edge, so the target is a total payload under 2 MB (map JSON gzipped plus sprites).
+
+---
+
+## 3. Map generation (the Civ look)
+
+1. **Projection:** equirectangular crop, lon 66°E–98°E and lat 5°N–37°N (covers Kekaya/NW to Mithila/East, plus Sri Lanka).
+2. **Hex grid:** pointy-top axial coordinates, about 0.25° per hex, which gives roughly 130×130 ≈ 15k hexes. That keeps Sri Lanka at about 15–20 hexes. Tunable.
+3. **Per hex, classify:**
+   - ocean / coast (Natural Earth land polygon plus distance to shore)
+   - elevation band → plains / hills / mountains / snow (Himalaya)
+   - aridity → desert (Thar)
+   - forest overlay (Dandakaranya, Western Ghats, Terai)
+4. **Rivers:** rasterize Natural Earth river lines onto **hex edges** (as Civ does), smoothed, with the Ganga, Yamuna, Sarayu, Godavari, Tungabhadra, Kaveri, Narmada and Krishna named.
+5. **Named features:** Himalaya, Vindhya, Satpura, Western/Eastern Ghats, Mahendragiri, Rishyamukha, Malyavan, Trikuta (Lanka), Ram Setu shoal.
+6. **Output:** `public/data/map.json` holding `{w, h, hexSize, tiles: [terrainId,...], rivers: [[q,r,edge],...], features: [...]}`. Store terrain as a compact array, or a base64 Uint8Array if it gets large.
+7. **Art:** a simple flat-shaded hex tileset (SVG → sprite atlas), with mountains as small triangles and forest as tree clusters. Original art in a Civ-like style, not copied assets.
+
+---
+
+## 4. Content data model
+
+`public/data/locations.json`
+```json
+{ "id": "chitrakoot", "name": "Chitrakoot", "modern": "Chitrakoot, MP/UP",
+  "lat": 25.17, "lon": 80.86, "confidence": "widely-accepted",
+  "note": "Kamadgiri hill; Mandakini river", "kanda": ["ayodhya"] }
+```
+
+`public/data/characters.json`
+```json
+{ "id": "hanuman", "name": "Hanuman", "color": "#e07a1f", "sprite": "hanuman.png", "side": "rama" }
+```
+
+`public/data/events.json`
+```json
+{ "id": "sita-haran", "order": 31, "kanda": "aranya", "title": "Abduction of Sita",
+  "location": "panchavati", "moves": [{"char":"ravana","from":"panchavati","to":"lanka","mode":"pushpaka"}],
+  "present": ["sita","ravana","jatayu"], "text": "...", "significance": "...",
+  "source": "Valmiki, Aranya Kanda, Sarga 49" }
+```
+
+Movement modes (walk, chariot, flight by Pushpaka or Hanuman's leap, boat across the Ganga, bridge) control path style: ground paths follow land hexes using A*, flights draw arcs.
+
+### Key locations (first pass, about 30)
+**Bala Kanda:** Ayodhya, Siddhashrama (Buxar), Ahalya's ashram (Ahiari), Mithila (Janakpur), Kekaya (NW, Bharata's maternal home)
+**Ayodhya Kanda:** Tamasa river bank, Shringaverapura (Singraur), Prayag (Bharadwaja ashram), Chitrakoot, Nandigram
+**Aranya Kanda:** Atri ashram, Dandakaranya, Sharabhanga/Sutikshna ashrams, Agastya ashram, Panchavati (Nashik), Janasthana, Jatayu's fall (Lepakshi, per tradition), Kabandha's forest, Shabari ashram / Pampa Sarovar
+**Kishkindha Kanda:** Rishyamukha, Kishkindha (Hampi), Prasravana/Malyavan hill, Swayamprabha's cave, Mahendragiri (Hanuman's leap)
+**Sundara Kanda:** Lanka (Trikuta), Ashoka Vatika
+**Yuddha Kanda:** Rameswaram, Dhanushkodi / Ram Setu, Lanka battlefield, Dronagiri (Sanjeevani, Himalaya), return by Pushpaka → Bharadwaja ashram → Nandigram → Ayodhya
+**Uttara Kanda (optional layer):** Valmiki ashram (Bithoor), Lava-Kusha
+
+### Key events (skeleton, about 70 to expand)
+Putrakameshti yagna → birth of four princes → Vishwamitra takes Rama and Lakshmana → Tataka slain → Ahalya freed → breaking of Shiva's bow, marriage → Kaikeyi's boons → exile → crossing the Ganga with Guha → Bharadwaja → Chitrakoot → Dasharatha dies → Bharata's visit, padukas → Dandaka ashrams → Panchavati → Shurpanakha → Khara-Dushana → golden deer (Maricha) → Sita's abduction → Jatayu → Kabandha → Shabari → meeting Hanuman and Sugriva → Vali slain → monsoon at Prasravana → search parties → Sampati → Hanuman's leap → Lanka, Ashoka Vatika, ring → Lanka burned → return with the chudamani → march south → Vibhishana's surrender → Setu built → Angada's embassy → battle → Indrajit's nagapasha → Lakshmana struck, Sanjeevani → Kumbhakarna → Indrajit → Ravana slain → Agni pariksha → Pushpaka return → coronation.
+
+---
+
+## 5. Code architecture
+
+```
+ramayana/
+  tools/                  # offline, Python
+    build_map.py          # Natural Earth + DEM -> public/data/map.json
+    validate_content.py   # checks event->location/char refs, order gaps
+    raw/                  # downloaded GIS data (gitignored)
+  public/
+    data/ map.json locations.json characters.json events.json
+    sprites/ atlas.png atlas.json
+  src/
+    main.ts               # bootstrap, load JSON, init Pixi
+    hex.ts                # axial coords, latlon<->hex, neighbors
+    map/render.ts         # terrain layer, rivers, features, labels
+    map/fog.ts            # revealed-hex mask
+    camera.ts             # pan/zoom/flyTo
+    path.ts               # A* over land hexes, arc for flights
+    units.ts              # character tokens, trails, move tweens
+    story/engine.ts       # step/play/scrub state machine
+    ui/card.ts ui/timeline.ts ui/filters.ts
+    i18n/en.json
+  index.html  vite.config.ts  package.json
+```
+
+State is one `StoryState { eventIndex, revealed:Set, unitPositions }` derived purely from `eventIndex`. Scrubbing backward means recomputing from event 0, which is cheap and avoids bugs.
+
+---
+
+## 6. Session-by-session breakdown
+
+Each session is about 2–4 hours. **To resume, open this file and find the first unchecked session.**
+
+### Session 1: Skeleton and hex map rendering
+- [x] `git init`, Vite + TS scaffold, PixiJS installed
+- [x] `hex.ts`: axial math, lat/lon ↔ hex conversion (tests: `npm run check:hex`)
+- [x] Render a placeholder map (land/ocean from a coarse hard-coded mask) with pan and zoom
+- **Done when:** a draggable, zoomable hex grid is visible in the browser ✅
+- Notes: the grid is 145×179 (~26k hexes, 0.22° each). `src/map/placeholder.ts` is throwaway; Session 2 replaces it with `map.json`, keeping the `Terrain` ids in `src/map/terrain.ts`. A debug HUD (bottom left) shows lat/lon, terrain and hex under the cursor.
+
+### Session 2: Real geography pipeline
+- [ ] Download Natural Earth (10m land, rivers, lakes) and ETOPO1 into `tools/raw/`
+- [ ] `build_map.py`: classify hexes, rasterize rivers to edges, emit `map.json`
+- [ ] Renderer draws terrain colors, rivers and mountain glyphs
+- **Done when:** India and Sri Lanka are recognizable, with the Ganga, Godavari, Himalaya and Vindhya visible
+
+### Session 3: Art pass
+- [ ] Flat hex tileset (SVG → atlas), forest/hill/mountain glyphs, coastline shading
+- [ ] Labels for major rivers and ranges that fade in and out with zoom
+- **Done when:** it looks like a Civ map, not a heatmap
+
+### Session 4: Content, part 1
+- [ ] `locations.json` (about 30 entries with lat/lon, confidence, note)
+- [ ] `characters.json` (Rama, Sita, Lakshmana, Hanuman, Sugriva, Ravana, Bharata, Jatayu, Vibhishana, Vanara army)
+- [ ] `events.json` for Bala and Ayodhya Kandas
+- [ ] `validate_content.py`
+- **Done when:** the validator passes and location pins render on the map
+
+### Session 5: Story engine and animation
+- [ ] `story/engine.ts` step/play/pause/scrub
+- [ ] `path.ts` A* over land and flight arcs
+- [ ] Token movement with trails, camera flyTo, fog reveal
+- [ ] Story card UI
+- **Done when:** pressing Play animates the exile from Ayodhya to Chitrakoot with cards
+
+### Session 6: Content, part 2
+- [ ] Events for Aranya, Kishkindha, Sundara and Yuddha Kandas (source-cited)
+- [ ] Special animations: Hanuman's leap (arc), Setu construction (hex-by-hex bridge), Pushpaka return, Sanjeevani round trip
+- **Done when:** the full story plays start to finish
+
+### Session 7: Timeline, explore mode and polish
+- [ ] Kanda-segmented timeline scrubber
+- [ ] Click a location to list its events; character path filter
+- [ ] "About sources and dating" panel; mobile touch controls; keyboard (←/→/space)
+- [ ] Deep links `#event=<id>`
+
+### Session 8: Ship
+- [ ] Performance check (Lighthouse; payload under 2 MB; 60fps on a mid-range phone)
+- [ ] OG image and meta tags for social sharing
+- [ ] Deploy to Cloudflare Pages (connect GitHub repo; build `npm run build`, output `dist`)
+- [ ] Turn on Cloudflare Web Analytics or GoatCounter
+- [ ] Share (Reddit r/india, r/hinduism, r/IndiaSpeaks, HN "Show HN", X)
+
+### Session 9+: Game layer
+- [ ] Quiz mode
+- [ ] Hanuman search mini-game
+- [ ] i18n (Hindi first)
+
+---
+
+## 7. Risks and decisions
+
+- **Location disputes:** show confidence and notes; never assert as fact.
+- **Religious sensitivity:** respectful tone, no caricature in sprites, cite sources, and add a "suggest a correction" link (a GitHub issue).
+- **Art scope creep:** keep tiles flat and minimal; ship first.
+- **Data licensing:** Natural Earth and ETOPO are public domain. Write story text in your own words; Valmiki is public domain, but modern translations are not, so don't copy them verbatim.
+
+---
+
+## 8. Resume checklist (start of each day)
+1. Open `PLAN.md`, find the first unchecked session
+2. `npm install && npm run dev`
+3. If content changed: `python tools/validate_content.py`
+4. Tick boxes as you finish and commit at the end of the session

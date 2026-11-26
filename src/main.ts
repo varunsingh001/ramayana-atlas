@@ -1,0 +1,72 @@
+import { Application, Container, Graphics, Text } from 'pixi.js';
+import { WORLD_W, WORLD_H, axialToPixel, axialToOffset, inBounds, lonLatToPixel, pixelToAxial, pixelToLonLat, tileIndex } from './hex.ts';
+import { buildPlaceholderTerrain } from './map/placeholder.ts';
+import { createHoverMarker, renderTerrain } from './map/render.ts';
+import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
+import { Camera } from './camera.ts';
+
+// Projection sanity pins — replaced by locations.json in Session 4.
+const TEST_PINS: [string, number, number][] = [
+  ['Ayodhya', 82.2, 26.8],
+  ['Chitrakoot', 80.86, 25.17],
+  ['Panchavati', 73.79, 20.01],
+  ['Kishkindha', 76.46, 15.33],
+  ['Rameswaram', 79.31, 9.29],
+  ['Lanka', 80.8, 7.3],
+];
+
+async function main(): Promise<void> {
+  const app = new Application();
+  await app.init({ resizeTo: window, background: 0x0d2a45, antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
+  document.getElementById('app')!.appendChild(app.canvas);
+
+  const tiles = buildPlaceholderTerrain();
+  const world = new Container();
+  world.addChild(renderTerrain(tiles));
+
+  const hover = createHoverMarker();
+  world.addChild(hover);
+
+  const pins = new Container();
+  for (const [name, lon, lat] of TEST_PINS) {
+    const pin = new Container();
+    pin.position.copyFrom(lonLatToPixel(lon, lat));
+    pin.addChild(new Graphics().circle(0, 0, 5).fill(0xffd166).stroke({ width: 1.5, color: 0x5a2a00 }));
+    const label = new Text({ text: name, resolution: 2, style: { fill: 0xffffff, fontSize: 13, fontFamily: 'Georgia, serif', stroke: { color: 0x000000, width: 3 } } });
+    label.position.set(8, -8);
+    pin.addChild(label);
+    pins.addChild(pin);
+  }
+  world.addChild(pins);
+  app.stage.addChild(world);
+
+  const camera = new Camera(world, app.canvas);
+  camera.fit(WORLD_W, WORLD_H);
+  window.addEventListener('resize', () => camera.fit(WORLD_W, WORLD_H));
+
+  // Keep pins a constant on-screen size regardless of zoom.
+  app.ticker.add(() => {
+    const s = 1 / camera.zoom;
+    for (const pin of pins.children) pin.scale.set(s);
+  });
+
+  // Debug HUD: hovered hex, lat/lon, terrain.
+  const hud = document.getElementById('hud')!;
+  app.canvas.addEventListener('pointermove', e => {
+    const r = app.canvas.getBoundingClientRect();
+    const w = camera.toWorld(e.clientX - r.left, e.clientY - r.top);
+    const ax = pixelToAxial(w.x, w.y);
+    const off = axialToOffset(ax);
+    if (!inBounds(off)) { hover.visible = false; hud.textContent = ''; return; }
+    const c = axialToPixel(ax);
+    hover.position.set(c.x, c.y);
+    hover.visible = true;
+    const { lon, lat } = pixelToLonLat(c.x, c.y);
+    hud.textContent = `${lat.toFixed(2)}°N ${lon.toFixed(2)}°E · ${TERRAIN_NAME[tiles[tileIndex(off)] as Terrain]} · hex ${off.col},${off.row}`;
+  });
+}
+
+main().catch(err => {
+  console.error(err);
+  document.body.textContent = 'Failed to start: ' + (err instanceof Error ? err.message : String(err));
+});
