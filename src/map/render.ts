@@ -94,24 +94,20 @@ export function renderRivers(rivers: RiverData[]): Graphics {
 }
 
 /**
- * India's boundary as recognised by the Government of India: a solid saffron line with a dark casing
- * and a faint tint. The line keeps a constant on-screen width; call update(zoom) each frame.
+ * Country boundaries, constant on-screen width; call update(zoom) each frame.
+ * - other countries' land borders: thin grey lines
+ * - India as recognised by the Government of India: solid saffron line with a dark casing and a faint tint
  */
-export class IndiaBoundary extends Container {
+export class BoundaryLayer extends Container {
   private rings: number[][];
+  private borders: number[][];
   private line = new Graphics();
   private drawnZoom = 0;
 
-  constructor(lonLatRings: number[][]) {
+  constructor(indiaRings: number[][], borders: number[][]) {
     super();
-    this.rings = lonLatRings.map(flat => {
-      const pts: number[] = [];
-      for (let i = 0; i < flat.length; i += 2) {
-        const p = lonLatToPixel(flat[i], flat[i + 1]);
-        pts.push(p.x, p.y);
-      }
-      return pts;
-    });
+    this.rings = indiaRings.map(toWorld);
+    this.borders = borders.map(toWorld);
     const tint = new Graphics();
     for (const r of this.rings) tint.poly(r).fill({ color: 0xff9933, alpha: 0.1 });
     this.addChild(tint, this.line);
@@ -123,11 +119,31 @@ export class IndiaBoundary extends Container {
     this.drawnZoom = zoom;
     const px = 1 / zoom; // world units per screen pixel
     const g = this.line.clear();
+    const traceBorders = () => {
+      for (const b of this.borders) {
+        g.moveTo(b[0], b[1]);
+        for (let i = 2; i < b.length; i += 2) g.lineTo(b[i], b[i + 1]);
+      }
+    };
+    traceBorders(); // light casing so the line reads on grey mountains too
+    g.stroke({ width: 3.4 * px, color: 0xe6e6e6, alpha: 0.55, join: 'round', cap: 'round' });
+    traceBorders();
+    g.stroke({ width: 1.9 * px, color: 0x555555, join: 'round', cap: 'round' });
     for (const r of this.rings) g.poly(r);
     g.stroke({ width: 5 * px, color: 0x3b1d00, alpha: 0.55, join: 'round' });
     for (const r of this.rings) g.poly(r);
     g.stroke({ width: 2.75 * px, color: 0xff9933, join: 'round' });
   }
+}
+
+/** Flat [lon, lat, ...] → flat world [x, y, ...]. */
+function toWorld(flat: number[]): number[] {
+  const pts: number[] = [];
+  for (let i = 0; i < flat.length; i += 2) {
+    const p = lonLatToPixel(flat[i], flat[i + 1]);
+    pts.push(p.x, p.y);
+  }
+  return pts;
 }
 
 function tracePolylines(g: Graphics, lines: number[][]): void {

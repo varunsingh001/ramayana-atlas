@@ -2,7 +2,7 @@ import { Application, Container, Graphics, Text } from 'pixi.js';
 import { WORLD_W, WORLD_H, axialToPixel, axialToOffset, inBounds, lonLatToPixel, pixelToAxial, pixelToLonLat, tileIndex } from './hex.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
 import { LabelLayer, addGeoLabels, addRiverLabels } from './map/labels.ts';
-import { IndiaBoundary, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
+import { BoundaryLayer, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
 import { Camera } from './camera.ts';
 
@@ -25,7 +25,7 @@ async function main(): Promise<void> {
   const tiles = map.terrain;
   const world = new Container();
   const t0 = performance.now();
-  const india = new IndiaBoundary(map.india);
+  const india = new BoundaryLayer(map.india, map.borders);
   world.addChild(renderTerrain(map), renderRivers(map.rivers), india);
 
   const hover = createHoverMarker();

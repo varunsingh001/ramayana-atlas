@@ -245,6 +245,49 @@ def muted_mask(clon: np.ndarray, clat: np.ndarray) -> np.ndarray:
     return raster_lookup(np.asarray(img), clon, clat).astype(np.uint8)
 
 
+def country_borders(land_img: np.ndarray) -> list[list[float]]:
+    """Land borders of every non-India country (India POV), as flat [lon, lat, ...] polylines.
+    Coastline segments are dropped: a segment is kept only if there is land on both sides of it."""
+    off = 0.04  # degrees to each side when testing for land
+    lines: list[list[float]] = []
+    for f in json.loads((RAW / "india_pov.geojson").read_text())["features"]:
+        if f["properties"].get("ADMIN") == "India":
+            continue  # drawn separately, in saffron
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            ring = np.array(poly[0])
+            if ring[:, 0].max() < LON0 or ring[:, 0].min() > LON1 or ring[:, 1].max() < LAT0 or ring[:, 1].min() > LAT1:
+                continue
+            a, b = ring[:-1], ring[1:]
+            mid = (a + b) / 2
+            d = b - a
+            n = np.hypot(d[:, 0], d[:, 1])
+            n[n == 0] = 1
+            nx, ny = -d[:, 1] / n * off, d[:, 0] / n * off  # unit normal * off
+            left = raster_lookup(land_img, mid[:, 0] + nx, mid[:, 1] + ny)
+            right = raster_lookup(land_img, mid[:, 0] - nx, mid[:, 1] - ny)
+            inside = (mid[:, 0] >= LON0) & (mid[:, 0] <= LON1) & (mid[:, 1] >= LAT0) & (mid[:, 1] <= LAT1)
+            keep = (left > 0) & (right > 0) & inside
+            run: list = []
+            for i, k in enumerate(keep):  # stitch consecutive kept segments into polylines
+                if k:
+                    if not run:
+                        run.append(a[i])
+                    run.append(b[i])
+                elif run:
+                    lines.append(run); run = []
+            if run:
+                lines.append(run)
+    out = []
+    for line in lines:
+        s = douglas_peucker(np.array(line), 0.01)
+        length = float(np.hypot(*np.diff(s, axis=0).T).sum()) if len(s) >= 2 else 0.0
+        if length >= 0.25:  # drop delta/island slivers that pass the land-on-both-sides test
+
+            out.append([round(float(v), 3) for v in s.ravel()])
+    return out
+
+
 def india_boundary() -> list[list[float]]:
     feats = [f for f in json.loads((RAW / "india_pov.geojson").read_text())["features"]
              if f["properties"].get("ADMIN") == "India"]
@@ -309,7 +352,8 @@ def main() -> None:
     clon, clat = px_to_lonlat(cx, cy)
 
     print("land mask…")
-    land = raster_lookup(land_mask(), slon, slat).mean(axis=1)
+    land_img = land_mask()
+    land = raster_lookup(land_img, slon, slat).mean(axis=1)
     print("elevation…")
     elev_at = load_elevation()
     e = elev_at(slon, slat)
@@ -348,7 +392,7 @@ def main() -> None:
     depth_q = np.clip(np.where(is_land, 0, -emean) / 25, 0, 255).astype(np.uint8)  # 25 m steps, caps at ~6 km
 
     doc = {
-        "version": 3,
+        "version": 4,
         "cols": COLS, "rows": ROWS, "hexSize": HEX_SIZE,
         "bbox": [LON0, LAT0, LON1, LAT1],
         "terrain": base64.b64encode(t.tobytes()).decode(),
@@ -357,6 +401,7 @@ def main() -> None:
         "muted": base64.b64encode(muted_mask(clon, clat).tobytes()).decode(),  # 1 = greyed-out region
         "rivers": rivers,
         "india": india_boundary(),  # outer rings, flat [lon, lat, ...]
+        "borders": country_borders(land_img),  # other countries' land borders, flat polylines
         "sources": ["Natural Earth 10m (public domain)", "Natural Earth 10m admin-0, India point of view",
                     "NOAA ETOPO1 (public domain)"],
     }

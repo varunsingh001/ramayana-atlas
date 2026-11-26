@@ -164,6 +164,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - [x] Noisy snow cleaned up (despeckle plus higher thresholds); biome edges warped so they look natural
 - [x] **India boundary as recognised by the Government of India**, drawn as a solid saffron line (constant screen width) with a faint tint. Source: Natural Earth admin-0 *India point of view*. `build_map.py` fails if the boundary does not contain Aksai Chin, Gilgit-Baltistan, Muzaffarabad, Siachen and Arunachal. The map now extends to 38°N so the northern tip fits.
 - [x] Land north of India (China/Tibet, Afghanistan, Central Asia) is greyed out (`MUTED_COUNTRIES` in `build_map.py`). Nepal and Bhutan stay in colour because Mithila/Janakpur is in Nepal.
+- [x] Other countries' land borders are drawn as thin grey lines with a light casing, from the same India point-of-view dataset, so no line crosses India's official territory. India's saffron line is drawn on top.
 - **Done when:** it looks like a Civ map, not a heatmap ✅
 - Carry-over: on a real phone, check map build time (~27k hexes). If it's slow, cache the terrain layer to a texture (`cacheAsTexture`).
 
