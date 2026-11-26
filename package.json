@@ -7,7 +7,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "check:hex": "node tools/check_hex.ts"
+    "check:hex": "node tools/check_hex.ts",
+    "check:content": "node tools/validate_content.ts"
   },
   "author": "",
   "license": "ISC",

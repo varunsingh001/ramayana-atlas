@@ -1,0 +1,310 @@
+{
+  "_doc": "Story events in narrative order. Text is original paraphrase (Valmiki is public domain; modern translations are not — do not paste them). source = Valmiki Ramayana kanda + sarga, Gita Press / vulgate numbering; verify against a reference edition before launch. Token ops, applied in order: place [{char, at}] → moves [{char, from, to, mode}] → exit [char]. mode: walk | chariot | boat | flight | leap.",
+  "kandas": [
+    { "id": "bala", "name": "Bala Kanda", "meaning": "Book of Youth" },
+    { "id": "ayodhya", "name": "Ayodhya Kanda", "meaning": "Book of Ayodhya" },
+    { "id": "aranya", "name": "Aranya Kanda", "meaning": "Book of the Forest" },
+    { "id": "kishkindha", "name": "Kishkindha Kanda", "meaning": "Book of Kishkindha" },
+    { "id": "sundara", "name": "Sundara Kanda", "meaning": "The Beautiful Book" },
+    { "id": "yuddha", "name": "Yuddha Kanda", "meaning": "Book of War" },
+    { "id": "uttara", "name": "Uttara Kanda", "meaning": "The Last Book" }
+  ],
+  "events": [
+    {
+      "id": "putrakameshti", "order": 1, "kanda": "bala", "location": "ayodhya",
+      "title": "A king prays for sons",
+      "present": ["dasharatha", "vasishtha", "rishyashringa"],
+      "text": "King Dasharatha of Ayodhya is rich and just, but he has no heir. After a great horse sacrifice, the sage Rishyashringa performs the putrakameshti rite. A radiant being rises from the fire with a bowl of sacred payasa, which the king shares among his three queens.",
+      "significance": "Sets the stage: the gods have asked Vishnu to be born as a man to end Ravana, who cannot be killed by gods or demons.",
+      "source": "Bala Kanda, sargas 8–16"
+    },
+    {
+      "id": "birth-of-princes", "order": 2, "kanda": "bala", "location": "ayodhya",
+      "title": "Four princes are born",
+      "present": ["dasharatha", "kausalya", "kaikeyi", "sumitra"],
+      "place": [{ "char": "rama", "at": "ayodhya" }, { "char": "lakshmana", "at": "ayodhya" }, { "char": "bharata", "at": "ayodhya" }],
+      "text": "Kausalya gives birth to Rama, Kaikeyi to Bharata, and Sumitra to the twins Lakshmana and Shatrughna. The brothers grow up skilled and devoted to one another. Lakshmana is never far from Rama.",
+      "significance": "Rama's birth on Navami of Chaitra is celebrated today as Rama Navami.",
+      "source": "Bala Kanda, sarga 18"
+    },
+    {
+      "id": "vishvamitra-arrives", "order": 3, "kanda": "bala", "location": "ayodhya",
+      "title": "Vishvamitra asks for Rama",
+      "present": ["dasharatha", "vasishtha", "rama", "lakshmana"],
+      "place": [{ "char": "vishvamitra", "at": "ayodhya" }],
+      "text": "The sage Vishvamitra arrives and asks for Rama's help. Rakshasas keep defiling his sacrifice. Dasharatha, afraid for his sixteen-year-old son, offers his army instead. Vasishtha persuades the king that Rama will be safe with Vishvamitra.",
+      "significance": "Rama's first journey away from home begins his training as a protector of dharma.",
+      "source": "Bala Kanda, sargas 18–21"
+    },
+    {
+      "id": "bala-atibala", "order": 4, "kanda": "bala", "location": "kamashrama",
+      "title": "Lessons on the Sarayu",
+      "present": ["vishvamitra", "rama", "lakshmana"],
+      "moves": [
+        { "char": "vishvamitra", "from": "ayodhya", "to": "kamashrama", "mode": "walk" },
+        { "char": "rama", "from": "ayodhya", "to": "kamashrama", "mode": "walk" },
+        { "char": "lakshmana", "from": "ayodhya", "to": "kamashrama", "mode": "walk" }
+      ],
+      "text": "Walking south along the Sarayu, Vishvamitra teaches Rama the mantras Bala and Atibala, which keep away hunger, thirst and fatigue. They spend the night at Kamashrama, where the Sarayu meets the Ganga.",
+      "significance": "The princes learn from a sage and sleep on bare ground for the first time.",
+      "source": "Bala Kanda, sargas 22–23"
+    },
+    {
+      "id": "tataka", "order": 5, "kanda": "bala", "location": "tataka_vana",
+      "title": "Tataka is slain",
+      "present": ["vishvamitra", "rama", "lakshmana", "tataka"],
+      "moves": [
+        { "char": "vishvamitra", "from": "kamashrama", "to": "tataka_vana", "mode": "boat" },
+        { "char": "rama", "from": "kamashrama", "to": "tataka_vana", "mode": "boat" },
+        { "char": "lakshmana", "from": "kamashrama", "to": "tataka_vana", "mode": "boat" }
+      ],
+      "text": "Across the Ganga lies a land laid waste by the yakshi Tataka. Rama hesitates to kill a woman, but Vishvamitra explains that a ruler's duty is to protect the people. Rama slays her, and the sage gives the brothers a store of divine weapons.",
+      "significance": "Rama's first battle, and his first lesson that duty can override personal reluctance.",
+      "source": "Bala Kanda, sargas 24–28"
+    },
+    {
+      "id": "siddhashrama", "order": 6, "kanda": "bala", "location": "siddhashrama",
+      "title": "Guarding the sacrifice",
+      "present": ["vishvamitra", "rama", "lakshmana", "subahu", "maricha"],
+      "moves": [
+        { "char": "vishvamitra", "from": "tataka_vana", "to": "siddhashrama", "mode": "walk" },
+        { "char": "rama", "from": "tataka_vana", "to": "siddhashrama", "mode": "walk" },
+        { "char": "lakshmana", "from": "tataka_vana", "to": "siddhashrama", "mode": "walk" }
+      ],
+      "text": "For six days and nights the brothers guard Vishvamitra's sacrifice. When Subahu and Maricha attack, Rama kills Subahu. His Manava weapon hurls Maricha hundreds of leagues into the ocean.",
+      "significance": "Maricha survives and returns years later as the golden deer.",
+      "source": "Bala Kanda, sargas 29–30"
+    },
+    {
+      "id": "ahalya", "order": 7, "kanda": "bala", "location": "ahalya_ashram",
+      "title": "Ahalya is freed",
+      "present": ["vishvamitra", "rama", "lakshmana", "ahalya"],
+      "moves": [
+        { "char": "vishvamitra", "from": "siddhashrama", "to": "ahalya_ashram", "mode": "walk" },
+        { "char": "rama", "from": "siddhashrama", "to": "ahalya_ashram", "mode": "walk" },
+        { "char": "lakshmana", "from": "siddhashrama", "to": "ahalya_ashram", "mode": "walk" }
+      ],
+      "text": "On the road to Mithila, passing Vishala on the way, they reach the empty hermitage of the sage Gautama. His wife Ahalya has lived there unseen for ages under his curse. When Rama arrives, she is released and honoured once more, and Gautama returns to her.",
+      "significance": "In Valmiki she is invisible, not turned to stone; the stone version comes from later retellings.",
+      "source": "Bala Kanda, sargas 45–49"
+    },
+    {
+      "id": "arrive-mithila", "order": 8, "kanda": "bala", "location": "mithila",
+      "title": "Arrival in Mithila",
+      "present": ["vishvamitra", "rama", "lakshmana", "janaka"],
+      "moves": [
+        { "char": "vishvamitra", "from": "ahalya_ashram", "to": "mithila", "mode": "walk" },
+        { "char": "rama", "from": "ahalya_ashram", "to": "mithila", "mode": "walk" },
+        { "char": "lakshmana", "from": "ahalya_ashram", "to": "mithila", "mode": "walk" }
+      ],
+      "place": [{ "char": "sita", "at": "mithila" }],
+      "text": "King Janaka welcomes them to his sacrifice. He tells of Shiva's great bow in his keeping, and of Sita, found in a furrow while he ploughed the field. He has vowed that only one who can string the bow may marry her.",
+      "significance": "Sita's name means 'furrow'; she is called Ayonija, not born of a womb.",
+      "source": "Bala Kanda, sargas 50, 66"
+    },
+    {
+      "id": "shiva-dhanush", "order": 9, "kanda": "bala", "location": "mithila",
+      "title": "The bow of Shiva breaks",
+      "present": ["rama", "lakshmana", "sita", "janaka", "vishvamitra"],
+      "text": "Kings have failed even to lift the bow, which is carried in on an iron cart. Rama lifts it easily and strings it, and as he draws it the bow snaps with a sound like thunder. Janaka gives Sita to Rama.",
+      "significance": "One of the best-loved scenes of the epic, retold in every Indian language.",
+      "source": "Bala Kanda, sarga 67"
+    },
+    {
+      "id": "vivaha", "order": 10, "kanda": "bala", "location": "mithila",
+      "title": "Four weddings",
+      "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "dasharatha", "janaka", "vasishtha", "vishvamitra"],
+      "moves": [{ "char": "bharata", "from": "ayodhya", "to": "mithila", "mode": "chariot" }],
+      "exit": ["vishvamitra"],
+      "text": "Dasharatha comes from Ayodhya with Bharata and Shatrughna. Rama marries Sita, and Lakshmana marries her sister Urmila. Bharata and Shatrughna marry Mandavi and Shrutakirti, daughters of Janaka's brother Kushadhvaja. Vishvamitra then leaves for the Himalaya.",
+      "significance": "Joins the houses of Kosala and Videha.",
+      "source": "Bala Kanda, sargas 68–73"
+    },
+    {
+      "id": "parashurama", "order": 11, "kanda": "bala", "location": "parashurama_meeting",
+      "title": "Parashurama's challenge",
+      "present": ["rama", "dasharatha", "parashurama"],
+      "moves": [
+        { "char": "rama", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
+        { "char": "sita", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
+        { "char": "lakshmana", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
+        { "char": "bharata", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" }
+      ],
+      "text": "On the way home, the fierce Parashurama blocks the road, angry that Shiva's bow was broken. He challenges Rama to string Vishnu's bow. Rama does so at once, and Parashurama recognises who Rama is and withdraws.",
+      "significance": "One avatar of Vishnu yields to the next.",
+      "source": "Bala Kanda, sargas 74–76"
+    },
+    {
+      "id": "return-ayodhya", "order": 12, "kanda": "bala", "location": "ayodhya",
+      "title": "Home to Ayodhya",
+      "present": ["rama", "sita", "dasharatha", "bharata", "shatrughna"],
+      "moves": [
+        { "char": "rama", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
+        { "char": "sita", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
+        { "char": "lakshmana", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
+        { "char": "bharata", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" }
+      ],
+      "text": "The wedding party returns to a rejoicing Ayodhya. Soon after, Bharata and Shatrughna leave to stay with their grandfather in Kekaya. Rama and Sita live happily for twelve years.",
+      "significance": "Bharata's absence will matter greatly in what follows.",
+      "source": "Bala Kanda, sarga 77"
+    },
+    {
+      "id": "to-kekaya", "order": 13, "kanda": "bala", "location": "kekaya",
+      "title": "Bharata goes to Kekaya",
+      "present": ["bharata", "shatrughna"],
+      "moves": [{ "char": "bharata", "from": "ayodhya", "to": "kekaya", "mode": "chariot" }],
+      "text": "Bharata, with Shatrughna, travels to Girivraja, the capital of his mother's family, far to the north-west.",
+      "significance": "Bharata is away and knows nothing of the plot made in his name.",
+      "source": "Bala Kanda, sarga 77; Ayodhya Kanda, sarga 1"
+    },
+    {
+      "id": "coronation-announced", "order": 14, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Rama to be crowned",
+      "present": ["dasharatha", "rama", "vasishtha", "kausalya"],
+      "text": "Ageing Dasharatha, with the assembly's eager approval, decides to install Rama as yuvaraja, heir-apparent, the very next day. The city decorates itself for the celebration.",
+      "significance": "The people love Rama; the joy makes the reversal that follows more painful.",
+      "source": "Ayodhya Kanda, sargas 1–5"
+    },
+    {
+      "id": "manthara", "order": 15, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Manthara's whisper",
+      "present": ["manthara", "kaikeyi"],
+      "text": "Kaikeyi is at first delighted by the news. Her maid Manthara works on her fears, warning that Kausalya will become queen mother and Bharata will be pushed aside or worse. Manthara reminds her of two boons Dasharatha once promised her.",
+      "significance": "A small voice sets the whole epic in motion.",
+      "source": "Ayodhya Kanda, sargas 7–9"
+    },
+    {
+      "id": "two-boons", "order": 16, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Kaikeyi's two boons",
+      "present": ["kaikeyi", "dasharatha"],
+      "text": "Kaikeyi shuts herself in the chamber of anger. When Dasharatha comes, she claims her two boons: Bharata is to be crowned, and Rama is to be exiled to the forest for fourteen years. The king, bound by his word, is shattered.",
+      "significance": "A central theme: the weight of a promise (satya) against love.",
+      "source": "Ayodhya Kanda, sargas 10–12"
+    },
+    {
+      "id": "rama-accepts", "order": 17, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Rama accepts exile",
+      "present": ["rama", "kaikeyi", "dasharatha", "kausalya", "lakshmana"],
+      "text": "Rama hears the demand calmly and agrees at once, so that his father's word is kept. Lakshmana is furious and Kausalya is heartbroken, but Rama holds firm.",
+      "significance": "Rama's composure in loss is held up as the ideal of dharma.",
+      "source": "Ayodhya Kanda, sargas 18–24"
+    },
+    {
+      "id": "sita-lakshmana-join", "order": 18, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Sita and Lakshmana will not stay",
+      "present": ["rama", "sita", "lakshmana", "sumitra"],
+      "text": "Rama asks Sita to remain in the palace. She refuses: a wife's place is with her husband, and the forest with him is sweeter than a palace without him. Lakshmana also insists on coming, and Sumitra blesses him to serve Rama.",
+      "significance": "Sita chooses exile; she is not merely taken along.",
+      "source": "Ayodhya Kanda, sargas 26–31, 40"
+    },
+    {
+      "id": "tamasa", "order": 19, "kanda": "ayodhya", "location": "tamasa",
+      "title": "The first night, by the Tamasa",
+      "present": ["rama", "sita", "lakshmana", "sumantra"],
+      "moves": [
+        { "char": "rama", "from": "ayodhya", "to": "tamasa", "mode": "chariot" },
+        { "char": "sita", "from": "ayodhya", "to": "tamasa", "mode": "chariot" },
+        { "char": "lakshmana", "from": "ayodhya", "to": "tamasa", "mode": "chariot" }
+      ],
+      "text": "Sumantra drives the three out of a weeping city, and many citizens follow on foot. They camp by the Tamasa river. Before dawn Rama slips away so the people will go home.",
+      "significance": "The bond between a ruler and his people, shown through grief.",
+      "source": "Ayodhya Kanda, sargas 40–46"
+    },
+    {
+      "id": "guha", "order": 20, "kanda": "ayodhya", "location": "shringaverapura",
+      "title": "Guha of Shringaverapura",
+      "present": ["rama", "sita", "lakshmana", "guha", "sumantra"],
+      "moves": [
+        { "char": "rama", "from": "tamasa", "to": "shringaverapura", "mode": "chariot" },
+        { "char": "sita", "from": "tamasa", "to": "shringaverapura", "mode": "chariot" },
+        { "char": "lakshmana", "from": "tamasa", "to": "shringaverapura", "mode": "chariot" }
+      ],
+      "text": "Crossing the borders of Kosala, they reach the Ganga at Shringaverapura. Guha, chief of the Nishada boatmen, welcomes Rama as a dear friend. They spend the night under an ingudi tree while Lakshmana keeps watch.",
+      "significance": "Friendship across social lines is one of the epic's warmest threads.",
+      "source": "Ayodhya Kanda, sargas 49–51"
+    },
+    {
+      "id": "bharadvaja", "order": 21, "kanda": "ayodhya", "location": "prayag",
+      "title": "Across the Ganga to Prayaga",
+      "present": ["rama", "sita", "lakshmana", "bharadvaja", "guha"],
+      "moves": [
+        { "char": "rama", "from": "shringaverapura", "to": "prayag", "mode": "boat" },
+        { "char": "sita", "from": "shringaverapura", "to": "prayag", "mode": "boat" },
+        { "char": "lakshmana", "from": "shringaverapura", "to": "prayag", "mode": "boat" }
+      ],
+      "text": "Rama sends Sumantra back to Ayodhya, and Guha's boat carries the three across the Ganga. At the confluence of the Ganga and Yamuna, the sage Bharadvaja receives them. He advises them to live on the hill of Chitrakuta.",
+      "significance": "From here Rama walks into the forest on foot.",
+      "source": "Ayodhya Kanda, sargas 52–54"
+    },
+    {
+      "id": "chitrakoot", "order": 22, "kanda": "ayodhya", "location": "chitrakoot",
+      "title": "A hut at Chitrakuta",
+      "present": ["rama", "sita", "lakshmana"],
+      "moves": [
+        { "char": "rama", "from": "prayag", "to": "chitrakoot", "mode": "walk" },
+        { "char": "sita", "from": "prayag", "to": "chitrakoot", "mode": "walk" },
+        { "char": "lakshmana", "from": "prayag", "to": "chitrakoot", "mode": "walk" }
+      ],
+      "text": "They cross the Yamuna on a raft and walk to Chitrakuta. There Lakshmana builds a hut of leaves by the Mandakini. Rama shows Sita the beauty of the hills and river.",
+      "significance": "A peaceful interlude; Chitrakoot remains a major pilgrimage site.",
+      "source": "Ayodhya Kanda, sargas 55–56, 94–95"
+    },
+    {
+      "id": "dasharatha-dies", "order": 23, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Dasharatha dies",
+      "present": ["dasharatha", "kausalya", "sumitra"],
+      "text": "When Sumantra returns alone, Dasharatha collapses. He tells Kausalya of a youthful sin: hunting by sound, he once killed young Shravana Kumara, and the boy's blind father cursed him to die grieving for a son. On the sixth night he dies calling Rama's name.",
+      "significance": "Karma comes full circle; the curse is fulfilled.",
+      "source": "Ayodhya Kanda, sargas 57–66"
+    },
+    {
+      "id": "bharata-returns", "order": 24, "kanda": "ayodhya", "location": "ayodhya",
+      "title": "Bharata comes home",
+      "present": ["bharata", "shatrughna", "kaikeyi", "kausalya", "vasishtha"],
+      "moves": [{ "char": "bharata", "from": "kekaya", "to": "ayodhya", "mode": "chariot" }],
+      "text": "Messengers bring Bharata back, unaware of what has happened. He finds his father dead and his brother exiled in his name. He rejects Kaikeyi's gift of the kingdom and performs his father's funeral rites.",
+      "significance": "Bharata's refusal of power is as celebrated as Rama's acceptance of exile.",
+      "source": "Ayodhya Kanda, sargas 68–77"
+    },
+    {
+      "id": "bharata-sets-out", "order": 25, "kanda": "ayodhya", "location": "prayag",
+      "title": "Bharata goes to bring Rama back",
+      "present": ["bharata", "guha", "bharadvaja"],
+      "moves": [{ "char": "bharata", "from": "ayodhya", "to": "prayag", "mode": "chariot" }],
+      "text": "Bharata sets out with the queens, the ministers and an army to bring Rama home. Guha at first suspects an attack, then weeps at Bharata's sincerity. At Prayaga, Bharadvaja tests him and then feasts the whole host by the power of his austerities.",
+      "significance": "Everyone, even the sages, doubts Bharata until they see his heart.",
+      "source": "Ayodhya Kanda, sargas 82–92"
+    },
+    {
+      "id": "padukas", "order": 26, "kanda": "ayodhya", "location": "chitrakoot",
+      "title": "The sandals of Rama",
+      "present": ["bharata", "rama", "sita", "lakshmana", "vasishtha", "kausalya", "kaikeyi"],
+      "moves": [{ "char": "bharata", "from": "prayag", "to": "chitrakoot", "mode": "walk" }],
+      "text": "At Chitrakuta, Bharata begs Rama to return and rule. Rama learns of his father's death and offers rites in the Mandakini, but he will not break his father's word. Bharata takes Rama's sandals (padukas) to rule in his name until the fourteen years are over.",
+      "significance": "The padukas on the throne are one of the great images of selfless duty.",
+      "source": "Ayodhya Kanda, sargas 99–112"
+    },
+    {
+      "id": "nandigram", "order": 27, "kanda": "ayodhya", "location": "nandigram",
+      "title": "Rule from Nandigrama",
+      "present": ["bharata", "shatrughna"],
+      "moves": [{ "char": "bharata", "from": "chitrakoot", "to": "nandigram", "mode": "chariot" }],
+      "text": "Bharata will not live in the palace. He places the sandals on the throne at Nandigrama outside Ayodhya and governs as Rama's servant, wearing bark and matted hair like his brother.",
+      "significance": "Bharata keeps his own exile beside the city for fourteen years.",
+      "source": "Ayodhya Kanda, sargas 113–115"
+    },
+    {
+      "id": "atri-anasuya", "order": 28, "kanda": "ayodhya", "location": "atri_ashram",
+      "title": "Anasuya's gift",
+      "present": ["rama", "sita", "lakshmana", "atri", "anasuya"],
+      "moves": [
+        { "char": "rama", "from": "chitrakoot", "to": "atri_ashram", "mode": "walk" },
+        { "char": "sita", "from": "chitrakoot", "to": "atri_ashram", "mode": "walk" },
+        { "char": "lakshmana", "from": "chitrakoot", "to": "atri_ashram", "mode": "walk" }
+      ],
+      "text": "Chitrakuta holds too many memories and is troubled by rakshasas, so Rama moves on. At the hermitage of Atri, the aged ascetic Anasuya blesses Sita. She gives her garments, garlands and ointments that will never fade or soil.",
+      "significance": "The threshold of the deep forest, Dandakaranya, where the Aranya Kanda begins.",
+      "source": "Ayodhya Kanda, sargas 116–119"
+    }
+  ]
+}

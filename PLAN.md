@@ -169,11 +169,14 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - Carry-over: on a real phone, check map build time (~27k hexes). If it's slow, cache the terrain layer to a texture (`cacheAsTexture`).
 
 ### Session 4: Content, part 1
-- [ ] `locations.json` (about 30 entries with lat/lon, confidence, note)
-- [ ] `characters.json` (Rama, Sita, Lakshmana, Hanuman, Sugriva, Ravana, Bharata, Jatayu, Vibhishana, Vanara army)
-- [ ] `events.json` for Bala and Ayodhya Kandas
-- [ ] `validate_content.py`
-- **Done when:** the validator passes and location pins render on the map
+- [x] `locations.json`: 33 locations covering all Kandas, each with confidence, tier, modern site, note and rival sites (`alt`)
+- [x] `characters.json`: 37 characters. 8 are moving tokens (Rama, Sita, Lakshmana, Bharata, Vishvamitra, Hanuman, Sugriva, Ravana), each with a colour and initial.
+- [x] `events.json`: 28 events for the Bala and Ayodhya Kandas, in original paraphrase with Kanda/sarga citations. Token ops are `place`, then `moves`, then `exit`.
+- [x] `tools/validate_content.ts` (`npm run check:content`). It checks schema, references, ordering, that every location is on land, and replays token positions so each move starts where the character actually is. Mutation-tested.
+- [x] Location pins render from data: filled = widely accepted, ringed = traditional, hollow = speculative. Labels appear by tier and zoom; `labelSide` handles overlaps.
+- **Done when:** the validator passes and location pins render on the map ✅
+- Label tweaks (user request): removed the Western Ghats, Thar Desert and Deccan Plateau labels; Vindhya is `soft` (faded, slightly blurred).
+- ⚠️ **Before launch:** check sarga citations against a reference edition (e.g. valmikiramayan.net / IIT Kanpur Valmiki Ramayana). Numbering differs between the critical edition and the Gita Press vulgate.
 
 ### Session 5: Story engine and animation
 - [ ] `story/engine.ts` step/play/pause/scrub

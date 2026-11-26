@@ -1,8 +1,8 @@
-import { Container, Text, type TextStyleOptions } from 'pixi.js';
+import { BlurFilter, Container, Text, type TextStyleOptions } from 'pixi.js';
 import { lonLatToPixel } from '../hex.ts';
 import type { GeoLabel, RiverData } from './mapData.ts';
 
-interface Item { obj: Container; min: number; max: number }
+interface Item { obj: Container; min: number; max: number; opacity: number }
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 
@@ -23,8 +23,8 @@ export class LabelLayer extends Container {
   private items: Item[] = [];
   private lastZoom = -1;
 
-  add(obj: Container, min = 0, max = Infinity): void {
-    this.items.push({ obj, min, max });
+  add(obj: Container, min = 0, max = Infinity, opacity = 1): void {
+    this.items.push({ obj, min, max, opacity });
     this.addChild(obj);
     this.lastZoom = -1;
   }
@@ -32,8 +32,8 @@ export class LabelLayer extends Container {
   update(zoom: number): void {
     if (zoom === this.lastZoom) return;
     this.lastZoom = zoom;
-    for (const { obj, min, max } of this.items) {
-      const a = fade(zoom, min, max);
+    for (const { obj, min, max, opacity } of this.items) {
+      const a = fade(zoom, min, max) * opacity;
       obj.visible = a > 0.01;
       if (!obj.visible) continue;
       obj.alpha = a;
@@ -55,7 +55,8 @@ export function addGeoLabels(layer: LabelLayer, labels: GeoLabel[]): void {
       epic.y = main.height / 2 + 6;
       c.addChild(epic);
     }
-    layer.add(c, l.zoom[0], l.zoom[1]);
+    if (l.soft) c.filters = [new BlurFilter({ strength: 0.5, quality: 2 })];
+    layer.add(c, l.zoom[0], l.zoom[1], l.soft ? 0.7 : 1);
   }
 }
 
