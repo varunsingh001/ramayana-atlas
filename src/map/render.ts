@@ -18,6 +18,8 @@ export function renderTerrain(map: MapData): Container {
   const bevelLight = new Graphics();
   const bevelDark = new Graphics();
   const s = MAP.hexSize;
+  const hx = Array.from({ length: 6 }, (_, i) => s * Math.cos((Math.PI / 180) * (60 * i - 30)));
+  const hy = Array.from({ length: 6 }, (_, i) => s * Math.sin((Math.PI / 180) * (60 * i - 30)));
 
   const at = (a: Axial, dir: number): number => {
     const o = axialToOffset({ q: a.q + AXIAL_DIRS[dir].q, r: a.r + AXIAL_DIRS[dir].r });
@@ -30,7 +32,10 @@ export function renderTerrain(map: MapData): Container {
       const t = terrain[i] as Terrain;
       const ax = offsetToAxial({ col, row });
       const { x, y } = axialToPixel(ax);
-      const corners = hexCorners(x, y);
+      const corners = [
+        x + hx[0], y + hy[0], x + hx[1], y + hy[1], x + hx[2], y + hy[2],
+        x + hx[3], y + hy[3], x + hx[4], y + hy[4], x + hx[5], y + hy[5],
+      ];
       const rnd = hash(col, row);
       const jitter = (rnd - 0.5) * 0.08;
       const ink: Ink = muted[i] ? grey : (c: number) => c;
@@ -48,7 +53,8 @@ export function renderTerrain(map: MapData): Container {
         color = shade(TERRAIN_COLOR[t], clamp(slope * 0.006, -0.22, 0.22) + jitter);
       }
       fills.poly(corners).fill(ink(color));
-      grid.poly(corners);
+      // Trace 3 edges per hex (E, SE, SW) so every interior grid line is drawn once instead of twice.
+      grid.moveTo(corners[0], corners[1]).lineTo(corners[2], corners[3]).lineTo(corners[4], corners[5]).lineTo(corners[6], corners[7]);
 
       if (isWater(t)) continue;
 
@@ -62,11 +68,12 @@ export function renderTerrain(map: MapData): Container {
       }
 
       // Tile bevel: light on the upper-left edges (3,4,5), shade on the lower-right (0,1,2), slightly inset.
-      const inset = hexCorners(x, y, s * 0.9);
-      for (let d = 0; d < 6; d++) {
-        const a = d * 2, b = ((d + 1) % 6) * 2;
-        (d >= 3 ? bevelLight : bevelDark).moveTo(inset[a], inset[a + 1]).lineTo(inset[b], inset[b + 1]);
-      }
+      bevelDark
+        .moveTo(x + hx[0] * 0.9, y + hy[0] * 0.9).lineTo(x + hx[1] * 0.9, y + hy[1] * 0.9)
+        .lineTo(x + hx[2] * 0.9, y + hy[2] * 0.9).lineTo(x + hx[3] * 0.9, y + hy[3] * 0.9);
+      bevelLight
+        .moveTo(x + hx[3] * 0.9, y + hy[3] * 0.9).lineTo(x + hx[4] * 0.9, y + hy[4] * 0.9)
+        .lineTo(x + hx[5] * 0.9, y + hy[5] * 0.9).lineTo(x + hx[0] * 0.9, y + hy[0] * 0.9);
 
       const r2 = hash(row + 7, col * 3 + 1);
       switch (t) {
@@ -79,12 +86,14 @@ export function renderTerrain(map: MapData): Container {
       }
     }
   }
-  grid.stroke({ width: 0.7, color: 0x000000, alpha: 0.1 });
-  bevelLight.stroke({ width: 1.6, color: 0xffffff, alpha: 0.13, cap: 'round' });
-  bevelDark.stroke({ width: 1.6, color: 0x000000, alpha: 0.13, cap: 'round' });
+  grid.stroke({ width: 0.7, color: 0x000000, alpha: 0.16 });
+  bevelLight.stroke({ width: 1.6, color: 0xffffff, alpha: 0.13, join: 'round', cap: 'round' });
+  bevelDark.stroke({ width: 1.6, color: 0x000000, alpha: 0.13, join: 'round', cap: 'round' });
   coast.stroke({ width: 2.6, color: 0xf2e6bf, alpha: 0.95, cap: 'round' });
 
   layer.addChild(fills, bevelLight, bevelDark, grid, coast, glyphs);
+  // Bake the static 12k-hex terrain into a GPU texture (< 4096px) so pan/zoom doesn't re-draw 100k+ triangles.
+  layer.cacheAsTexture({ resolution: 1.2, antialias: true });
   return layer;
 }
 

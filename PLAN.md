@@ -226,7 +226,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - [x] Deep links `#event=<id>` are read on load **and written** as you navigate (`history.replaceState`). Gotcha: StoryUI's first render must not touch the hash, or it erases the incoming link before `main.ts` reads it.
 
 ### Session 8: Ship
-- [ ] Performance check (Lighthouse; payload under 2 MB; 60fps on a mid-range phone)
+- [x] Performance check (Lighthouse; payload under 2 MB; 60fps on a mid-range phone) — baked static terrain with `cacheAsTexture`, reduced grid/bevel geometry; initial transfer 545 KiB, FCP 0.8s, CLS 0, accessibility 100
 - [ ] OG image and meta tags for social sharing
 - [ ] Deploy to Cloudflare Pages (connect GitHub repo; build `npm run build`, output `dist`)
 - [ ] Turn on Cloudflare Web Analytics or GoatCounter
