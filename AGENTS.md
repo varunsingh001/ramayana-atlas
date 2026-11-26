@@ -44,7 +44,7 @@ SCRATCH=/tmp node tools/shot.mjs "http://localhost:4173/?debug#event=the-leap" /
 - The ground pathfinder may wade shallow tiles only next to the start or goal (keeps Rameswaram reachable without bay-cutting).
 
 ## Session 8: Ship (next)
-1. **Repo**: there is **no git remote yet**. The owner creates a GitHub repo, then `git remote add origin … && git push -u origin main` (branch is `master` locally; rename if wanted). Do not commit `tools/raw/` (gitignored).
+1. **Repo**: there is **no git remote yet**. The owner creates a GitHub repo, then `git remote add origin … && git push -u origin main` (local branch is `main`). Do not commit `tools/raw/` (gitignored).
 2. **Performance**: `npm run build`; check the payload (currently JS ≈ 123 KB gzip, map.json ≈ 275 KB, sprites ≈ 245 KB, fonts, one photo). Target total < 2 MB and a fast first paint. Run Lighthouse on `vite preview`. Consider `cacheAsTexture` for the terrain layer if mobile frame rate is poor.
 3. **Social sharing**: add Open Graph and Twitter meta tags in `index.html` (title, description, `og:image` 1200×630). Make the OG image from a real screenshot (e.g. the Setu or the herb-mountain scene) via `tools/shot.mjs`, saved to `public/og.png`. Also add a favicon and `theme-color`.
 4. **Deploy to Cloudflare Pages**: connect the GitHub repo; build command `npm run build`, output dir `dist`, env `NODE_VERSION=22`. Everything is static; no functions needed. (`vite.config` base is `/`, fine for a root domain.) Optionally add `public/_headers` with long-cache headers for `/assets/*` and `/sprites/*`.
