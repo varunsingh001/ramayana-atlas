@@ -104,6 +104,7 @@ events.forEach((e: any, i: number) => {
     if (!locs.has(e.build.from) || !locs.has(e.build.to)) err(`${where}: build has unknown location ${e.build.from} → ${e.build.to}`);
     usedLocs.add(e.build.from); usedLocs.add(e.build.to);
   }
+  if (e.magic !== undefined && typeof e.magic !== 'boolean') err(`${where}: magic must be true/false`);
   if (e.carry) {
     if (!isToken(e.carry.char, 'carry')) { /* reported */ }
     else if (!pos.has(e.carry.char)) err(`${where}: ${e.carry.char} carries an item but is not on the map`);

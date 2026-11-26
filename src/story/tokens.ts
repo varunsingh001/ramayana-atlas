@@ -1,7 +1,8 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import type { Point } from '../hex.ts';
 import type { Character } from './content.ts';
 import { FONT } from '../fonts.ts';
+import { drawDoll } from './dolls.ts';
 
 interface View {
   c: Container;
@@ -14,8 +15,9 @@ interface View {
 /** A travelled path; airborne journeys (flight, leap) are drawn dashed. */
 export interface Trail { pts: Point[]; dashed: boolean }
 
-const SLOT_SPACING = 22;
-const SLOT_LIFT = -22; // tokens sit just above the location pin
+const DOLL_SCALE = 1.5;  // figures are drawn ~34 px tall in dolls.ts; shown ~50 px on screen
+const SLOT_SPACING = 34;
+const SLOT_LIFT = -34;   // figures stand just above the location pin
 
 /** Screen-pixel slot offsets for n tokens standing at one place. */
 export function slotOffsets(n: number): Point[] {
@@ -27,6 +29,8 @@ export function slotOffsets(n: number): Point[] {
  * tokens and line widths keep a constant on-screen size. Call update(zoom) every frame.
  */
 export class TokenLayer extends Container {
+  /** Called when a character figure is tapped. */
+  onTap?: (id: string) => void;
   private chars: Map<string, Character>;
   private views = new Map<string, View>();
   private trailG = new Graphics();
@@ -50,24 +54,29 @@ export class TokenLayer extends Container {
       const ch = this.chars.get(id)!;
       const color = parseInt((ch.color ?? '#888888').slice(1), 16);
       const c = new Container();
-      // carried item: a small mountain with herbs (Sanjeevani)
+      // carried item: a small mountain with herbs (Sanjeevani), held up above the head
       const carry = new Graphics()
-        .poly([4, -9, 13, -27, 22, -9]).fill(0x6f6450).stroke({ width: 1.2, color: 0xffffff, alpha: 0.9 })
-        .poly([10, -20, 13, -27, 16, -20]).fill(0xf4f7f9)
-        .circle(9, -12, 2).fill(0x5fd35f).circle(16, -13, 2).fill(0x5fd35f).circle(13, -15, 1.6).fill(0x9cff7a);
+        .poly([5, -18, 14, -38, 23, -18]).fill(0x6f6450).stroke({ width: 1.2, color: 0xffffff, alpha: 0.9 })
+        .poly([11, -31, 14, -38, 17, -31]).fill(0xf4f7f9)
+        .circle(10, -21, 2).fill(0x5fd35f).circle(17, -22, 2).fill(0x5fd35f).circle(14, -25, 1.6).fill(0x9cff7a);
       carry.visible = false;
-      c.addChild(
-        new Graphics().circle(1, 2, 11).fill({ color: 0x000000, alpha: 0.35 }),
-        new Graphics().circle(0, 0, 10.5).fill(color).stroke({ width: 2, color: 0xffffff }),
-        carry,
-      );
-      const t = new Text({
-        text: ch.initial ?? ch.name[0], resolution: 3,
-        style: { fill: 0xffffff, fontSize: (ch.initial ?? '').length > 1 ? 9 : 11, fontWeight: '700', fontFamily: FONT },
+      const doll = drawDoll(id, color);
+      // name tag, shown on hover
+      const tag = new Text({
+        text: ch.name, resolution: 3,
+        style: { fill: 0xffffff, fontSize: 8, fontWeight: '600', fontFamily: FONT, stroke: { color: 0x14100a, width: 2.2, alpha: 0.85, join: 'round' } },
       });
-      t.anchor.set(0.5);
-      c.addChild(t);
+      tag.anchor.set(0.5, 0);
+      tag.position.set(0, 17);
+      tag.visible = false;
+      c.addChild(doll, carry, tag);
       c.label = ch.name;
+      c.eventMode = 'static';
+      c.cursor = 'help';
+      c.hitArea = new Rectangle(-11, -20, 22, 36);
+      c.on('pointerover', () => { tag.visible = true; doll.scale.set(1.15); });
+      c.on('pointerout', () => { tag.visible = false; doll.scale.set(1); });
+      c.on('pointertap', () => this.onTap?.(id));
       v = { c, carry, base: { x: 0, y: 0 }, slot: { x: 0, y: 0 }, lift: 1 };
       this.views.set(id, v);
       this.addChild(c);
@@ -123,8 +132,8 @@ export class TokenLayer extends Container {
 
   private place(v: View): void {
     const z = this.zoom;
-    v.c.scale.set(v.lift / z);
-    v.c.position.set(v.base.x + v.slot.x / z, v.base.y + (v.slot.y - (v.lift - 1) * 30) / z);
+    v.c.scale.set((v.lift * DOLL_SCALE) / z);
+    v.c.position.set(v.base.x + v.slot.x / z, v.base.y + (v.slot.y - (v.lift - 1) * 40) / z);
   }
 
   private drawTrails(): void {

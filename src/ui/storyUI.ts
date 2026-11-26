@@ -1,6 +1,7 @@
 import type { Camera } from '../camera.ts';
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content, StoryEvent } from '../story/content.ts';
+import { formatKm } from '../geo.ts';
 
 const CONFIDENCE_LABEL = { 'widely-accepted': 'widely accepted', traditional: 'traditional site', speculative: 'speculative' } as const;
 const MODE_LABEL = { walk: 'on foot', chariot: 'by chariot', boat: 'by boat', flight: 'through the air', leap: 'in a single leap', bridge: 'across the Setu' } as const;
@@ -118,15 +119,19 @@ export class StoryUI {
     place.append(el('strong', '', loc.name), el('span', '', ` — ${loc.modern} `), el('span', `conf ${loc.confidence}`, CONFIDENCE_LABEL[loc.confidence]));
     out.push(place);
 
-    // journeys, grouped by (from, to, mode)
-    const groups = new Map<string, string[]>();
+    // journeys, grouped by (from, to, mode), with approximate distance
+    const groups = new Map<string, { names: string[]; km: number }>();
     for (const m of e.moves ?? []) {
       const k = `${m.from}|${m.to}|${m.mode}`;
-      groups.set(k, [...(groups.get(k) ?? []), content.characters.get(m.char)?.name ?? m.char]);
+      const g = groups.get(k) ?? { names: [], km: this.engine.moveKm(m) };
+      g.names.push(content.characters.get(m.char)?.name ?? m.char);
+      groups.set(k, g);
     }
-    for (const [k, names] of groups) {
+    for (const [k, { names, km }] of groups) {
       const [from, , mode] = k.split('|');
-      out.push(el('div', 'journey', `${names.join(', ')} ${names.length === 1 ? 'travels' : 'travel'} ${MODE_LABEL[mode as keyof typeof MODE_LABEL]} from ${content.locations.get(from)?.name ?? from}`));
+      const line = el('div', 'journey', `${names.join(', ')} ${names.length === 1 ? 'travels' : 'travel'} ${MODE_LABEL[mode as keyof typeof MODE_LABEL]} from ${content.locations.get(from)?.name ?? from} `);
+      line.append(el('span', 'km', formatKm(km)));
+      out.push(line);
     }
 
     out.push(el('p', 'text', e.text));
@@ -148,6 +153,8 @@ export class StoryUI {
 
     if (loc.alt?.length) out.push(el('p', 'alt', `Other traditions place this at: ${loc.alt.join('; ')}.`));
     out.push(el('p', 'src', `Valmiki Ramayana · ${e.source}`));
+    const ramaKm = this.engine.travelledKm('rama', this.engine.index);
+    if (ramaKm > 0) out.push(el('p', 'total', `Rama has travelled ${formatKm(ramaKm)} so far`));
     if (this.engine.isLast) out.push(el('p', 'hint', 'Here the Yuddha Kanda ends. The Uttara Kanda (Sita in Valmiki\'s hermitage, Lava and Kusha) may be added later. Press ⏮ to journey again.'));
     return out;
   }

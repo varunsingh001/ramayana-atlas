@@ -16,7 +16,7 @@
     #app canvas { display: block; cursor: grab; }
     #app canvas:active { cursor: grabbing; }
     #title { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; text-shadow: 0 1px 4px rgba(0,0,0,.7); pointer-events: none; }
-    #hud { position: fixed; top: max(48px, env(safe-area-inset-top)); left: var(--gap); font: 12px ui-monospace, Menlo, monospace; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+    #hud { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: var(--gap); font: 12px ui-monospace, Menlo, monospace; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
     #hud:empty { display: none; }
     #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px; letter-spacing: 0.02em; opacity: 0.85; }
 
@@ -38,6 +38,8 @@
     #card .conf.speculative { color: #8a4b6b; border-style: dashed; }
     #card .journey { margin-top: 8px; font-size: 13px; color: var(--muted); }
     #card .journey::before { content: "→ "; color: var(--accent); font-weight: 600; }
+    #card .journey .km { display: inline-block; margin-left: 2px; padding: 0 6px; font-size: 11.5px; font-weight: 600; color: var(--accent); background: rgba(181,84,27,.1); border-radius: 8px; white-space: nowrap; }
+    #card .total { margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
     #card .text { margin: 10px 0; }
     #card .why { margin: 10px 0; padding: 8px 10px; background: rgba(181,84,27,.08); border-left: 3px solid var(--accent); font-size: 14px; }
     #card .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -64,7 +66,24 @@
     #controls .text-btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
     body.card-hidden #card { display: none; }
 
+    /* ---- zoom controls + hint ---- */
+    #zoom { position: fixed; left: var(--gap); top: calc(max(12px, env(safe-area-inset-top)) + 40px); display: flex; flex-direction: column; gap: 4px; z-index: 3; }
+    #zoom button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; font: 600 20px/1 var(--font); color: #f3ead7; background: rgba(20,32,48,.9); border: 1px solid rgba(243,234,215,.25); border-radius: 8px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+    #zoom button:hover { background: rgba(40,58,82,.95); }
+    #zoom button:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+    #zoom svg { width: 15px; height: 15px; fill: currentColor; }
+    #hint {
+      position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3;
+      padding: 7px 14px; font-size: 13px; font-weight: 500; color: #fff8e6; background: rgba(20,32,48,.88); border: 1px solid rgba(243,234,215,.2);
+      border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.35); pointer-events: none; white-space: nowrap; transition: opacity .6s;
+    }
+    #hint.gone { opacity: 0; }
+    @media (min-width: 761px) { #hint { left: calc((100% - var(--panel-w) - 2 * var(--gap)) / 2); } }
+
     /* ---- place popup ---- */
+    #place-pop .facts { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+    #place-pop .facts li { margin: 2px 0; }
+    #place-pop .facts li:last-child { list-style: none; margin-left: -18px; margin-top: 6px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
     #place-pop {
       position: fixed; left: 0; top: 0; z-index: 5; width: 290px; max-height: 60vh; overflow-y: auto; box-sizing: border-box;
       padding: 14px 16px; background: var(--parchment); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
@@ -99,6 +118,7 @@
       #card h2 { font-size: 20px; }
       #controls { left: var(--gap); right: var(--gap); width: auto; gap: 4px; }
       #controls button { width: 32px; height: 32px; }
+      #hint { font-size: 11.5px; white-space: normal; width: max-content; max-width: calc(100% - 140px); text-align: center; left: auto; right: var(--gap); transform: none; }
       #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); width: auto; max-height: 50vh; }
     }
     @media (prefers-reduced-motion: reduce) { #progress-fill { transition: none; } }
@@ -119,7 +139,13 @@
     <button id="btn-fog" class="text-btn" aria-pressed="true" title="Fog of war: hide places the story has not reached yet">Fog</button>
     <button id="btn-card" class="text-btn" aria-pressed="true" title="Hide the story card">Card</button>
   </nav>
-  <section id="place-pop" role="dialog" aria-label="Place details" hidden></section>
+  <section id="place-pop" role="dialog" aria-label="Details" hidden></section>
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+    <button id="zoom-fit" aria-label="Show the whole map" title="Show the whole map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4v1.5H3.5V6zM10 2h4v4h-1.5V3.5H10zM14 10v4h-4v-1.5h2.5V10zM6 14H2v-4h1.5v2.5H6z"/></svg></button>
+  </div>
+  <div id="hint" aria-hidden="true">Scroll or pinch to zoom · Drag to pan · Click places &amp; terrain to learn more</div>
   <div id="loading">Unrolling the map of Bharata…</div>
   <script type="module" src="/src/main.ts"></script>
 </body>

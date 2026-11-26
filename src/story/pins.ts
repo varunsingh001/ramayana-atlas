@@ -42,6 +42,9 @@ export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>
     pin.cursor = 'pointer';
     pin.label = loc.name;
     pin.on('pointertap', e => { e.stopPropagation(); onSelect(loc); });
+    // hover: enlarge the pin and warm the label so it's clear the place is clickable
+    pin.on('pointerover', () => { g.scale.set(1.5); label.style.fill = 0xffe08a; });
+    pin.on('pointerout', () => { g.scale.set(1); label.style.fill = 0xffffff; });
 
     layer.add(pin, TIER_MIN_ZOOM[loc.tier]);
   }

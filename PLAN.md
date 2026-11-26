@@ -205,6 +205,12 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
   - Pushpaka return: Lanka → Kishkindha → Prayaga → Nandigrama → Ayodhya
 - [x] Pathfinding: ground routes may wade shallow tiles only next to the start or goal, so island landings like Rameswaram are reachable without cutting across bays
 - **Done when:** the full story plays start to finish ✅ (stress-tested: jumped through all 73 events and played the Setu sequence with animation, no errors)
+- Post-session additions (user requests):
+  - **Character figures** replace the lettered circles: original vector dolls in `story/dolls.ts` (Rama blue with bow, Sita in red sari and veil, Lakshmana with bow, Bharata with padukas, Vishvamitra with beard and staff, Hanuman with tail and mace, Sugriva crowned, Ravana with ten heads). Each stands on a disc in its trail colour; hovering shows the name. Drawn at 1.5× (~50 px on screen).
+  - **Sparkles** (`fx/sparkles.ts`) for events marked `"magic": true` (22 events): a burst at the place, a trail behind magical travel, and a gentle aura while the event is shown. Off under reduced motion.
+  - **Distances**: each journey on the card shows ≈ km (along the route on the ground, as the crow flies for flights and leaps), plus "Rama has travelled ≈ X km so far" (`geo.ts`).
+  - **Terrain info**: click any tile for its terrain type, a description, elevation or depth, nearby range or region, nearest river, nearest story place and coordinates (`map/terrainInfo.ts`). The same popup is used for places.
+  - **Discoverability**: + / − / fit zoom buttons, a hint banner that fades after the first interaction, hex outline on hover, pins grow and their labels turn gold on hover.
 - Not included: Uttara Kanda (Sita's exile, Lava–Kusha). `vishala` and `valmiki_ashram` are defined but unused until then.
 
 ### Session 7: Timeline, explore mode and polish

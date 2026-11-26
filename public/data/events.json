@@ -11,7 +11,7 @@
   ],
   "events": [
     {
-      "id": "putrakameshti", "order": 1, "kanda": "bala", "location": "ayodhya",
+      "id": "putrakameshti", "magic": true, "order": 1, "kanda": "bala", "location": "ayodhya",
       "title": "A king prays for sons",
       "present": ["dasharatha", "vasishtha", "rishyashringa"],
       "text": "King Dasharatha of Ayodhya is rich and just, but he has no heir. After a great horse sacrifice, the sage Rishyashringa performs the putrakameshti rite. A radiant being rises from the fire with a bowl of sacred payasa, which the king shares among his three queens.",
@@ -50,7 +50,7 @@
       "source": "Bala Kanda, sargas 22–23"
     },
     {
-      "id": "tataka", "order": 5, "kanda": "bala", "location": "tataka_vana",
+      "id": "tataka", "magic": true, "order": 5, "kanda": "bala", "location": "tataka_vana",
       "title": "Tataka is slain",
       "present": ["vishvamitra", "rama", "lakshmana", "tataka"],
       "moves": [
@@ -76,7 +76,7 @@
       "source": "Bala Kanda, sargas 29–30"
     },
     {
-      "id": "ahalya", "order": 7, "kanda": "bala", "location": "ahalya_ashram",
+      "id": "ahalya", "magic": true, "order": 7, "kanda": "bala", "location": "ahalya_ashram",
       "title": "Ahalya is freed",
       "present": ["vishvamitra", "rama", "lakshmana", "ahalya"],
       "moves": [
@@ -103,7 +103,7 @@
       "source": "Bala Kanda, sargas 50, 66"
     },
     {
-      "id": "shiva-dhanush", "order": 9, "kanda": "bala", "location": "mithila",
+      "id": "shiva-dhanush", "magic": true, "order": 9, "kanda": "bala", "location": "mithila",
       "title": "The bow of Shiva breaks",
       "present": ["rama", "lakshmana", "sita", "janaka", "vishvamitra"],
       "text": "Kings have failed even to lift the bow, which is carried in on an iron cart. Rama lifts it easily and strings it, and as he draws it the bow snaps with a sound like thunder. Janaka gives Sita to Rama.",
@@ -121,7 +121,7 @@
       "source": "Bala Kanda, sargas 68–73"
     },
     {
-      "id": "parashurama", "order": 11, "kanda": "bala", "location": "parashurama_meeting",
+      "id": "parashurama", "magic": true, "order": 11, "kanda": "bala", "location": "parashurama_meeting",
       "title": "Parashurama's challenge",
       "present": ["rama", "dasharatha", "parashurama"],
       "moves": [
@@ -334,7 +334,7 @@
       "source": "Aranya Kanda, sargas 7–11"
     },
     {
-      "id": "agastya", "order": 31, "kanda": "aranya", "location": "agastya_ashram",
+      "id": "agastya", "magic": true, "order": 31, "kanda": "aranya", "location": "agastya_ashram",
       "title": "The weapons of Agastya",
       "present": ["rama", "sita", "lakshmana"],
       "moves": [
@@ -385,7 +385,7 @@
       "source": "Aranya Kanda, sargas 31–41"
     },
     {
-      "id": "golden-deer", "order": 36, "kanda": "aranya", "location": "panchavati",
+      "id": "golden-deer", "magic": true, "order": 36, "kanda": "aranya", "location": "panchavati",
       "title": "The golden deer",
       "present": ["rama", "sita", "lakshmana", "maricha", "ravana"],
       "moves": [{ "char": "ravana", "from": "lanka", "to": "panchavati", "mode": "flight" }],
@@ -394,7 +394,7 @@
       "source": "Aranya Kanda, sargas 42–45"
     },
     {
-      "id": "sita-haran", "order": 37, "kanda": "aranya", "location": "panchavati",
+      "id": "sita-haran", "magic": true, "order": 37, "kanda": "aranya", "location": "panchavati",
       "title": "Sita is taken",
       "present": ["sita", "ravana"],
       "text": "Ravana comes to the hut disguised as a wandering ascetic, and Sita offers him hospitality. He reveals himself and asks her to be his queen. She refuses him with scorn, so he seizes her and rises into the sky in his flying chariot.",
@@ -438,7 +438,7 @@
       "source": "Aranya Kanda, sargas 57–68"
     },
     {
-      "id": "kabandha", "order": 41, "kanda": "aranya", "location": "kabandha_forest",
+      "id": "kabandha", "magic": true, "order": 41, "kanda": "aranya", "location": "kabandha_forest",
       "title": "Kabandha's advice",
       "present": ["rama", "lakshmana"],
       "moves": [
@@ -450,7 +450,7 @@
       "source": "Aranya Kanda, sargas 69–73"
     },
     {
-      "id": "shabari", "order": 42, "kanda": "aranya", "location": "pampa",
+      "id": "shabari", "magic": true, "order": 42, "kanda": "aranya", "location": "pampa",
       "title": "Shabari's welcome",
       "present": ["rama", "lakshmana", "shabari"],
       "moves": [
@@ -531,7 +531,7 @@
       "source": "Kishkindha Kanda, sargas 50–63"
     },
     {
-      "id": "jambavan", "order": 49, "kanda": "kishkindha", "location": "mahendragiri",
+      "id": "jambavan", "magic": true, "order": 49, "kanda": "kishkindha", "location": "mahendragiri",
       "title": "Hanuman remembers his power",
       "present": ["hanuman", "jambavan", "angada"],
       "text": "No one can leap a hundred yojanas. Old Jambavan reminds Hanuman, son of the wind god, of his forgotten strength. Hanuman grows to an immense size and climbs Mount Mahendra, ready to leap.",
@@ -540,7 +540,7 @@
     },
 
     {
-      "id": "the-leap", "order": 50, "kanda": "sundara", "location": "lanka",
+      "id": "the-leap", "magic": true, "order": 50, "kanda": "sundara", "location": "lanka",
       "title": "The leap across the ocean",
       "present": ["hanuman"],
       "moves": [{ "char": "hanuman", "from": "mahendragiri", "to": "lanka", "mode": "leap" }],
@@ -566,7 +566,7 @@
       "source": "Sundara Kanda, sargas 14–40"
     },
     {
-      "id": "lanka-burns", "order": 53, "kanda": "sundara", "location": "lanka",
+      "id": "lanka-burns", "magic": true, "order": 53, "kanda": "sundara", "location": "lanka",
       "title": "Lanka burns",
       "present": ["hanuman", "ravana", "indrajit", "vibhishana"],
       "moves": [{ "char": "hanuman", "from": "ashoka_vatika", "to": "lanka", "mode": "walk" }],
@@ -575,7 +575,7 @@
       "source": "Sundara Kanda, sargas 41–56"
     },
     {
-      "id": "leap-back", "order": 54, "kanda": "sundara", "location": "mahendragiri",
+      "id": "leap-back", "magic": true, "order": 54, "kanda": "sundara", "location": "mahendragiri",
       "title": "The leap home",
       "present": ["hanuman", "angada", "jambavan"],
       "moves": [{ "char": "hanuman", "from": "lanka", "to": "mahendragiri", "mode": "leap" }],
@@ -616,7 +616,7 @@
       "source": "Yuddha Kanda, sargas 9–19"
     },
     {
-      "id": "ocean", "order": 58, "kanda": "yuddha", "location": "rameswaram",
+      "id": "ocean", "magic": true, "order": 58, "kanda": "yuddha", "location": "rameswaram",
       "title": "Rama and the Ocean",
       "present": ["rama", "lakshmana"],
       "text": "For three days Rama lies on kusha grass praying to the Ocean for passage, and gets no answer. When he raises his bow in anger, the Ocean himself rises from the waves. He says he cannot change his nature, but will hold up a bridge if the vanara Nala builds it.",
@@ -624,7 +624,7 @@
       "source": "Yuddha Kanda, sargas 21–22"
     },
     {
-      "id": "setu", "order": 59, "kanda": "yuddha", "location": "setu",
+      "id": "setu", "magic": true, "order": 59, "kanda": "yuddha", "location": "setu",
       "title": "The Setu is built",
       "present": ["nala", "rama", "sugriva", "hanuman"],
       "build": { "from": "rameswaram", "to": "talaimannar" },
@@ -655,7 +655,7 @@
       "source": "Yuddha Kanda, sargas 41–42"
     },
     {
-      "id": "nagapasha", "order": 62, "kanda": "yuddha", "location": "lanka",
+      "id": "nagapasha", "magic": true, "order": 62, "kanda": "yuddha", "location": "lanka",
       "title": "The serpent arrows",
       "present": ["rama", "lakshmana", "indrajit", "sugriva"],
       "text": "Ravana's son Indrajit, invisible in the clouds, binds Rama and Lakshmana with serpent arrows, the nagapasha. Sita is flown over the battlefield and believes them dead. Then Garuda, the king of birds, arrives and the serpents flee.",
@@ -671,7 +671,7 @@
       "source": "Yuddha Kanda, sargas 60–67"
     },
     {
-      "id": "herb-flight", "order": 64, "kanda": "yuddha", "location": "dronagiri",
+      "id": "herb-flight", "magic": true, "order": 64, "kanda": "yuddha", "location": "dronagiri",
       "title": "Hanuman flies to the Himalaya",
       "present": ["hanuman", "jambavan", "indrajit"],
       "moves": [{ "char": "hanuman", "from": "suvela", "to": "dronagiri", "mode": "flight" }],
@@ -680,7 +680,7 @@
       "source": "Yuddha Kanda, sargas 73–74"
     },
     {
-      "id": "herb-return", "order": 65, "kanda": "yuddha", "location": "suvela",
+      "id": "herb-return", "magic": true, "order": 65, "kanda": "yuddha", "location": "suvela",
       "title": "The mountain of herbs",
       "present": ["hanuman", "rama", "lakshmana", "sugriva"],
       "moves": [{ "char": "hanuman", "from": "dronagiri", "to": "suvela", "mode": "flight" }],
@@ -698,7 +698,7 @@
       "source": "Yuddha Kanda, sargas 80–92"
     },
     {
-      "id": "ravana-falls", "order": 67, "kanda": "yuddha", "location": "lanka",
+      "id": "ravana-falls", "magic": true, "order": 67, "kanda": "yuddha", "location": "lanka",
       "title": "Rama and Ravana",
       "present": ["rama", "ravana", "lakshmana", "vibhishana"],
       "exit": ["ravana"],
@@ -707,7 +707,7 @@
       "source": "Yuddha Kanda, sargas 100–108"
     },
     {
-      "id": "sita-returns", "order": 68, "kanda": "yuddha", "location": "suvela",
+      "id": "sita-returns", "magic": true, "order": 68, "kanda": "yuddha", "location": "suvela",
       "title": "Sita's ordeal by fire",
       "present": ["sita", "rama", "lakshmana", "vibhishana", "hanuman"],
       "moves": [{ "char": "sita", "from": "ashoka_vatika", "to": "suvela", "mode": "walk" }],
@@ -716,7 +716,7 @@
       "source": "Yuddha Kanda, sargas 112–118"
     },
     {
-      "id": "pushpaka", "order": 69, "kanda": "yuddha", "location": "kishkindha",
+      "id": "pushpaka", "magic": true, "order": 69, "kanda": "yuddha", "location": "kishkindha",
       "title": "The Pushpaka flies north",
       "present": ["rama", "sita", "lakshmana", "sugriva", "hanuman", "vibhishana"],
       "moves": [

@@ -26,6 +26,8 @@ export interface StoryEvent {
   build?: { from: string; to: string };
   /** A token visibly carries an item during this event. */
   carry?: { char: string; item: 'mountain' };
+  /** Something supernatural happens: shown with a sparkle effect. */
+  magic?: boolean;
 }
 
 export interface Content {

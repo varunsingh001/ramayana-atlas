@@ -8,6 +8,8 @@ import type { Fog } from '../map/fog.ts';
 import type { PathFinder, Route } from '../path.ts';
 import type { Content, StoryEvent } from './content.ts';
 import { slotOffsets, type TokenLayer, type Trail } from './tokens.ts';
+import type { Sparkles } from '../fx/sparkles.ts';
+import { haversineKm, polylineKm } from '../geo.ts';
 
 const REVEAL_AT_LOCATION = 5; // hex radius uncovered around each event location
 const REVEAL_ALONG_PATH = 3;  // hex radius uncovered along each journey
@@ -27,6 +29,7 @@ export interface EngineDeps {
   tokens: TokenLayer;
   fog: Fog;
   camera: Camera;
+  sparkles: Sparkles;
 }
 
 const airborne = (m: Move) => m.mode === 'flight' || m.mode === 'leap';
@@ -114,6 +117,22 @@ export class StoryEngine {
     return this.d.paths.route(`${m.from}>${m.to}:${m.mode}`, this.loc(m.from), this.loc(m.to), m.mode);
   }
 
+  /** Approximate km for a journey: along the route on the ground, as the crow flies through the air. */
+  moveKm(m: Move): number {
+    if (airborne(m)) {
+      const a = this.d.content.locations.get(m.from)!, b = this.d.content.locations.get(m.to)!;
+      return haversineKm(a.lon, a.lat, b.lon, b.lat);
+    }
+    return polylineKm(this.route(m).pts);
+  }
+
+  /** Total km a character has travelled up to and including event i. */
+  travelledKm(char: string, i: number): number {
+    let km = 0;
+    for (let k = 0; k <= i; k++) for (const m of this.events[k].moves ?? []) if (m.char === char) km += this.moveKm(m);
+    return km;
+  }
+
   private buildRoute(b: NonNullable<StoryEvent['build']>): Route {
     return this.d.paths.route(`${b.from}>${b.to}:bridge`, this.loc(b.from), this.loc(b.to), 'bridge');
   }
@@ -142,6 +161,8 @@ export class StoryEngine {
     tokens.hideAllExcept(new Set(s.pos.keys()));
     tokens.setTrails(s.trails, s.bridges);
     tokens.setCarry(this.events[this.index]?.carry?.char ?? null);
+    const cur = this.events[this.index];
+    this.d.sparkles.setAura(cur?.magic ? [this.loc(cur.location)] : null);
 
     fog.clear();
     for (let k = 0; k <= this.index; k++) {
@@ -178,6 +199,9 @@ export class StoryEngine {
     // newly placed tokens fade in at their spot
     for (const p of e.place ?? []) tokens.pose(p.char, this.loc(p.at), slotsAfter.get(p.char)!, 0);
     tokens.setCarry(e.carry?.char ?? null);
+    const { sparkles } = this.d;
+    sparkles.setAura(null);
+    if (e.magic) sparkles.burst(this.loc(e.location), 24, 40);
 
     fog.reveal(this.loc(e.location), REVEAL_AT_LOCATION);
     fog.commit();
@@ -191,6 +215,7 @@ export class StoryEngine {
       await tween(clamp(r.length / (SPEED * 0.5), 2200, 5000), t => {
         if (gen !== this.gen) return;
         tokens.setLiveBridge(r.upTo(t));
+        if (e.magic && Math.random() < 0.5) sparkles.burst(r.at(t), 1, 14);
         fog.revealAlong([r.at(t)], REVEAL_ALONG_PATH);
         fog.commit();
       }, linear).done;
@@ -215,6 +240,7 @@ export class StoryEngine {
         tokens.pose(m.char, r.at(k), { x: s0.x + (s1.x - s0.x) * k, y: s0.y + (s1.y - s0.y) * k }, 1, lift);
         tokens.setLive(m.char, r.upTo(k), airborne(m));
         fog.revealAlong([r.at(k)], REVEAL_ALONG_PATH);
+        if (e.magic && Math.random() < 0.4) sparkles.burst(r.at(k), 1, 18); // a trail of sparkles behind magical travel
       }
       fog.commit();
     }, moves.length ? undefined : linear).done;

@@ -1,7 +1,8 @@
-import { lonLatToPixel } from '../hex.ts';
+import { lonLatToPixel, type Point } from '../hex.ts';
 import type { Camera } from '../camera.ts';
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content, Location } from '../story/content.ts';
+import type { TerrainInfo } from '../map/terrainInfo.ts';
 
 const CONFIDENCE_LABEL = { 'widely-accepted': 'widely accepted', traditional: 'traditional site', speculative: 'speculative' } as const;
 
@@ -12,10 +13,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
-/** Details popup for a clicked location; anchored to the pin and follows the map. */
+/** Details popup for a clicked place or terrain tile; anchored to a world point and follows the map. */
 export class PlacePopup {
   private box = document.getElementById('place-pop')!;
-  private loc: Location | null = null;
+  private anchor: Point | null = null;
   private content: Content;
   private engine: StoryEngine;
   private camera: Camera;
@@ -27,21 +28,15 @@ export class PlacePopup {
     window.addEventListener('keydown', e => { if (e.key === 'Escape') this.close(); });
   }
 
-  get isOpen(): boolean { return this.loc !== null; }
+  get isOpen(): boolean { return this.anchor !== null; }
 
+  /** Details of a story location, with links to its events. */
   open(loc: Location): void {
-    this.loc = loc;
     const { content } = this;
-    const close = el('button', 'close', '×');
-    close.setAttribute('aria-label', 'Close');
-    close.onclick = () => this.close();
-
-    const head = el('div', 'head');
-    head.append(el('h3', '', loc.name), close);
     const meta = el('div', 'meta');
     meta.append(el('span', '', `${loc.modern} `), el('span', `conf ${loc.confidence}`, CONFIDENCE_LABEL[loc.confidence]));
 
-    const parts: HTMLElement[] = [head, meta, el('p', 'note', loc.note)];
+    const parts: HTMLElement[] = [meta, el('p', 'note', loc.note)];
     if (loc.alt?.length) parts.push(el('p', 'alt', `Other traditions: ${loc.alt.join('; ')}.`));
 
     const here = content.events.map((e, i) => ({ e, i })).filter(({ e }) => e.location === loc.id);
@@ -60,32 +55,47 @@ export class PlacePopup {
       }
       parts.push(list);
     } else {
-      parts.push(el('p', 'alt', 'This place appears later in the story — coming in the next chapters.'));
+      parts.push(el('p', 'alt', 'This place appears in a part of the story not yet on the map.'));
     }
+    this.show(loc.name, parts, lonLatToPixel(loc.lon, loc.lat), 'place');
+  }
 
-    this.box.replaceChildren(...parts);
-    this.box.hidden = false;
-    this.update();
-    close.focus({ preventScroll: true });
+  /** Description of a terrain tile. */
+  openTerrain(info: TerrainInfo, at: Point): void {
+    const facts = el('ul', 'facts');
+    for (const f of info.facts) facts.append(el('li', '', f));
+    this.show(info.title, [el('p', 'note', info.about), facts], at, 'terrain');
   }
 
   close(): void {
-    if (!this.loc) return;
-    this.loc = null;
+    if (!this.anchor) return;
+    this.anchor = null;
     this.box.hidden = true;
   }
 
-  /** Re-anchor to the pin (call every frame while open). */
+  /** Re-anchor to the map point (call every frame while open). */
   update(): void {
-    if (!this.loc || window.matchMedia('(max-width: 760px)').matches) return; // mobile: CSS bottom sheet
-    const p = lonLatToPixel(this.loc.lon, this.loc.lat);
-    const s = this.camera.toScreen(p.x, p.y);
+    if (!this.anchor || window.matchMedia('(max-width: 760px)').matches) return; // mobile: CSS bottom sheet
+    const s = this.camera.toScreen(this.anchor.x, this.anchor.y);
     const w = this.box.offsetWidth, h = this.box.offsetHeight;
     const maxX = window.innerWidth - this.camera.insets.right - w - 8;
     let x = s.x + 16, y = s.y - 24;
-    if (x > maxX) x = s.x - w - 16;            // flip to the left of the pin
+    if (x > maxX) x = s.x - w - 16; // flip to the left of the anchor
     x = Math.max(8, Math.min(x, maxX));
     y = Math.max(8, Math.min(y, window.innerHeight - h - 80));
     this.box.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  private show(title: string, body: HTMLElement[], anchor: Point, kind: 'place' | 'terrain'): void {
+    const close = el('button', 'close', '×');
+    close.setAttribute('aria-label', 'Close');
+    close.onclick = () => this.close();
+    const head = el('div', 'head');
+    head.append(el('h3', '', title), close);
+    this.box.dataset.kind = kind;
+    this.box.replaceChildren(head, ...body);
+    this.box.hidden = false;
+    this.anchor = anchor;
+    this.update();
   }
 }

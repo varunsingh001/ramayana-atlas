@@ -1,5 +1,5 @@
 import { Application, Container } from 'pixi.js';
-import { axialToPixel, axialToOffset, inBounds, lonLatToPixel, pixelToAxial, pixelToLonLat, tileIndex } from './hex.ts';
+import { axialToPixel, axialToOffset, inBounds, lonLatToPixel, offsetToAxial, pixelToAxial, pixelToLonLat, tileIndex, type Offset } from './hex.ts';
 import { loadContent } from './story/content.ts';
 import { addLocationPins } from './story/pins.ts';
 import { TokenLayer } from './story/tokens.ts';
@@ -9,8 +9,10 @@ import { PlacePopup } from './ui/placePopup.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
 import { LabelLayer, addGeoLabels, addRiverLabels } from './map/labels.ts';
 import { BoundaryLayer, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
+import { describeTile } from './map/terrainInfo.ts';
 import { Fog } from './map/fog.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
+import { Sparkles } from './fx/sparkles.ts';
 import { PathFinder } from './path.ts';
 import { Camera } from './camera.ts';
 import { fontsReady } from './fonts.ts';
@@ -23,46 +25,72 @@ async function main(): Promise<void> {
   const [map, geoLabels, content] = await Promise.all([loadMap(), loadGeoLabels(), loadContent(), fontsReady()]);
   const t0 = performance.now();
 
-  // Layer order: terrain → rivers → borders → labels & pins → fog → trails & tokens
+  // Layer order: terrain → rivers → borders → hover outline → labels & pins → fog → trails & figures → sparkles
   const world = new Container();
   const boundaries = new BoundaryLayer(map.india, map.borders);
+  const hover = createHoverMarker();
   const labels = new LabelLayer();
   addRiverLabels(labels, map.rivers);
   addGeoLabels(labels, geoLabels);
   let popup: PlacePopup | undefined; // created below, once the camera and engine exist
-  let pinTapped = false;
+  let tapped = false;                // a pin or figure handled this tap; don't treat it as a terrain click
   addLocationPins(labels, content.locations.values(), loc => {
-    pinTapped = true;
+    tapped = true;
     if (!camera.dragged) popup?.open(loc);
   });
   const fog = new Fog();
   fog.visible = false;
   const tokens = new TokenLayer(content.characters);
-  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, labels, fog, tokens);
+  tokens.onTap = () => { tapped = true; };
+  const sparkles = new Sparkles();
+  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, tokens, sparkles);
   app.stage.addChild(world);
   console.info(`map built in ${Math.round(performance.now() - t0)} ms`);
   document.getElementById('loading')?.remove();
 
   const camera = new Camera(world, app.canvas);
-  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera });
+  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles });
   new StoryUI(content, engine, camera);
   popup = new PlacePopup(content, engine, camera);
 
-  // A click on empty map closes the place popup. (Don't make the stage 'static' for this: Pixi then
-  // resolves every descendant as a stage hit and the pins stop receiving taps.) Checked after Pixi's
-  // own pointerup handling so a pin tap in the same gesture wins.
-  app.canvas.addEventListener('pointerup', () => {
+  const tileAt = (clientX: number, clientY: number): Offset | null => {
+    const r = app.canvas.getBoundingClientRect();
+    const w = camera.toWorld(clientX - r.left, clientY - r.top);
+    const o = axialToOffset(pixelToAxial(w.x, w.y));
+    return inBounds(o) ? o : null;
+  };
+
+  // Hover: outline the tile under the mouse, so it's clear the terrain can be clicked.
+  app.canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const o = tileAt(e.clientX, e.clientY);
+    hover.visible = !!o && e.buttons === 0;
+    if (o) hover.position.copyFrom(axialToPixel(offsetToAxial(o)));
+  });
+  app.canvas.addEventListener('pointerleave', () => { hover.visible = false; });
+
+  // Click/tap on the map (not a pin or figure): show what that terrain is; a second click closes it.
+  // (Don't make the stage 'static' for this: Pixi then resolves every descendant as a stage hit and
+  // pins stop receiving taps.) Checked after Pixi's own pointerup handling so a pin tap wins.
+  app.canvas.addEventListener('pointerup', e => {
     setTimeout(() => {
-      if (!pinTapped && !camera.dragged) popup?.close();
-      pinTapped = false;
+      if (!tapped && !camera.dragged) {
+        const o = tileAt(e.clientX, e.clientY);
+        if (popup!.isOpen || !o) popup!.close();
+        else popup!.openTerrain(describeTile(o, map, geoLabels, content.locations.values()), axialToPixel(offsetToAxial(o)));
+      }
+      tapped = false;
     }, 0);
   });
 
-  app.ticker.add(() => {
+  setupZoomControls(camera);
+
+  app.ticker.add(ticker => {
     const z = camera.zoom;
     labels.update(z);
     boundaries.update(z);
     tokens.update(z);
+    sparkles.update(ticker.deltaMS, z);
     if (popup?.isOpen) popup.update();
   });
 
@@ -83,26 +111,41 @@ async function main(): Promise<void> {
   }
 
   if (new URLSearchParams(location.search).has('debug')) {
-    enableDebugHud(app, world, camera, map.terrain);
-    (window as unknown as Record<string, unknown>).__yatra = { app, camera, engine, content, lonLatToPixel, popup }; // test hook
+    enableDebugHud(app, camera, map.terrain);
+    (window as unknown as Record<string, unknown>).__yatra = { app, camera, engine, content, lonLatToPixel, popup, sparkles }; // test hook
   }
   document.body.dataset.ready = '1'; // signal for automated screenshots
 }
 
-/** ?debug: outline the hovered hex and show its lat/lon and terrain. */
-function enableDebugHud(app: Application, world: Container, camera: Camera, tiles: Uint8Array): void {
-  const hover = createHoverMarker();
-  world.addChild(hover);
+/** + / − / fit buttons and a one-time hint that fades after the first interaction. */
+function setupZoomControls(camera: Camera): void {
+  document.getElementById('zoom-in')!.onclick = () => void camera.zoomBy(1.6);
+  document.getElementById('zoom-out')!.onclick = () => void camera.zoomBy(1 / 1.6);
+  document.getElementById('zoom-fit')!.onclick = () => {
+    const a = lonLatToPixel(66.5, 38.6), b = lonLatToPixel(97.5, 5);
+    void camera.flyToRect(a.x, a.y, b.x, b.y, 700, 0.1, 1);
+  };
+  const hint = document.getElementById('hint')!;
+  const dismiss = () => {
+    hint.classList.add('gone');
+    window.removeEventListener('wheel', dismiss);
+    window.removeEventListener('pointerdown', dismiss);
+  };
+  window.addEventListener('wheel', dismiss, { passive: true });
+  window.addEventListener('pointerdown', dismiss);
+  setTimeout(dismiss, 12000);
+}
+
+/** ?debug: show the hovered tile's lat/lon and terrain in a HUD. */
+function enableDebugHud(app: Application, camera: Camera, tiles: Uint8Array): void {
   const hud = document.getElementById('hud')!;
   app.canvas.addEventListener('pointermove', e => {
     const r = app.canvas.getBoundingClientRect();
     const w = camera.toWorld(e.clientX - r.left, e.clientY - r.top);
     const ax = pixelToAxial(w.x, w.y);
     const off = axialToOffset(ax);
-    if (!inBounds(off)) { hover.visible = false; hud.textContent = ''; return; }
+    if (!inBounds(off)) { hud.textContent = ''; return; }
     const c = axialToPixel(ax);
-    hover.position.set(c.x, c.y);
-    hover.visible = true;
     const { lon, lat } = pixelToLonLat(c.x, c.y);
     hud.textContent = `${lat.toFixed(2)}°N ${lon.toFixed(2)}°E · ${TERRAIN_NAME[tiles[tileIndex(off)] as Terrain]} · hex ${off.col},${off.row}`;
   });

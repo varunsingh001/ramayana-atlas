@@ -71,6 +71,15 @@ export class Camera {
     return this.anim.done;
   }
 
+  /** Animated zoom about the centre of the visible area. */
+  zoomBy(factor: number, ms = 250): Promise<void> {
+    this.stop();
+    const c = this.toWorld(this.viewW / 2, this.viewH / 2);
+    const z0 = this.zoom, z1 = clamp(z0 * factor, MIN_ZOOM, MAX_ZOOM);
+    this.anim = tween(ms, t => this.centerOn(c.x, c.y, z0 * Math.pow(z1 / z0, t)));
+    return this.anim.done;
+  }
+
   stop(): void {
     this.anim?.cancel();
     this.anim = null;
