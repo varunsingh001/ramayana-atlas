@@ -12,7 +12,7 @@ export const MAP = {
   lon0: 66, lon1: 98, // west → east
   lat0: 5, lat1: 38,  // south → north (38 leaves margin above India's northern tip, ~37.1°N)
   pxPerDeg: 100,      // world pixels per degree of latitude
-  hexSize: 12,        // hex corner radius in world pixels (~0.22° wide)
+  hexSize: 18,        // hex corner radius in world pixels (~0.33° ≈ 35 km wide)
 } as const;
 
 // Equirectangular projection, longitude squashed by cos(mid-latitude) so shapes look right.

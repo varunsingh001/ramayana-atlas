@@ -18,9 +18,7 @@ for (const e of events) {
     const r = paths.route(`${m.from}>${m.to}:${m.mode}`, a, b, m.mode);
     const straight = Math.hypot(b.x - a.x, b.y - a.y);
     const ratio = straight > 0 ? r.length / straight : 1;
-    const ground = m.mode !== 'flight' && m.mode !== 'leap';
-    const fallback = ground && r.pts.length === 2 && straight > 30;
-    const flag = fallback ? 'UNREACHABLE (straight line)' : ratio > 1.8 ? `detour x${ratio.toFixed(1)}` : '';
+    const flag = r.fallback ? 'UNREACHABLE (straight line)' : ratio > 1.8 ? `detour x${ratio.toFixed(1)}` : '';
     if (flag) problems++;
     if (m.char === 'rama' || m.char === 'bharata' || flag) {
       console.log(`${String(e.order).padStart(2)} ${m.char.padEnd(11)} ${m.from} → ${m.to} (${m.mode}): ${Math.round(r.length)}px, ${r.pts.length} pts ${flag}`);

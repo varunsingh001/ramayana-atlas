@@ -1,18 +1,19 @@
-import { BlurFilter, Container, Text, type TextStyleOptions } from 'pixi.js';
+import { Container, Text, type TextStyleOptions } from 'pixi.js';
 import { lonLatToPixel } from '../hex.ts';
 import type { GeoLabel, RiverData } from './mapData.ts';
+import { FONT } from '../fonts.ts';
 
 interface Item { obj: Container; min: number; max: number; opacity: number }
 
-const SERIF = 'Georgia, "Times New Roman", serif';
+const HALO = { color: 0x1c1408, width: 2.5, alpha: 0.75, join: 'round' } as const;
 
 const STYLES: Record<GeoLabel['kind'] | 'river' | 'epic', TextStyleOptions> = {
-  range:  { fontFamily: SERIF, fontSize: 15, fontWeight: 'bold', letterSpacing: 5, fill: 0xf7efdc, stroke: { color: 0x3b2a17, width: 3.5 } },
-  region: { fontFamily: SERIF, fontSize: 15, fontStyle: 'italic', letterSpacing: 2, fill: 0xfff4dc, stroke: { color: 0x3b2a17, width: 3 } },
-  sea:    { fontFamily: SERIF, fontSize: 18, fontStyle: 'italic', letterSpacing: 7, fill: 0xa9cdea },
-  strait: { fontFamily: SERIF, fontSize: 12, fontStyle: 'italic', letterSpacing: 2, fill: 0xcde3f5 },
-  river:  { fontFamily: SERIF, fontSize: 11, fontStyle: 'italic', fill: 0xd7ecff, stroke: { color: 0x163f63, width: 3 } },
-  epic:   { fontFamily: SERIF, fontSize: 11, fontStyle: 'italic', fill: 0xffd98a, stroke: { color: 0x3b2a17, width: 3 } },
+  range:  { fontFamily: FONT, fontSize: 12.5, fontWeight: '600', letterSpacing: 4, fill: 0xfaf3e3, stroke: HALO },
+  region: { fontFamily: FONT, fontSize: 13.5, fontWeight: '500', letterSpacing: 0.5, fill: 0xfff6e0, stroke: HALO },
+  sea:    { fontFamily: FONT, fontSize: 14, fontWeight: '500', letterSpacing: 5, fill: 0xb9d6ee },
+  strait: { fontFamily: FONT, fontSize: 11, fontWeight: '500', letterSpacing: 0.5, fill: 0xd2e6f6 },
+  river:  { fontFamily: FONT, fontSize: 10.5, fontWeight: '500', fontStyle: 'italic', fill: 0xdcefff, stroke: { ...HALO, color: 0x10304d, width: 2.5 } },
+  epic:   { fontFamily: FONT, fontSize: 9.5, fontWeight: '600', letterSpacing: 1.5, fill: 0xffd98a, stroke: HALO },
 };
 
 /**
@@ -51,12 +52,11 @@ export function addGeoLabels(layer: LabelLayer, labels: GeoLabel[]): void {
     const main = makeText(text, STYLES[l.kind]);
     c.addChild(main);
     if (l.epic && l.epic !== l.text) {
-      const epic = makeText(l.epic, STYLES.epic);
-      epic.y = main.height / 2 + 6;
+      const epic = makeText(l.epic.toUpperCase(), STYLES.epic);
+      epic.y = main.height / 2 + 5;
       c.addChild(epic);
     }
-    if (l.soft) c.filters = [new BlurFilter({ strength: 0.5, quality: 2 })];
-    layer.add(c, l.zoom[0], l.zoom[1], l.soft ? 0.7 : 1);
+    layer.add(c, l.zoom[0], l.zoom[1]);
   }
 }
 

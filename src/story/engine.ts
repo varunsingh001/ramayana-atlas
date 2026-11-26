@@ -9,8 +9,8 @@ import type { PathFinder, Route } from '../path.ts';
 import type { Content, StoryEvent } from './content.ts';
 import { slotOffsets, type TokenLayer } from './tokens.ts';
 
-const REVEAL_AT_LOCATION = 7; // hex radius uncovered around each event location
-const REVEAL_ALONG_PATH = 4;  // hex radius uncovered along each journey
+const REVEAL_AT_LOCATION = 5; // hex radius uncovered around each event location
+const REVEAL_ALONG_PATH = 3;  // hex radius uncovered along each journey
 
 interface Snapshot {
   pos: Map<string, string>;          // token -> location id

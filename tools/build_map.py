@@ -28,7 +28,7 @@ OUT = ROOT / "public" / "data" / "map.json"
 
 # ---- must match src/hex.ts MAP ----
 LON0, LON1, LAT0, LAT1 = 66.0, 98.0, 5.0, 38.0
-PX_PER_DEG, HEX_SIZE = 100.0, 12.0
+PX_PER_DEG, HEX_SIZE = 100.0, 18.0
 SQRT3 = math.sqrt(3)
 LON_SCALE = PX_PER_DEG * math.cos(math.radians((LAT0 + LAT1) / 2))
 WORLD_W, WORLD_H = (LON1 - LON0) * LON_SCALE, (LAT1 - LAT0) * PX_PER_DEG
@@ -327,6 +327,16 @@ def load_elevation():
     return lookup
 
 
+def box_mean(v: np.ndarray, r: int) -> np.ndarray:
+    """Mean over a (2r+1)^2 window on the offset grid (close enough to a hex disc for a baseline)."""
+    g = np.pad(v.reshape(ROWS, COLS), r, mode="edge")
+    acc = np.zeros((ROWS, COLS))
+    for dy in range(2 * r + 1):
+        for dx in range(2 * r + 1):
+            acc += g[dy:dy + ROWS, dx:dx + COLS]
+    return (acc / (2 * r + 1) ** 2).ravel()
+
+
 def despeckle(t: np.ndarray, is_land: np.ndarray) -> np.ndarray:
     """Replace land hexes that share their type with no neighbour by the dominant neighbour type."""
     out = t.copy()
@@ -373,7 +383,10 @@ def main() -> None:
     t[lm] = PLAINS
     b = (biome != 255) & lm
     t[b] = biome[b]
-    t[lm & ((emean > 700) & (estd > 120) | (emean > 1100))] = HILLS
+    # Hills by local prominence, so old low ranges (Aravalli, Vindhya, Satpura, Eastern Ghats) show up,
+    # not just high ground. prominence = hex mean elevation minus the mean of its ~3-hex neighbourhood.
+    prom = emean - box_mean(np.maximum(emean, 0), 3)
+    t[lm & (((prom > 110) & (emean > 250)) | ((estd > 110) & (emean > 350)) | (emean > 1000))] = HILLS
     t[lm & ((emean > 2200) | ((emean > 1300) & (estd > 450)))] = MOUNTAINS
     t[lm & ((emean > 5300) | (emax > 6800))] = SNOW
     t = despeckle(t, is_land)

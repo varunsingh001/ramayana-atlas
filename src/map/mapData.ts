@@ -24,7 +24,6 @@ export interface GeoLabel {
   lat: number;
   angle: number;           // degrees, screen space, clockwise
   zoom: [number, number];  // visible between these camera zooms
-  soft?: boolean;          // faded + slightly blurred
 }
 
 const base = import.meta.env.BASE_URL;

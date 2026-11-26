@@ -1,17 +1,14 @@
 {
-  "_doc": "Geographic map labels. kind: range | region | sea | strait. angle in degrees (screen, clockwise). zoom: [min, max] visibility. Epic names in 'epic' are shown as a second line. soft: true = faded and slightly blurred.",
+  "_doc": "Geographic map labels. kind: range | region | sea | strait. angle in degrees (screen, clockwise). zoom: [min, max] visibility. Epic names in 'epic' are shown as a second line.",
   "labels": [
     { "text": "Himalaya", "epic": "Himavat", "kind": "range", "lon": 81.5, "lat": 30.4, "angle": 25, "zoom": [0, 1.6] },
-    { "text": "Vindhya", "epic": "Vindhya", "kind": "range", "lon": 78.6, "lat": 23.75, "angle": -4, "zoom": [0.2, 2.2], "soft": true },
+    { "text": "Vindhya", "epic": "Vindhya", "kind": "range", "lon": 78.6, "lat": 23.75, "angle": -4, "zoom": [0.2, 2.2] },
     { "text": "Satpura", "kind": "range", "lon": 76.8, "lat": 21.75, "angle": 0, "zoom": [0.35, 2.2] },
     { "text": "Aravalli", "kind": "range", "lon": 74.3, "lat": 25.7, "angle": -50, "zoom": [0.35, 2.2] },
     { "text": "Eastern Ghats", "kind": "range", "lon": 80.4, "lat": 15.6, "angle": -51, "zoom": [0.35, 2.2] },
     { "text": "Dandakaranya", "epic": "Forest of Dandaka", "kind": "region", "lon": 82.1, "lat": 20.0, "angle": 0, "zoom": [0, 2.5] },
     { "text": "Gangetic Plain", "kind": "region", "lon": 79.2, "lat": 27.6, "angle": 18, "zoom": [0.35, 1.8] },
     { "text": "Tibetan Plateau", "kind": "region", "lon": 88.5, "lat": 33.0, "angle": 0, "zoom": [0, 1.8] },
-    { "text": "Arabian Sea", "kind": "sea", "lon": 68.8, "lat": 15.0, "angle": 0, "zoom": [0, 1.4] },
-    { "text": "Bay of Bengal", "kind": "sea", "lon": 88.3, "lat": 15.0, "angle": 0, "zoom": [0, 1.4] },
-    { "text": "Indian Ocean", "epic": "Sagara", "kind": "sea", "lon": 87.0, "lat": 6.6, "angle": 0, "zoom": [0, 1.4] },
     { "text": "Gulf of Mannar", "kind": "strait", "lon": 78.9, "lat": 8.5, "angle": 0, "zoom": [0.9, 4] },
     { "text": "Palk Strait", "kind": "strait", "lon": 79.75, "lat": 10.0, "angle": -30, "zoom": [0.9, 4] }
   ]

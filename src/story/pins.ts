@@ -2,6 +2,7 @@ import { Container, Graphics, Text } from 'pixi.js';
 import { lonLatToPixel } from '../hex.ts';
 import type { LabelLayer } from '../map/labels.ts';
 import type { Location } from './content.ts';
+import { FONT } from '../fonts.ts';
 
 const TIER_MIN_ZOOM = { 1: 0, 2: 0.55, 3: 1.6 } as const;
 
@@ -20,8 +21,8 @@ export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>
       text: loc.name,
       resolution: 2,
       style: {
-        fill: 0xffffff, fontSize: loc.tier === 1 ? 14 : 12, fontWeight: loc.tier === 1 ? 'bold' : 'normal',
-        fontFamily: 'Georgia, serif', stroke: { color: 0x000000, width: 3 },
+        fill: 0xffffff, fontSize: loc.tier === 1 ? 13.5 : 11.5, fontWeight: loc.tier === 1 ? '600' : '500',
+        fontFamily: FONT, stroke: { color: 0x14100a, width: 3, alpha: 0.8, join: 'round' },
       },
     });
     if (loc.labelSide === 'left') label.position.set(-8 - label.width, -8);

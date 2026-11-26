@@ -185,6 +185,11 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - [x] Story card + controls (`ui/storyUI.ts`): side panel on desktop, bottom sheet on mobile. Keys ←/→/Space/Home/End. Supports reduced motion.
 - [x] Deep links `#event=<id>` (pulled forward from Session 7)
 - **Done when:** pressing Play animates the exile from Ayodhya to Chitrakoot with cards ✅
+- Post-session tweaks (user feedback):
+  - Hexes enlarged from 12 to 18 world px (~35 km; grid 97×124 ≈ 12k tiles) so the map reads at a glance. Fog reveal radii scaled to 5/3.
+  - Hills now come from **local prominence** (hex elevation minus its neighbourhood mean), not just absolute height, so the Aravalli, Vindhya, Satpura and Eastern Ghats show up.
+  - Removed the sea labels (Arabian Sea, Bay of Bengal, Indian Ocean). Vindhya uses the normal range style.
+  - Modern typography: self-hosted **Inter** (`@fontsource-variable/inter`, `src/fonts.ts`) for map labels, pins, tokens and UI, with lighter halos. Canvas text waits for `fontsReady()`.
 - Testing note: headless `--screenshot` is unreliable with WebGL. Use a CDP driver that waits for `body[data-ready]` (the scratch `shot.mjs` pattern). Ready time is about 2 s even on software WebGL.
 
 ### Session 6: Content, part 2

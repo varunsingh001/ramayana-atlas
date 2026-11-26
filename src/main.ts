@@ -12,13 +12,14 @@ import { Fog } from './map/fog.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
 import { PathFinder } from './path.ts';
 import { Camera } from './camera.ts';
+import { fontsReady } from './fonts.ts';
 
 async function main(): Promise<void> {
   const app = new Application();
   await app.init({ resizeTo: window, background: 0x0d2a45, antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
   document.getElementById('app')!.appendChild(app.canvas);
 
-  const [map, geoLabels, content] = await Promise.all([loadMap(), loadGeoLabels(), loadContent()]);
+  const [map, geoLabels, content] = await Promise.all([loadMap(), loadGeoLabels(), loadContent(), fontsReady()]);
   const t0 = performance.now();
 
   // Layer order: terrain → rivers → borders → labels & pins → fog → trails & tokens
@@ -58,6 +59,7 @@ async function main(): Promise<void> {
     await engine.goTo(-1, false);
     if (at) {
       const p = lonLatToPixel(+at[1], +at[2]);
+      camera.stop(); // cancel the intro framing animation
       camera.centerOn(p.x, p.y, +at[3]);
     }
   }

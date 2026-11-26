@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import type { Point } from '../hex.ts';
 import type { Character } from './content.ts';
+import { FONT } from '../fonts.ts';
 
 interface View {
   c: Container;
@@ -48,7 +49,7 @@ export class TokenLayer extends Container {
       );
       const t = new Text({
         text: ch.initial ?? ch.name[0], resolution: 3,
-        style: { fill: 0xffffff, fontSize: (ch.initial ?? '').length > 1 ? 9 : 11, fontWeight: 'bold', fontFamily: 'Georgia, serif' },
+        style: { fill: 0xffffff, fontSize: (ch.initial ?? '').length > 1 ? 9 : 11, fontWeight: '700', fontFamily: FONT },
       });
       t.anchor.set(0.5);
       c.addChild(t);

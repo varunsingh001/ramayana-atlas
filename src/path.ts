@@ -19,9 +19,12 @@ export class Route {
   readonly cum: number[];
   readonly length: number;
   readonly pts: Point[];
+  /** True when no ground route existed and a straight line was used instead. */
+  readonly fallback: boolean;
 
-  constructor(pts: Point[]) {
+  constructor(pts: Point[], fallback = false) {
     this.pts = pts;
+    this.fallback = fallback;
     this.cum = [0];
     for (let i = 1; i < pts.length; i++) {
       this.cum.push(this.cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
@@ -64,14 +67,16 @@ export class PathFinder {
     const hit = this.cache.get(key);
     if (hit) return hit;
     let pts: Point[];
+    let fallback = false;
     if (mode === 'flight' || mode === 'leap') {
       pts = arc(a, b, mode === 'leap' ? 0.32 : 0.2);
     } else {
       const hexes = this.astar(a, b, mode);
+      fallback = hexes === null;
       // replace first/last hex centres with the exact endpoints, then smooth the zig-zag
       pts = hexes && hexes.length > 2 ? chaikin([a, ...hexes.slice(1, -1), b], 2) : [a, b];
     }
-    const r = new Route(pts);
+    const r = new Route(pts, fallback);
     this.cache.set(key, r);
     return r;
   }
