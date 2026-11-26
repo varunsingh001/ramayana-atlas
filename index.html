@@ -66,6 +66,13 @@
     #controls .text-btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
     body.card-hidden #card { display: none; }
 
+    /* ---- place photos ---- */
+    .place-img { margin: 10px 0; }
+    .place-img img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); background: #e9dcc0; }
+    .place-img figcaption { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .place-img .credit { display: block; margin-top: 2px; font-size: 11px; }
+    .place-img a { color: inherit; }
+
     /* ---- zoom controls + hint ---- */
     #zoom { position: fixed; left: var(--gap); top: calc(max(12px, env(safe-area-inset-top)) + 40px); display: flex; flex-direction: column; gap: 4px; z-index: 3; }
     #zoom button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; font: 600 20px/1 var(--font); color: #f3ead7; background: rgba(20,32,48,.9); border: 1px solid rgba(243,234,215,.25); border-radius: 8px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.35); }

@@ -1,7 +1,7 @@
 // Validates public/data/{locations,characters,events}.json. Run: npm run check:content
 // Exits non-zero on any error. Replays token ops (place → moves → exit) to check every move starts
 // where the character actually is.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { COLS, MAP, ROWS, lonLatToOffset, inBounds, tileIndex } from '../src/hex.ts';
 import { Terrain } from '../src/map/terrain.ts';
 
@@ -37,6 +37,13 @@ for (const l of locations) {
   if (!['widely-accepted', 'traditional', 'speculative'].includes(l.confidence)) err(`${where}: bad confidence ${l.confidence}`);
   if (![1, 2, 3].includes(l.tier)) err(`${where}: tier must be 1, 2 or 3`);
   if (l.labelSide !== undefined && !['right', 'left', 'below'].includes(l.labelSide)) err(`${where}: bad labelSide ${l.labelSide}`);
+  if (l.image) {
+    const im = l.image;
+    for (const f of ['src', 'alt', 'caption', 'credit', 'license', 'licenseUrl', 'sourceUrl']) if (!im[f]) err(`${where}: image.${f} is required (attribution)`);
+    for (const f of ['licenseUrl', 'sourceUrl']) if (im[f] && !/^https:\/\//.test(im[f])) err(`${where}: image.${f} must be https`);
+    if (!(im.width > 0 && im.height > 0)) err(`${where}: image width/height required (prevents layout shift)`);
+    if (im.src && !existsSync(new URL(`../public/${im.src}`, import.meta.url))) err(`${where}: image file public/${im.src} not found`);
+  }
   if (!(l.lon >= MAP.lon0 && l.lon <= MAP.lon1 && l.lat >= MAP.lat0 && l.lat <= MAP.lat1)) {
     err(`${where}: ${l.lat},${l.lon} is outside the map`);
     continue;

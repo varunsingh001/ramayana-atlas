@@ -7,6 +7,13 @@ export interface Location {
   id: string; name: string; modern: string; lat: number; lon: number;
   confidence: Confidence; tier: 1 | 2 | 3; note: string; alt?: string[]; onWater?: boolean;
   labelSide?: 'right' | 'left' | 'below';
+  image?: PlaceImage;
+}
+
+/** An openly licensed photo of a place, shown with full attribution. */
+export interface PlaceImage {
+  src: string; width: number; height: number; alt: string; caption: string;
+  credit: string; license: string; licenseUrl: string; sourceUrl: string; changes?: string;
 }
 
 export interface Character {

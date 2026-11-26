@@ -3,6 +3,7 @@ import type { Camera } from '../camera.ts';
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content, Location } from '../story/content.ts';
 import type { TerrainInfo } from '../map/terrainInfo.ts';
+import { placeFigure } from './placeImage.ts';
 
 const CONFIDENCE_LABEL = { 'widely-accepted': 'widely accepted', traditional: 'traditional site', speculative: 'speculative' } as const;
 
@@ -36,7 +37,9 @@ export class PlacePopup {
     const meta = el('div', 'meta');
     meta.append(el('span', '', `${loc.modern} `), el('span', `conf ${loc.confidence}`, CONFIDENCE_LABEL[loc.confidence]));
 
-    const parts: HTMLElement[] = [meta, el('p', 'note', loc.note)];
+    const parts: HTMLElement[] = [meta];
+    if (loc.image) parts.push(placeFigure(loc.image));
+    parts.push(el('p', 'note', loc.note));
     if (loc.alt?.length) parts.push(el('p', 'alt', `Other traditions: ${loc.alt.join('; ')}.`));
 
     const here = content.events.map((e, i) => ({ e, i })).filter(({ e }) => e.location === loc.id);

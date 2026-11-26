@@ -42,7 +42,14 @@
     { "id": "janasthana", "name": "Janasthana", "modern": "Region around Nashik and the upper Godavari", "lat": 19.85, "lon": 74.40, "confidence": "speculative", "tier": 2,
       "note": "Rakshasa outpost ruled by Khara and Dushana." },
     { "id": "jatayu_fall", "name": "Where Jatayu fell", "modern": "Sarvatirtha, Taked, near Nashik", "lat": 19.75, "lon": 73.66, "confidence": "traditional", "tier": 2, "labelSide": "left",
-      "note": "Valmiki places Jatayu's fall near Panchavati.", "alt": ["Lepakshi, Andhra Pradesh", "Jatayupara, Chadayamangalam, Kerala"] },
+      "note": "Valmiki places Jatayu's fall near Panchavati.", "alt": ["Lepakshi, Andhra Pradesh", "Jatayupara, Chadayamangalam, Kerala"],
+      "image": {
+        "src": "images/jatayu-earths-center.jpg", "width": 720, "height": 526,
+        "alt": "A giant stone sculpture of the vulture Jatayu lying on a rocky hilltop, one wing spread and talons raised, under a cloudy sky.",
+        "caption": "The Jatayu sculpture at Jatayu Earth's Center, Jatayupara (Chadayamangalam, Kerala), one of the places tradition links to Jatayu's fall. About 200 ft (61 m) long, it is often described as the world's largest bird sculpture.",
+        "credit": "Photo: athulnair", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jatayu_Earth_Centre.jpg", "changes": "resized"
+      } },
     { "id": "kabandha_forest", "name": "Krauncha forest (Kabandha)", "modern": "Between the Godavari and the Tungabhadra", "lat": 17.40, "lon": 75.60, "confidence": "speculative", "tier": 2,
       "note": "Where Rama and Lakshmana slay Kabandha, who points them to Sugriva." },
     { "id": "pampa", "name": "Pampa lake & Shabari's hermitage", "modern": "Pampa Sarovar, Anegundi, Karnataka", "lat": 15.36, "lon": 76.475, "confidence": "traditional", "tier": 2,

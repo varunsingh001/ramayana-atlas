@@ -2,6 +2,7 @@ import type { Camera } from '../camera.ts';
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content, StoryEvent } from '../story/content.ts';
 import { formatKm } from '../geo.ts';
+import { placeFigure } from './placeImage.ts';
 
 const CONFIDENCE_LABEL = { 'widely-accepted': 'widely accepted', traditional: 'traditional site', speculative: 'speculative' } as const;
 const MODE_LABEL = { walk: 'on foot', chariot: 'by chariot', boat: 'by boat', flight: 'through the air', leap: 'in a single leap', bridge: 'across the Setu' } as const;
@@ -134,6 +135,7 @@ export class StoryUI {
       out.push(line);
     }
 
+    if (loc.image) out.push(placeFigure(loc.image));
     out.push(el('p', 'text', e.text));
     const why = el('p', 'why');
     why.append(el('strong', '', 'Why it matters: '), document.createTextNode(e.significance));

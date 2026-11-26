@@ -211,6 +211,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
   - **Distances**: each journey on the card shows ≈ km (along the route on the ground, as the crow flies for flights and leaps), plus "Rama has travelled ≈ X km so far" (`geo.ts`).
   - **Terrain info**: click any tile for its terrain type, a description, elevation or depth, nearby range or region, nearest river, nearest story place and coordinates (`map/terrainInfo.ts`). The same popup is used for places.
   - **Discoverability**: + / − / fit zoom buttons, a hint banner that fades after the first interaction, hex outline on hover, pins grow and their labels turn gold on hover.
+  - **Place photos**: a location can carry an `image` (openly licensed only, with credit, licence and source URLs, and any changes noted). It shows in the story card and the place popup (`ui/placeImage.ts`); the checker requires attribution fields and the file. First photo: the Jatayu sculpture at Jatayu Earth's Center, Kerala, captioned as one of the traditional sites (the map pin follows Valmiki, near Nashik). Images live in `public/images/`, resized to 720 px, about 60 KB each.
 - Not included: Uttara Kanda (Sita's exile, Lava–Kusha). `vishala` and `valmiki_ashram` are defined but unused until then.
 
 ### Session 7: Timeline, explore mode and polish
@@ -220,6 +221,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - [ ] Character path filter
 - [ ] "About sources and dating" panel; mobile touch controls; keyboard (←/→/space)
 - [ ] The About panel credits the map sources and states that the India boundary follows the Government of India depiction
+- [ ] The About panel lists photo credits (currently: Jatayu Earth's Center by athulnair, CC BY-SA 4.0, Wikimedia Commons, resized)
 - [ ] Deep links `#event=<id>`
 
 ### Session 8: Ship
