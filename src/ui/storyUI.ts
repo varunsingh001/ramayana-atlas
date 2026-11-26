@@ -3,7 +3,7 @@ import type { StoryEngine } from '../story/engine.ts';
 import type { Content, StoryEvent } from '../story/content.ts';
 
 const CONFIDENCE_LABEL = { 'widely-accepted': 'widely accepted', traditional: 'traditional site', speculative: 'speculative' } as const;
-const MODE_LABEL = { walk: 'on foot', chariot: 'by chariot', boat: 'by boat', flight: 'through the air', leap: 'in a single leap' } as const;
+const MODE_LABEL = { walk: 'on foot', chariot: 'by chariot', boat: 'by boat', flight: 'through the air', leap: 'in a single leap', bridge: 'across the Setu' } as const;
 
 /** Builds a DOM element; text is always set via textContent (never parsed as HTML). */
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -148,7 +148,7 @@ export class StoryUI {
 
     if (loc.alt?.length) out.push(el('p', 'alt', `Other traditions place this at: ${loc.alt.join('; ')}.`));
     out.push(el('p', 'src', `Valmiki Ramayana · ${e.source}`));
-    if (this.engine.isLast) out.push(el('p', 'hint', 'The journey continues into the forest — the Aranya Kanda is coming soon.'));
+    if (this.engine.isLast) out.push(el('p', 'hint', 'Here the Yuddha Kanda ends. The Uttara Kanda (Sita in Valmiki\'s hermitage, Lava and Kusha) may be added later. Press ⏮ to journey again.'));
     return out;
   }
 }

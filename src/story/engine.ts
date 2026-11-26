@@ -7,14 +7,18 @@ import type { Camera } from '../camera.ts';
 import type { Fog } from '../map/fog.ts';
 import type { PathFinder, Route } from '../path.ts';
 import type { Content, StoryEvent } from './content.ts';
-import { slotOffsets, type TokenLayer } from './tokens.ts';
+import { slotOffsets, type TokenLayer, type Trail } from './tokens.ts';
 
 const REVEAL_AT_LOCATION = 5; // hex radius uncovered around each event location
 const REVEAL_ALONG_PATH = 3;  // hex radius uncovered along each journey
+const SPEED = 0.28;           // world px per ms
+
+type Move = NonNullable<StoryEvent['moves']>[number];
 
 interface Snapshot {
   pos: Map<string, string>;          // token -> location id
-  trails: Map<string, Point[][]>;
+  trails: Map<string, Trail[]>;
+  bridges: Point[][];
 }
 
 export interface EngineDeps {
@@ -24,6 +28,8 @@ export interface EngineDeps {
   fog: Fog;
   camera: Camera;
 }
+
+const airborne = (m: Move) => m.mode === 'flight' || m.mode === 'leap';
 
 export class StoryEngine {
   index = -1;           // -1 = intro, before the first event
@@ -104,19 +110,28 @@ export class StoryEngine {
     return lonLatToPixel(l.lon, l.lat);
   }
 
-  private route(m: NonNullable<StoryEvent['moves']>[number]): Route {
+  private route(m: Move): Route {
     return this.d.paths.route(`${m.from}>${m.to}:${m.mode}`, this.loc(m.from), this.loc(m.to), m.mode);
+  }
+
+  private buildRoute(b: NonNullable<StoryEvent['build']>): Route {
+    return this.d.paths.route(`${b.from}>${b.to}:bridge`, this.loc(b.from), this.loc(b.to), 'bridge');
   }
 
   private snapshot(i: number): Snapshot {
     const pos = new Map<string, string>();
-    const trails = new Map<string, Point[][]>();
-    for (let k = 0; k <= i; k++) applyOps(this.events[k], pos, m => {
-      const list = trails.get(m.char) ?? [];
-      list.push(this.route(m).pts);
-      trails.set(m.char, list);
-    });
-    return { pos, trails };
+    const trails = new Map<string, Trail[]>();
+    const bridges: Point[][] = [];
+    for (let k = 0; k <= i; k++) {
+      const e = this.events[k];
+      if (e.build) bridges.push(this.buildRoute(e.build).pts);
+      applyOps(e, pos, m => {
+        const list = trails.get(m.char) ?? [];
+        list.push({ pts: this.route(m).pts, dashed: airborne(m) });
+        trails.set(m.char, list);
+      });
+    }
+    return { pos, trails, bridges };
   }
 
   /** Snap tokens, trails and fog to a snapshot (no animation). */
@@ -125,13 +140,15 @@ export class StoryEngine {
     const slots = this.slots(s.pos);
     for (const [id, at] of s.pos) tokens.pose(id, this.loc(at), slots.get(id)!);
     tokens.hideAllExcept(new Set(s.pos.keys()));
-    tokens.setTrails(s.trails);
+    tokens.setTrails(s.trails, s.bridges);
+    tokens.setCarry(this.events[this.index]?.carry?.char ?? null);
 
     fog.clear();
     for (let k = 0; k <= this.index; k++) {
       const e = this.events[k];
       fog.reveal(this.loc(e.location), REVEAL_AT_LOCATION);
       for (const m of e.moves ?? []) fog.revealAlong(this.route(m).pts, REVEAL_ALONG_PATH);
+      if (e.build) fog.revealAlong(this.buildRoute(e.build).pts, REVEAL_ALONG_PATH);
     }
     fog.commit();
   }
@@ -160,26 +177,43 @@ export class StoryEngine {
 
     // newly placed tokens fade in at their spot
     for (const p of e.place ?? []) tokens.pose(p.char, this.loc(p.at), slotsAfter.get(p.char)!, 0);
+    tokens.setCarry(e.carry?.char ?? null);
 
     fog.reveal(this.loc(e.location), REVEAL_AT_LOCATION);
     fog.commit();
     const cam = this.frame(this.index, 900);
 
+    // 1) construction (e.g. the Setu) is laid down first
+    if (e.build) {
+      const r = this.buildRoute(e.build);
+      await wait(350);
+      if (gen !== this.gen) return;
+      await tween(clamp(r.length / (SPEED * 0.5), 2200, 5000), t => {
+        if (gen !== this.gen) return;
+        tokens.setLiveBridge(r.upTo(t));
+        fog.revealAlong([r.at(t)], REVEAL_ALONG_PATH);
+        fog.commit();
+      }, linear).done;
+      if (gen !== this.gen) return;
+    }
+
+    // 2) journeys
     const moves = (e.moves ?? []).map(m => ({ m, r: this.route(m) }));
     const longest = Math.max(0, ...moves.map(x => x.r.length));
-    const ms = moves.length ? clamp(longest / 0.28, 1400, 4800) : 400; // ~280 world px per second
+    const ms = moves.length ? clamp(longest / SPEED, 1400, 4800) : 400;
 
-    if (moves.length) await wait(350); // let the camera start moving first
+    if (moves.length && !e.build) await wait(350); // let the camera start moving first
     if (gen !== this.gen) return;
 
     await tween(ms, t => {
       if (gen !== this.gen) return;
       for (const p of e.place ?? []) tokens.pose(p.char, this.loc(p.at), slotsAfter.get(p.char)!, Math.min(1, t * 2));
       for (const { m, r } of moves) {
-        const k = moves.length && r.length ? t : 1;
+        const k = r.length ? t : 1;
         const s0 = slotsBefore.get(m.char) ?? { x: 0, y: 0 }, s1 = slotsAfter.get(m.char) ?? s0;
-        tokens.pose(m.char, r.at(k), { x: s0.x + (s1.x - s0.x) * k, y: s0.y + (s1.y - s0.y) * k });
-        tokens.setLive(m.char, r.upTo(k));
+        const lift = airborne(m) ? 1 + 0.6 * Math.sin(Math.PI * k) : 1;
+        tokens.pose(m.char, r.at(k), { x: s0.x + (s1.x - s0.x) * k, y: s0.y + (s1.y - s0.y) * k }, 1, lift);
+        tokens.setLive(m.char, r.upTo(k), airborne(m));
         fog.revealAlong([r.at(k)], REVEAL_ALONG_PATH);
       }
       fog.commit();
@@ -193,12 +227,17 @@ export class StoryEngine {
     }
 
     if (e.exit?.length && !reducedMotion) {
-      await tween(500, t => { for (const id of e.exit!) { const at = before.pos.get(id) ?? after.pos.get(id); if (at) tokens.pose(id, this.loc(at), slotsBefore.get(id) ?? { x: 0, y: 0 }, 1 - t); } }).done;
+      await tween(600, t => {
+        for (const id of e.exit!) {
+          const at = before.pos.get(id) ?? after.pos.get(id);
+          if (at) tokens.pose(id, this.loc(at), slotsBefore.get(id) ?? { x: 0, y: 0 }, 1 - t);
+        }
+      }).done;
     }
     await cam;
   }
 
-  /** Frame event i: its location plus any journeys in it. Intro frames the whole subcontinent. */
+  /** Frame event i: its location plus any journeys/builds in it. Intro frames the whole subcontinent. */
   private frame(i: number, ms: number): Promise<void> {
     const { camera } = this.d;
     const e = this.events[i];
@@ -206,15 +245,20 @@ export class StoryEngine {
       const a = lonLatToPixel(66.5, 38.6), b = lonLatToPixel(97.5, 5);
       return camera.flyToRect(a.x, a.y, b.x, b.y, ms, 0.1, 1);
     }
-    const pts = [this.loc(e.location), ...(e.moves ?? []).flatMap(m => this.route(m).pts), ...(e.place ?? []).map(p => this.loc(p.at))];
+    const pts = [
+      this.loc(e.location),
+      ...(e.moves ?? []).flatMap(m => this.route(m).pts),
+      ...(e.place ?? []).map(p => this.loc(p.at)),
+      ...(e.build ? this.buildRoute(e.build).pts : []),
+    ];
     const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
     const pad = 70;
-    return camera.flyToRect(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad, ms, 0.35, 1.6);
+    return camera.flyToRect(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad, ms, 0.3, 1.6);
   }
 }
 
 /** Apply an event's token ops to a position map. */
-function applyOps(e: StoryEvent, pos: Map<string, string>, onMove: (m: NonNullable<StoryEvent['moves']>[number]) => void): void {
+function applyOps(e: StoryEvent, pos: Map<string, string>, onMove: (m: Move) => void): void {
   for (const p of e.place ?? []) pos.set(p.char, p.at);
   for (const m of e.moves ?? []) { onMove(m); pos.set(m.char, m.to); }
   for (const id of e.exit ?? []) pos.delete(id);

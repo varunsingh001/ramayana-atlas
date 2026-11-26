@@ -193,12 +193,19 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
   - Richer tile art: inset bevel per hex, twin-peak mountains with snow caps and shadow faces, layered shaded hill mounds, clusters of 7 two-tone trees, grass tufts, dunes, plains specks. Hill threshold lowered (prominence > 80 m).
   - Gotcha: never set `app.stage.eventMode = 'static'`. Pixi then resolves all descendants as stage hits and pins stop receiving taps. Empty-map clicks are detected with a DOM `pointerup` listener instead.
   - `?debug` exposes `window.__yatra` (app, camera, engine, content, popup) for automated tests.
+- Testing note: CDP screenshot drivers must delete their temp Chrome profile on exit (~12 MB each). Leftover profiles filled the disk once.
 - Testing note: headless `--screenshot` is unreliable with WebGL. Use a CDP driver that waits for `body[data-ready]` (the scratch `shot.mjs` pattern). Ready time is about 2 s even on software WebGL.
 
 ### Session 6: Content, part 2
-- [ ] Events for Aranya, Kishkindha, Sundara and Yuddha Kandas (source-cited)
-- [ ] Special animations: Hanuman's leap (arc), Setu construction (hex-by-hex bridge), Pushpaka return, Sanjeevani round trip
-- **Done when:** the full story plays start to finish
+- [x] Events 29–73 for the Aranya, Kishkindha, Sundara and Yuddha Kandas (source-cited, original paraphrase). Ravana, Hanuman and Sugriva tokens join. New locations: Mount Suvela (Rama's camp; Valmiki has Rama stay outside the city) and Talaimannar (Setu's end). New characters: Nala, Tara.
+- [x] Special animations:
+  - Hanuman's leap and all flights: tokens lift and grow mid-arc, trails are dashed, and arcs bow to the left of travel so round trips draw loops
+  - Setu: `build` event effect lays a stone causeway progressively; a new `bridge` travel mode can cross shallow water but not deep ocean, so the army crosses along the real Adam's Bridge shoal
+  - Sanjeevani: `carry` puts a herb mountain on Hanuman's token for the return flight
+  - Pushpaka return: Lanka → Kishkindha → Prayaga → Nandigrama → Ayodhya
+- [x] Pathfinding: ground routes may wade shallow tiles only next to the start or goal, so island landings like Rameswaram are reachable without cutting across bays
+- **Done when:** the full story plays start to finish ✅ (stress-tested: jumped through all 73 events and played the Setu sequence with animation, no errors)
+- Not included: Uttara Kanda (Sita's exile, Lava–Kusha). `vishala` and `valmiki_ashram` are defined but unused until then.
 
 ### Session 7: Timeline, explore mode and polish
 - [ ] Kanda-segmented timeline scrubber

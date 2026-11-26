@@ -82,7 +82,11 @@ export class PathFinder {
   }
 
   private cost(t: number, mode: MoveMode): number {
-    if (isWaterTile(t)) return mode === 'boat' ? BOAT_WATER_COST[t] : Infinity;
+    if (isWaterTile(t)) {
+      if (mode === 'boat') return BOAT_WATER_COST[t];
+      if (mode === 'bridge') return t === Terrain.Coast ? 1 : Infinity; // a causeway can only be built over shallows
+      return Infinity;
+    }
     return LAND_COST[t] ?? 1;
   }
 
@@ -93,6 +97,16 @@ export class PathFinder {
     if (!inBounds(sOff) || !inBounds(gOff)) return null;
     const start = tileIndex(sOff), goal = tileIndex(gOff);
     if (start === goal) return [axialToPixel(sAx)];
+
+    // Shallow tiles touching the start or goal can be waded, so island landings (Rameswaram) stay reachable
+    // without letting ground routes cut across bays elsewhere.
+    const wadeable = new Set<number>();
+    for (const c of [sAx, gAx]) {
+      for (const d of AXIAL_DIRS) {
+        const o = axialToOffset({ q: c.q + d.q, r: c.r + d.r });
+        if (inBounds(o) && this.terrain[tileIndex(o)] === Terrain.Coast) wadeable.add(tileIndex(o));
+      }
+    }
 
     const N = COLS * ROWS;
     const g = new Float64Array(N).fill(Infinity);
@@ -114,7 +128,7 @@ export class PathFinder {
         if (!inBounds(o)) continue;
         const n = tileIndex(o);
         if (closed[n]) continue;
-        const step = n === goal ? 1 : this.cost(this.terrain[n], mode);
+        const step = n === goal ? 1 : wadeable.has(n) ? Math.min(3, this.cost(this.terrain[n], mode)) : this.cost(this.terrain[n], mode);
         if (step === Infinity) continue;
         const ng = g[cur] + step;
         if (ng < g[n]) {
@@ -133,12 +147,14 @@ export class PathFinder {
   }
 }
 
-/** Curved arc from a to b, bowing "up" the screen, as a dense polyline. */
+/**
+ * Curved arc from a to b as a dense polyline. It bows to the left of the direction of travel, so an
+ * eastward leap arcs upward and a round trip (there and back) draws a visible loop instead of overlapping.
+ */
 function arc(a: Point, b: Point, height: number): Point[] {
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-  let px = -dy / len, py = dx / len;
-  if (py > 0) { px = -px; py = -py; } // bow upward
+  const px = dy / len, py = -dx / len; // left-hand normal in screen space (y down)
   const c = { x: mx + px * len * height, y: my + py * len * height };
   const pts: Point[] = [];
   for (let i = 0; i <= 48; i++) {

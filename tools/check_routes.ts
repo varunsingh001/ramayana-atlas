@@ -13,6 +13,13 @@ const paths = new PathFinder(new Uint8Array(Buffer.from(map.terrain, 'base64')))
 
 let problems = 0;
 for (const e of events) {
+  if (e.build) {
+    const a = loc.get(e.build.from) as any, b = loc.get(e.build.to) as any;
+    const r = paths.route(`${e.build.from}>${e.build.to}:bridge`, a, b, 'bridge');
+    const flag = r.fallback ? 'UNREACHABLE (straight line)' : '';
+    if (flag) problems++;
+    console.log(`${String(e.order).padStart(2)} BUILD       ${e.build.from} → ${e.build.to}: ${Math.round(r.length)}px, ${r.pts.length} pts ${flag}`);
+  }
   for (const m of e.moves ?? []) {
     const a = loc.get(m.from) as any, b = loc.get(m.to) as any;
     const r = paths.route(`${m.from}>${m.to}:${m.mode}`, a, b, m.mode);
@@ -20,7 +27,7 @@ for (const e of events) {
     const ratio = straight > 0 ? r.length / straight : 1;
     const flag = r.fallback ? 'UNREACHABLE (straight line)' : ratio > 1.8 ? `detour x${ratio.toFixed(1)}` : '';
     if (flag) problems++;
-    if (m.char === 'rama' || m.char === 'bharata' || flag) {
+    if (m.char === 'rama' || m.char === 'bharata' || m.char === 'hanuman' || m.char === 'ravana' || flag) {
       console.log(`${String(e.order).padStart(2)} ${m.char.padEnd(11)} ${m.from} → ${m.to} (${m.mode}): ${Math.round(r.length)}px, ${r.pts.length} pts ${flag}`);
     }
   }

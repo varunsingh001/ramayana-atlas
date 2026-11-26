@@ -30,6 +30,8 @@
     { "id": "vali", "name": "Vali", "role": "King of Kishkindha, Sugriva's brother", "side": "vanara", "token": false },
     { "id": "angada", "name": "Angada", "role": "Son of Vali", "side": "vanara", "token": false },
     { "id": "jambavan", "name": "Jambavan", "role": "King of the bears", "side": "vanara", "token": false },
+    { "id": "tara", "name": "Tara", "role": "Wife of Vali, queen of Kishkindha", "side": "vanara", "token": false },
+    { "id": "nala", "name": "Nala", "role": "Vanara engineer, son of Vishvakarma, builder of the Setu", "side": "vanara", "token": false },
     { "id": "jatayu", "name": "Jatayu", "role": "Vulture king, friend of Dasharatha", "side": "other", "token": false },
     { "id": "sampati", "name": "Sampati", "role": "Jatayu's elder brother", "side": "other", "token": false },
     { "id": "shabari", "name": "Shabari", "role": "Ascetic disciple of the sage Matanga", "side": "sage", "token": false },

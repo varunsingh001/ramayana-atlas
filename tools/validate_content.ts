@@ -60,7 +60,7 @@ uniqueIds('event', events);
 const pos = new Map<string, string>(); // token id -> location id
 const usedLocs = new Set<string>();
 let lastKanda = -1;
-const MODES = ['walk', 'chariot', 'boat', 'flight', 'leap'];
+const MODES = ['walk', 'chariot', 'boat', 'flight', 'leap', 'bridge'];
 
 events.forEach((e: any, i: number) => {
   const where = `event ${e.id}`;
@@ -99,6 +99,15 @@ events.forEach((e: any, i: number) => {
     if (!isToken(c, 'exit')) continue;
     if (!pos.has(c)) err(`${where}: ${c} exits but is not on the map`);
     pos.delete(c);
+  }
+  if (e.build) {
+    if (!locs.has(e.build.from) || !locs.has(e.build.to)) err(`${where}: build has unknown location ${e.build.from} → ${e.build.to}`);
+    usedLocs.add(e.build.from); usedLocs.add(e.build.to);
+  }
+  if (e.carry) {
+    if (!isToken(e.carry.char, 'carry')) { /* reported */ }
+    else if (!pos.has(e.carry.char)) err(`${where}: ${e.carry.char} carries an item but is not on the map`);
+    if (e.carry.item !== 'mountain') err(`${where}: unknown carry item ${e.carry.item}`);
   }
 });
 

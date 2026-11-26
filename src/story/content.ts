@@ -1,7 +1,7 @@
 // Story content types + loader. Schema is enforced by tools/validate_content.ts.
 
 export type Confidence = 'widely-accepted' | 'traditional' | 'speculative';
-export type MoveMode = 'walk' | 'chariot' | 'boat' | 'flight' | 'leap';
+export type MoveMode = 'walk' | 'chariot' | 'boat' | 'flight' | 'leap' | 'bridge';
 
 export interface Location {
   id: string; name: string; modern: string; lat: number; lon: number;
@@ -22,6 +22,10 @@ export interface StoryEvent {
   place?: { char: string; at: string }[];
   moves?: { char: string; from: string; to: string; mode: MoveMode }[];
   exit?: string[];
+  /** Construct something along a route (e.g. the Setu), drawn progressively and kept afterwards. */
+  build?: { from: string; to: string };
+  /** A token visibly carries an item during this event. */
+  carry?: { char: string; item: 'mountain' };
 }
 
 export interface Content {

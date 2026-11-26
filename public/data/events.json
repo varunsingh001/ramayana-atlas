@@ -305,6 +305,484 @@
       "text": "Chitrakuta holds too many memories and is troubled by rakshasas, so Rama moves on. At the hermitage of Atri, the aged ascetic Anasuya blesses Sita. She gives her garments, garlands and ointments that will never fade or soil.",
       "significance": "The threshold of the deep forest, Dandakaranya, where the Aranya Kanda begins.",
       "source": "Ayodhya Kanda, sargas 116–119"
+    },
+
+    {
+      "id": "viradha", "order": 29, "kanda": "aranya", "location": "sharabhanga_ashram",
+      "title": "Into the Dandaka forest",
+      "present": ["rama", "sita", "lakshmana"],
+      "moves": [
+        { "char": "rama", "from": "atri_ashram", "to": "sharabhanga_ashram", "mode": "walk" },
+        { "char": "sita", "from": "atri_ashram", "to": "sharabhanga_ashram", "mode": "walk" },
+        { "char": "lakshmana", "from": "atri_ashram", "to": "sharabhanga_ashram", "mode": "walk" }
+      ],
+      "text": "Deep in the Dandaka forest, the giant Viradha seizes Sita. The brothers overpower him and bury him, which frees a cursed gandharva. At his hermitage, the old sage Sharabhanga has waited to see Rama before giving up his body to the sacred fire.",
+      "significance": "The forest sages ask Rama to protect them from the rakshasas, and he promises to.",
+      "source": "Aranya Kanda, sargas 2–6"
+    },
+    {
+      "id": "ten-years", "order": 30, "kanda": "aranya", "location": "sutikshna_ashram",
+      "title": "Ten years among the sages",
+      "present": ["rama", "sita", "lakshmana"],
+      "moves": [
+        { "char": "rama", "from": "sharabhanga_ashram", "to": "sutikshna_ashram", "mode": "walk" },
+        { "char": "sita", "from": "sharabhanga_ashram", "to": "sutikshna_ashram", "mode": "walk" },
+        { "char": "lakshmana", "from": "sharabhanga_ashram", "to": "sutikshna_ashram", "mode": "walk" }
+      ],
+      "text": "Guided by the sage Sutikshna, the three wander from hermitage to hermitage. They stay a few months here, a year there, and ten years pass peacefully in the forest. Sita gently questions whether a renunciant should carry weapons; Rama answers that he has given his word to protect the sages.",
+      "significance": "Most of the fourteen years pass here, quietly, in a single sarga.",
+      "source": "Aranya Kanda, sargas 7–11"
+    },
+    {
+      "id": "agastya", "order": 31, "kanda": "aranya", "location": "agastya_ashram",
+      "title": "The weapons of Agastya",
+      "present": ["rama", "sita", "lakshmana"],
+      "moves": [
+        { "char": "rama", "from": "sutikshna_ashram", "to": "agastya_ashram", "mode": "walk" },
+        { "char": "sita", "from": "sutikshna_ashram", "to": "agastya_ashram", "mode": "walk" },
+        { "char": "lakshmana", "from": "sutikshna_ashram", "to": "agastya_ashram", "mode": "walk" }
+      ],
+      "text": "The great sage Agastya, who tamed the south, gives Rama a bow made by Vishvakarma, an inexhaustible quiver and a sword. He advises them to settle at Panchavati on the Godavari.",
+      "significance": "Agastya will return at the climax of the war with the Aditya Hridayam hymn.",
+      "source": "Aranya Kanda, sargas 12–13"
+    },
+    {
+      "id": "panchavati", "order": 32, "kanda": "aranya", "location": "panchavati",
+      "title": "A home at Panchavati",
+      "present": ["rama", "sita", "lakshmana", "jatayu"],
+      "moves": [
+        { "char": "rama", "from": "agastya_ashram", "to": "panchavati", "mode": "walk" },
+        { "char": "sita", "from": "agastya_ashram", "to": "panchavati", "mode": "walk" },
+        { "char": "lakshmana", "from": "agastya_ashram", "to": "panchavati", "mode": "walk" }
+      ],
+      "text": "On the way they meet Jatayu, the aged vulture king and friend of Dasharatha, who promises to guard Sita. At Panchavati, a grove of five banyans by the Godavari, Lakshmana builds a fine hut. Winter comes, and Lakshmana thinks of Bharata keeping his vow in Ayodhya.",
+      "significance": "Nashik's Panchavati still marks the spot, with Sita Gufa and Kalaram temple.",
+      "source": "Aranya Kanda, sargas 14–16"
+    },
+    {
+      "id": "shurpanakha", "order": 33, "kanda": "aranya", "location": "panchavati",
+      "title": "Shurpanakha",
+      "present": ["rama", "sita", "lakshmana", "shurpanakha"],
+      "text": "Ravana's sister Shurpanakha desires Rama and offers herself to him. Rama, devoted to Sita, sends her to Lakshmana, who mocks her and sends her back. Enraged, she lunges at Sita, and Lakshmana cuts off her nose and ears.",
+      "significance": "The turning point: from here the rakshasa world is drawn into the story.",
+      "source": "Aranya Kanda, sargas 17–18"
+    },
+    {
+      "id": "khara-dushana", "order": 34, "kanda": "aranya", "location": "janasthana",
+      "title": "Rama alone against an army",
+      "present": ["rama", "lakshmana", "sita", "shurpanakha"],
+      "text": "Shurpanakha runs to her brother Khara at Janasthana. Fourteen rakshasas are sent and destroyed, then Khara, Dushana and Trishiras come with fourteen thousand. Lakshmana guards Sita in a cave while Rama fights the whole army alone and slays them all.",
+      "significance": "The sages watch from the sky, and word of Rama's might reaches Lanka.",
+      "source": "Aranya Kanda, sargas 19–30"
+    },
+    {
+      "id": "ravana-plots", "order": 35, "kanda": "aranya", "location": "lanka",
+      "title": "Ravana hears of Sita",
+      "present": ["ravana", "shurpanakha", "maricha"],
+      "place": [{ "char": "ravana", "at": "lanka" }],
+      "text": "The survivor Akampana, then Shurpanakha herself, bring the news to Ravana in Lanka. Shurpanakha scolds his carelessness and describes Sita's beauty. Ravana goes to Maricha, Tataka's son, who warns him against it, but Ravana threatens Maricha's life.",
+      "significance": "Maricha, spared by Rama long ago at Siddhashrama, is forced back into the story.",
+      "source": "Aranya Kanda, sargas 31–41"
+    },
+    {
+      "id": "golden-deer", "order": 36, "kanda": "aranya", "location": "panchavati",
+      "title": "The golden deer",
+      "present": ["rama", "sita", "lakshmana", "maricha", "ravana"],
+      "moves": [{ "char": "ravana", "from": "lanka", "to": "panchavati", "mode": "flight" }],
+      "text": "Maricha takes the form of a dazzling golden deer near the hut. Sita longs for it, and Rama chases it deep into the forest and shoots it. Dying, Maricha cries out in Rama's voice, 'Ha Sita! Ha Lakshmana!' Sita, frightened, speaks harshly to Lakshmana until he leaves to help his brother.",
+      "significance": "Sita's choice and Lakshmana's departure leave her alone, as Ravana intended.",
+      "source": "Aranya Kanda, sargas 42–45"
+    },
+    {
+      "id": "sita-haran", "order": 37, "kanda": "aranya", "location": "panchavati",
+      "title": "Sita is taken",
+      "present": ["sita", "ravana"],
+      "text": "Ravana comes to the hut disguised as a wandering ascetic, and Sita offers him hospitality. He reveals himself and asks her to be his queen. She refuses him with scorn, so he seizes her and rises into the sky in his flying chariot.",
+      "significance": "In Valmiki there is no 'Lakshmana rekha'; that line appears in later retellings.",
+      "source": "Aranya Kanda, sargas 46–49"
+    },
+    {
+      "id": "jatayu-fights", "order": 38, "kanda": "aranya", "location": "jatayu_fall",
+      "title": "Jatayu's last battle",
+      "present": ["jatayu", "ravana", "sita"],
+      "moves": [
+        { "char": "ravana", "from": "panchavati", "to": "jatayu_fall", "mode": "flight" },
+        { "char": "sita", "from": "panchavati", "to": "jatayu_fall", "mode": "flight" }
+      ],
+      "text": "Old Jatayu hears Sita's cries and attacks Ravana in the air. He shatters the chariot, kills its donkeys and wounds the ten-headed king. Exhausted, Jatayu is struck down when Ravana cuts off his wings.",
+      "significance": "A bird gives his life for dharma; Jatayu is honoured across India for it.",
+      "source": "Aranya Kanda, sargas 50–51"
+    },
+    {
+      "id": "sita-in-lanka", "order": 39, "kanda": "aranya", "location": "ashoka_vatika",
+      "title": "Captive in the Ashoka grove",
+      "present": ["sita", "ravana"],
+      "moves": [
+        { "char": "ravana", "from": "jatayu_fall", "to": "lanka", "mode": "flight" },
+        { "char": "sita", "from": "jatayu_fall", "to": "ashoka_vatika", "mode": "flight" }
+      ],
+      "text": "Over a mountain Sita sees five vanaras and drops her upper cloth and ornaments to them as a sign. In Lanka, Ravana shows her his riches and gives her twelve months to accept him. She is held in the Ashoka grove, guarded by rakshasis.",
+      "significance": "The ornaments dropped at Rishyamukha will later prove where she went.",
+      "source": "Aranya Kanda, sargas 52–56"
+    },
+    {
+      "id": "jatayu-dies", "order": 40, "kanda": "aranya", "location": "jatayu_fall",
+      "title": "Rama's grief and Jatayu's rites",
+      "present": ["rama", "lakshmana", "jatayu"],
+      "moves": [
+        { "char": "rama", "from": "panchavati", "to": "jatayu_fall", "mode": "walk" },
+        { "char": "lakshmana", "from": "panchavati", "to": "jatayu_fall", "mode": "walk" }
+      ],
+      "text": "Rama finds the hut empty and wanders half-mad with grief, asking the trees and rivers where Sita has gone. They find the dying Jatayu, who tells them Ravana took her south. Rama performs his funeral rites as for his own father.",
+      "significance": "Rama's very human grief is one of the most moving passages of the epic.",
+      "source": "Aranya Kanda, sargas 57–68"
+    },
+    {
+      "id": "kabandha", "order": 41, "kanda": "aranya", "location": "kabandha_forest",
+      "title": "Kabandha's advice",
+      "present": ["rama", "lakshmana"],
+      "moves": [
+        { "char": "rama", "from": "jatayu_fall", "to": "kabandha_forest", "mode": "walk" },
+        { "char": "lakshmana", "from": "jatayu_fall", "to": "kabandha_forest", "mode": "walk" }
+      ],
+      "text": "In the Krauncha forest the headless monster Kabandha grabs the brothers with his huge arms. They cut off the arms, and at his request burn his body, freeing a gandharva. He tells them to seek the exiled vanara Sugriva at Rishyamukha.",
+      "significance": "The search for Sita turns into a search for allies.",
+      "source": "Aranya Kanda, sargas 69–73"
+    },
+    {
+      "id": "shabari", "order": 42, "kanda": "aranya", "location": "pampa",
+      "title": "Shabari's welcome",
+      "present": ["rama", "lakshmana", "shabari"],
+      "moves": [
+        { "char": "rama", "from": "kabandha_forest", "to": "pampa", "mode": "walk" },
+        { "char": "lakshmana", "from": "kabandha_forest", "to": "pampa", "mode": "walk" }
+      ],
+      "text": "By lake Pampa, the aged ascetic Shabari, disciple of the sage Matanga, has waited years for Rama. She honours him with fruits she has gathered, then enters the fire and rises to the heavens.",
+      "significance": "Devotion, not birth or status, earns grace; later retellings add the famous tasted berries.",
+      "source": "Aranya Kanda, sargas 74–75"
+    },
+
+    {
+      "id": "hanuman-meets", "order": 43, "kanda": "kishkindha", "location": "rishyamukha",
+      "title": "Hanuman meets Rama",
+      "present": ["rama", "lakshmana", "hanuman", "sugriva"],
+      "place": [{ "char": "sugriva", "at": "rishyamukha" }, { "char": "hanuman", "at": "rishyamukha" }],
+      "moves": [
+        { "char": "rama", "from": "pampa", "to": "rishyamukha", "mode": "walk" },
+        { "char": "lakshmana", "from": "pampa", "to": "rishyamukha", "mode": "walk" }
+      ],
+      "text": "Sugriva, hiding on Rishyamukha from his brother Vali, fears the two armed strangers are Vali's agents. He sends his minister Hanuman disguised as a mendicant. Rama is struck by Hanuman's flawless, gracious speech.",
+      "significance": "The first meeting of Rama and Hanuman, the epic's great friendship of devotion.",
+      "source": "Kishkindha Kanda, sargas 2–4"
+    },
+    {
+      "id": "alliance", "order": 44, "kanda": "kishkindha", "location": "rishyamukha",
+      "title": "Friendship before the fire",
+      "present": ["rama", "lakshmana", "sugriva", "hanuman"],
+      "text": "Rama and Sugriva swear friendship, circling a sacred fire. Sugriva shows the ornaments a woman dropped from the sky, and Rama weeps. Lakshmana recognises only her anklets; he had only ever looked at Sita's feet when he bowed to her.",
+      "significance": "Lakshmana's reply about the anklets is often quoted as a model of respect.",
+      "source": "Kishkindha Kanda, sargas 5–7"
+    },
+    {
+      "id": "vali", "order": 45, "kanda": "kishkindha", "location": "kishkindha",
+      "title": "The death of Vali",
+      "present": ["rama", "lakshmana", "sugriva", "hanuman", "vali", "tara"],
+      "moves": [
+        { "char": "rama", "from": "rishyamukha", "to": "kishkindha", "mode": "walk" },
+        { "char": "lakshmana", "from": "rishyamukha", "to": "kishkindha", "mode": "walk" },
+        { "char": "sugriva", "from": "rishyamukha", "to": "kishkindha", "mode": "walk" },
+        { "char": "hanuman", "from": "rishyamukha", "to": "kishkindha", "mode": "walk" }
+      ],
+      "text": "Sugriva challenges Vali. In the second duel, wearing a garland so Rama can tell the brothers apart, Rama shoots Vali from behind a tree. The dying Vali accuses Rama of unfair conduct; Rama answers that Vali had taken his brother's wife, and Vali entrusts his son Angada to Rama.",
+      "significance": "One of the epic's most debated moral questions, argued over for two thousand years.",
+      "source": "Kishkindha Kanda, sargas 12–24"
+    },
+    {
+      "id": "monsoon", "order": 46, "kanda": "kishkindha", "location": "prasravana",
+      "title": "Waiting out the monsoon",
+      "present": ["rama", "lakshmana"],
+      "moves": [
+        { "char": "rama", "from": "kishkindha", "to": "prasravana", "mode": "walk" },
+        { "char": "lakshmana", "from": "kishkindha", "to": "prasravana", "mode": "walk" }
+      ],
+      "text": "Sugriva is crowned king of Kishkindha. The rains make searching impossible, so Rama and Lakshmana wait in a cave on Prasravana hill. Rama's descriptions of the monsoon and autumn are among the finest nature poetry in Sanskrit.",
+      "significance": "A pause of four months, full of longing.",
+      "source": "Kishkindha Kanda, sargas 26–30"
+    },
+    {
+      "id": "search-sent", "order": 47, "kanda": "kishkindha", "location": "prasravana",
+      "title": "The search parties set out",
+      "present": ["rama", "lakshmana", "sugriva", "hanuman", "tara"],
+      "moves": [
+        { "char": "sugriva", "from": "kishkindha", "to": "prasravana", "mode": "walk" },
+        { "char": "hanuman", "from": "kishkindha", "to": "prasravana", "mode": "walk" }
+      ],
+      "text": "Autumn comes, but Sugriva lingers in pleasure. Lakshmana storms into Kishkindha in anger, and Tara calms him. Sugriva summons vanaras from every land and sends parties in all four directions. Rama gives his signet ring to Hanuman, sure that he will succeed.",
+      "significance": "Sugriva's instructions map the whole known world, from the Himalaya to the southern seas.",
+      "source": "Kishkindha Kanda, sargas 31–44"
+    },
+    {
+      "id": "sampati", "order": 48, "kanda": "kishkindha", "location": "mahendragiri",
+      "title": "Sampati sees Lanka",
+      "present": ["hanuman", "angada", "jambavan", "sampati"],
+      "moves": [{ "char": "hanuman", "from": "prasravana", "to": "mahendragiri", "mode": "walk" }],
+      "text": "The southern party under Angada, with Hanuman and Jambavan, are lost in the enchanted cave of Swayamprabha and miss their deadline. In despair on the seashore, they resolve to fast to death. Then the wingless vulture Sampati, Jatayu's brother, hears them and sees with his far sight that Sita is in Lanka, a hundred yojanas across the sea.",
+      "significance": "Two brothers, two vultures: one fell defending Sita, the other points the way to her.",
+      "source": "Kishkindha Kanda, sargas 50–63"
+    },
+    {
+      "id": "jambavan", "order": 49, "kanda": "kishkindha", "location": "mahendragiri",
+      "title": "Hanuman remembers his power",
+      "present": ["hanuman", "jambavan", "angada"],
+      "text": "No one can leap a hundred yojanas. Old Jambavan reminds Hanuman, son of the wind god, of his forgotten strength. Hanuman grows to an immense size and climbs Mount Mahendra, ready to leap.",
+      "significance": "Courage that comes from being reminded who you are: a much-loved teaching image.",
+      "source": "Kishkindha Kanda, sargas 64–67"
+    },
+
+    {
+      "id": "the-leap", "order": 50, "kanda": "sundara", "location": "lanka",
+      "title": "The leap across the ocean",
+      "present": ["hanuman"],
+      "moves": [{ "char": "hanuman", "from": "mahendragiri", "to": "lanka", "mode": "leap" }],
+      "text": "Hanuman springs from Mahendra and the mountain shakes. Over the sea he declines the rest offered by Mount Mainaka, outwits the serpent-mother Surasa by shrinking into her mouth and out again, and kills the shadow-seizing demoness Simhika. He lands on Lanka's Trikuta hill.",
+      "significance": "The Sundara Kanda, 'the beautiful book', is often read on its own as a devotional text.",
+      "source": "Sundara Kanda, sarga 1"
+    },
+    {
+      "id": "night-search", "order": 51, "kanda": "sundara", "location": "lanka",
+      "title": "Searching Lanka by night",
+      "present": ["hanuman", "ravana"],
+      "text": "Shrinking to the size of a cat, Hanuman slips into the golden city at night. He searches palace after palace and sees Ravana asleep among his queens. For a moment he mistakes Mandodari for Sita, and he despairs of finding her.",
+      "significance": "Valmiki's Lanka is splendid: a rival civilisation, not just a demon's lair.",
+      "source": "Sundara Kanda, sargas 2–13"
+    },
+    {
+      "id": "ashoka-vatika", "order": 52, "kanda": "sundara", "location": "ashoka_vatika",
+      "title": "Rama's ring",
+      "present": ["hanuman", "sita", "ravana"],
+      "moves": [{ "char": "hanuman", "from": "lanka", "to": "ashoka_vatika", "mode": "walk" }],
+      "text": "In the Ashoka grove Hanuman finds Sita, thin and grieving, under a shimshapa tree. He watches Ravana threaten her and Trijata tell of her dream of Rama's victory. Then, softly singing Rama's story, he shows himself and gives her Rama's ring. She gives him her chudamani, a hair jewel, as a sign for Rama.",
+      "significance": "Hope returns to Sita, and Hanuman's tact is shown at its finest.",
+      "source": "Sundara Kanda, sargas 14–40"
+    },
+    {
+      "id": "lanka-burns", "order": 53, "kanda": "sundara", "location": "lanka",
+      "title": "Lanka burns",
+      "present": ["hanuman", "ravana", "indrajit", "vibhishana"],
+      "moves": [{ "char": "hanuman", "from": "ashoka_vatika", "to": "lanka", "mode": "walk" }],
+      "text": "To test Lanka's strength, Hanuman wrecks the grove, kills Ravana's son Aksha, and lets Indrajit bind him with the Brahma weapon. Before Ravana he speaks boldly; Vibhishana stops his execution, so his tail is set alight instead. Hanuman leaps from roof to roof and sets Lanka ablaze, then checks that Sita is unharmed.",
+      "significance": "Lanka learns it can be hurt.",
+      "source": "Sundara Kanda, sargas 41–56"
+    },
+    {
+      "id": "leap-back", "order": 54, "kanda": "sundara", "location": "mahendragiri",
+      "title": "The leap home",
+      "present": ["hanuman", "angada", "jambavan"],
+      "moves": [{ "char": "hanuman", "from": "lanka", "to": "mahendragiri", "mode": "leap" }],
+      "text": "Hanuman leaps back across the sea with a roar that tells the waiting vanaras he has succeeded. They celebrate wildly on the way home, raiding Sugriva's honey-orchard, the Madhuvana.",
+      "significance": "Joy after the long search.",
+      "source": "Sundara Kanda, sargas 57–63"
+    },
+    {
+      "id": "news-for-rama", "order": 55, "kanda": "sundara", "location": "prasravana",
+      "title": "'I have seen Sita'",
+      "present": ["hanuman", "rama", "lakshmana", "sugriva"],
+      "moves": [{ "char": "hanuman", "from": "mahendragiri", "to": "prasravana", "mode": "walk" }],
+      "text": "Hanuman's first words to Rama are 'Drishta Sita': I have seen Sita. He hands over the chudamani and tells everything. Rama embraces him, saying it is the only reward he has to give.",
+      "significance": "Hanuman puts the good news first, so Rama is not left in suspense for a moment.",
+      "source": "Sundara Kanda, sargas 64–68"
+    },
+
+    {
+      "id": "march-south", "order": 56, "kanda": "yuddha", "location": "rameswaram",
+      "title": "The army reaches the sea",
+      "present": ["rama", "lakshmana", "sugriva", "hanuman"],
+      "moves": [
+        { "char": "rama", "from": "prasravana", "to": "rameswaram", "mode": "walk" },
+        { "char": "lakshmana", "from": "prasravana", "to": "rameswaram", "mode": "walk" },
+        { "char": "sugriva", "from": "prasravana", "to": "rameswaram", "mode": "walk" },
+        { "char": "hanuman", "from": "prasravana", "to": "rameswaram", "mode": "walk" }
+      ],
+      "text": "A vast army of vanaras and bears marches south through forests and over mountains, Rama riding on Hanuman's shoulders. They camp on the shore of the southern ocean.",
+      "significance": "Tradition holds that Rama worshipped Shiva here; Rameswaram is one of the twelve Jyotirlingas.",
+      "source": "Yuddha Kanda, sargas 4–5"
+    },
+    {
+      "id": "vibhishana", "order": 57, "kanda": "yuddha", "location": "rameswaram",
+      "title": "Vibhishana crosses over",
+      "present": ["vibhishana", "rama", "sugriva", "hanuman", "ravana"],
+      "text": "In Lanka, Ravana's brother Vibhishana urges him to return Sita, and is insulted and driven out. He flies across the sea to Rama. Sugriva suspects a spy, but Rama declares that he will protect anyone who seeks refuge. He anoints Vibhishana as future king of Lanka.",
+      "significance": "Rama's vow of sharanagati, protecting all who surrender, is a central teaching.",
+      "source": "Yuddha Kanda, sargas 9–19"
+    },
+    {
+      "id": "ocean", "order": 58, "kanda": "yuddha", "location": "rameswaram",
+      "title": "Rama and the Ocean",
+      "present": ["rama", "lakshmana"],
+      "text": "For three days Rama lies on kusha grass praying to the Ocean for passage, and gets no answer. When he raises his bow in anger, the Ocean himself rises from the waves. He says he cannot change his nature, but will hold up a bridge if the vanara Nala builds it.",
+      "significance": "Patience first, then resolve: Rama's approach to every obstacle.",
+      "source": "Yuddha Kanda, sargas 21–22"
+    },
+    {
+      "id": "setu", "order": 59, "kanda": "yuddha", "location": "setu",
+      "title": "The Setu is built",
+      "present": ["nala", "rama", "sugriva", "hanuman"],
+      "build": { "from": "rameswaram", "to": "talaimannar" },
+      "text": "Under Nala, son of the divine architect Vishvakarma, the vanaras haul trees and boulders into the sea. In five days the bridge stretches a hundred yojanas to Lanka, and gods and sages gather in the sky to marvel.",
+      "significance": "Ram Setu is identified with Adam's Bridge, a chain of shoals between Dhanushkodi and Mannar.",
+      "source": "Yuddha Kanda, sarga 22"
+    },
+    {
+      "id": "crossing", "order": 60, "kanda": "yuddha", "location": "suvela",
+      "title": "The army crosses to Lanka",
+      "present": ["rama", "lakshmana", "sugriva", "hanuman", "vibhishana"],
+      "moves": [
+        { "char": "rama", "from": "rameswaram", "to": "suvela", "mode": "bridge" },
+        { "char": "lakshmana", "from": "rameswaram", "to": "suvela", "mode": "bridge" },
+        { "char": "sugriva", "from": "rameswaram", "to": "suvela", "mode": "bridge" },
+        { "char": "hanuman", "from": "rameswaram", "to": "suvela", "mode": "bridge" }
+      ],
+      "text": "The army pours across the Setu and camps on Mount Suvela, looking down on Lanka's golden walls. Ravana's spies are caught and, by Rama's order, released unharmed to report what they saw.",
+      "significance": "The war is now on Ravana's doorstep.",
+      "source": "Yuddha Kanda, sargas 22–40"
+    },
+    {
+      "id": "angada", "order": 61, "kanda": "yuddha", "location": "lanka",
+      "title": "Angada's embassy",
+      "present": ["angada", "ravana", "rama"],
+      "text": "Rama gives Ravana one last chance and sends Angada into his court with a message: return Sita or face destruction. Ravana refuses. Angada leaps away, breaking the palace roof as he goes.",
+      "significance": "War comes only after peace has been offered.",
+      "source": "Yuddha Kanda, sargas 41–42"
+    },
+    {
+      "id": "nagapasha", "order": 62, "kanda": "yuddha", "location": "lanka",
+      "title": "The serpent arrows",
+      "present": ["rama", "lakshmana", "indrajit", "sugriva"],
+      "text": "Ravana's son Indrajit, invisible in the clouds, binds Rama and Lakshmana with serpent arrows, the nagapasha. Sita is flown over the battlefield and believes them dead. Then Garuda, the king of birds, arrives and the serpents flee.",
+      "significance": "The first great reversal of the war.",
+      "source": "Yuddha Kanda, sargas 44–50"
+    },
+    {
+      "id": "kumbhakarna", "order": 63, "kanda": "yuddha", "location": "lanka",
+      "title": "Kumbhakarna awakes",
+      "present": ["kumbhakarna", "ravana", "rama"],
+      "text": "Ravana wakes his giant brother Kumbhakarna from his long sleep with drums, elephants and mountains of food. Kumbhakarna tells Ravana plainly that he is wrong, yet fights for him out of loyalty. He devours vanaras by the hundred until Rama's arrows cut him down.",
+      "significance": "Loyalty to family against conscience; Kumbhakarna is a tragic, not a comic, figure in Valmiki.",
+      "source": "Yuddha Kanda, sargas 60–67"
+    },
+    {
+      "id": "herb-flight", "order": 64, "kanda": "yuddha", "location": "dronagiri",
+      "title": "Hanuman flies to the Himalaya",
+      "present": ["hanuman", "jambavan", "indrajit"],
+      "moves": [{ "char": "hanuman", "from": "suvela", "to": "dronagiri", "mode": "flight" }],
+      "text": "Indrajit's Brahma weapon fells Rama, Lakshmana and most of the army. Wounded Jambavan sends Hanuman to the Himalaya for four healing herbs that grow on a peak between Rishabha and Kailasa. Hanuman flies north over the whole of Bharata in one night.",
+      "significance": "The herb mountain shows the whole map in one flight, from Lanka to the Himalaya.",
+      "source": "Yuddha Kanda, sargas 73–74"
+    },
+    {
+      "id": "herb-return", "order": 65, "kanda": "yuddha", "location": "suvela",
+      "title": "The mountain of herbs",
+      "present": ["hanuman", "rama", "lakshmana", "sugriva"],
+      "moves": [{ "char": "hanuman", "from": "dronagiri", "to": "suvela", "mode": "flight" }],
+      "carry": { "char": "hanuman", "item": "mountain" },
+      "text": "The herbs hide from him, so Hanuman tears up the whole peak and flies back carrying it. The scent alone revives Rama, Lakshmana and the fallen army. (Later, when Ravana's shakti strikes Lakshmana, Hanuman fetches the mountain a second time.)",
+      "significance": "The most beloved image of Hanuman: the mountain held aloft in one hand.",
+      "source": "Yuddha Kanda, sarga 74; sargas 101–102"
+    },
+    {
+      "id": "indrajit", "order": 66, "kanda": "yuddha", "location": "lanka",
+      "title": "Indrajit falls",
+      "present": ["lakshmana", "indrajit", "vibhishana", "hanuman"],
+      "text": "Indrajit makes an illusory Sita and kills her before Hanuman's eyes, then goes to the Nikumbhila shrine for a rite that would make him invincible. Guided by Vibhishana, Lakshmana breaks the rite and, after a long duel, kills Indrajit.",
+      "significance": "Lakshmana's greatest victory; Ravana is now alone.",
+      "source": "Yuddha Kanda, sargas 80–92"
+    },
+    {
+      "id": "ravana-falls", "order": 67, "kanda": "yuddha", "location": "lanka",
+      "title": "Rama and Ravana",
+      "present": ["rama", "ravana", "lakshmana", "vibhishana"],
+      "exit": ["ravana"],
+      "text": "Indra sends his chariot and charioteer Matali for Rama. The duel is endless; Ravana's cut-off heads grow back. The sage Agastya appears and teaches Rama the Aditya Hridayam, the hymn to the Sun. Rama then looses the Brahma weapon, which pierces Ravana's heart.",
+      "significance": "Celebrated across India as Dussehra (Vijayadashami): the victory of good over evil.",
+      "source": "Yuddha Kanda, sargas 100–108"
+    },
+    {
+      "id": "sita-returns", "order": 68, "kanda": "yuddha", "location": "suvela",
+      "title": "Sita's ordeal by fire",
+      "present": ["sita", "rama", "lakshmana", "vibhishana", "hanuman"],
+      "moves": [{ "char": "sita", "from": "ashoka_vatika", "to": "suvela", "mode": "walk" }],
+      "text": "Vibhishana is crowned king of Lanka, and Hanuman brings the news to Sita. When she is brought before Rama, he speaks coldly in front of the army. Sita asks Lakshmana to build a pyre and walks into the fire. Agni, the fire god, carries her out unharmed and declares her pure.",
+      "significance": "A difficult passage; Rama says he acted so the world would never doubt Sita.",
+      "source": "Yuddha Kanda, sargas 112–118"
+    },
+    {
+      "id": "pushpaka", "order": 69, "kanda": "yuddha", "location": "kishkindha",
+      "title": "The Pushpaka flies north",
+      "present": ["rama", "sita", "lakshmana", "sugriva", "hanuman", "vibhishana"],
+      "moves": [
+        { "char": "rama", "from": "suvela", "to": "kishkindha", "mode": "flight" },
+        { "char": "sita", "from": "suvela", "to": "kishkindha", "mode": "flight" },
+        { "char": "lakshmana", "from": "suvela", "to": "kishkindha", "mode": "flight" },
+        { "char": "sugriva", "from": "suvela", "to": "kishkindha", "mode": "flight" },
+        { "char": "hanuman", "from": "suvela", "to": "kishkindha", "mode": "flight" }
+      ],
+      "text": "Vibhishana gives Rama the flying chariot Pushpaka. As it rises, Rama shows Sita the battlefield, the Setu, the shore where Vibhishana came, and the lands of their journey. At Sita's wish they stop at Kishkindha so the vanara queens can join them.",
+      "significance": "The epic retraces its own map from the air; this app does the same.",
+      "source": "Yuddha Kanda, sargas 121–123"
+    },
+    {
+      "id": "return-prayag", "order": 70, "kanda": "yuddha", "location": "prayag",
+      "title": "Back at Bharadvaja's hermitage",
+      "present": ["rama", "sita", "lakshmana", "bharadvaja"],
+      "moves": [
+        { "char": "rama", "from": "kishkindha", "to": "prayag", "mode": "flight" },
+        { "char": "sita", "from": "kishkindha", "to": "prayag", "mode": "flight" },
+        { "char": "lakshmana", "from": "kishkindha", "to": "prayag", "mode": "flight" },
+        { "char": "sugriva", "from": "kishkindha", "to": "prayag", "mode": "flight" },
+        { "char": "hanuman", "from": "kishkindha", "to": "prayag", "mode": "flight" }
+      ],
+      "text": "On the fifth day after the fourteenth year ends, the Pushpaka lands at Bharadvaja's hermitage, where the exile began. The sage tells Rama that Bharata still lives as an ascetic at Nandigrama, waiting for him.",
+      "significance": "The circle closes where the forest journey first began.",
+      "source": "Yuddha Kanda, sarga 124"
+    },
+    {
+      "id": "hanuman-to-bharata", "order": 71, "kanda": "yuddha", "location": "nandigram",
+      "title": "Hanuman brings the news",
+      "present": ["hanuman", "bharata", "guha"],
+      "moves": [{ "char": "hanuman", "from": "prayag", "to": "nandigram", "mode": "flight" }],
+      "text": "Rama sends Hanuman ahead, stopping on the way to tell Guha. Bharata, who had vowed to enter the fire if Rama did not return on time, hears that his brother is coming and faints with joy.",
+      "significance": "Bharata's fourteen-year vigil ends.",
+      "source": "Yuddha Kanda, sargas 125–126"
+    },
+    {
+      "id": "reunion", "order": 72, "kanda": "yuddha", "location": "nandigram",
+      "title": "The brothers reunited",
+      "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "kausalya", "kaikeyi", "sumitra"],
+      "moves": [
+        { "char": "rama", "from": "prayag", "to": "nandigram", "mode": "flight" },
+        { "char": "sita", "from": "prayag", "to": "nandigram", "mode": "flight" },
+        { "char": "lakshmana", "from": "prayag", "to": "nandigram", "mode": "flight" },
+        { "char": "sugriva", "from": "prayag", "to": "nandigram", "mode": "flight" }
+      ],
+      "text": "Bharata comes out with the sandals carried on his head. He places them on Rama's feet and returns the kingdom he has kept in trust, saying it has grown tenfold in his care.",
+      "significance": "The sandals return to their owner; the trust is kept.",
+      "source": "Yuddha Kanda, sarga 127"
+    },
+    {
+      "id": "coronation", "order": 73, "kanda": "yuddha", "location": "ayodhya",
+      "title": "Rama is crowned",
+      "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "hanuman", "sugriva", "vibhishana", "vasishtha", "kausalya"],
+      "moves": [
+        { "char": "rama", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
+        { "char": "sita", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
+        { "char": "lakshmana", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
+        { "char": "bharata", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
+        { "char": "sugriva", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
+        { "char": "hanuman", "from": "nandigram", "to": "ayodhya", "mode": "chariot" }
+      ],
+      "text": "Ayodhya is decorated as never before. Vasishtha crowns Rama on the jewelled throne with Sita beside him. Sita gives Hanuman her pearl necklace, and Rama rules for many thousands of years. It is a time remembered as Rama-rajya, when no one suffered want, fear or injustice.",
+      "significance": "Diwali's lamps are said to recall Ayodhya lighting up for Rama's return.",
+      "source": "Yuddha Kanda, sargas 127–128"
     }
   ]
 }
