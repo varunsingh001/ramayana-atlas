@@ -1,4 +1,4 @@
-import { Container, Graphics, Rectangle, Text } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Text, type Texture } from 'pixi.js';
 import type { Point } from '../hex.ts';
 import type { Character } from './content.ts';
 import { FONT } from '../fonts.ts';
@@ -15,13 +15,22 @@ interface View {
 /** A travelled path; airborne journeys (flight, leap) are drawn dashed. */
 export interface Trail { pts: Point[]; dashed: boolean }
 
-const DOLL_SCALE = 1.5;  // figures are drawn ~34 px tall in dolls.ts; shown ~50 px on screen
-const SLOT_SPACING = 34;
-const SLOT_LIFT = -34;   // figures stand just above the location pin
+const FIGURE_SCALE = 1.5;    // local figure units → screen px
+const SPRITE_LOCAL_H = 40;   // sprite figures are 40 local units tall (≈60 px on screen); vector dolls ≈34
+const SPRITE_SRC_H = 168;    // tallest sprite height in the PNGs (tools/cut_sprites.py TARGET_H), one shared scale
+const FEET_Y = 14;           // local y of the feet for both sprites and dolls
+const SLOT_GAP = 2;          // screen px between figures standing together
+const SLOT_LIFT = -34;       // figures stand just above the location pin
 
-/** Screen-pixel slot offsets for n tokens standing at one place. */
-export function slotOffsets(n: number): Point[] {
-  return Array.from({ length: n }, (_, k) => ({ x: (k - (n - 1) / 2) * SLOT_SPACING, y: SLOT_LIFT }));
+/** Screen-pixel slot offsets for figures of the given screen widths standing side by side at one place. */
+export function slotOffsets(widths: number[]): Point[] {
+  const total = widths.reduce((s, w) => s + w, 0) + SLOT_GAP * Math.max(0, widths.length - 1);
+  let x = -total / 2;
+  return widths.map(w => {
+    const centre = x + w / 2;
+    x += w + SLOT_GAP;
+    return { x: centre, y: SLOT_LIFT };
+  });
 }
 
 /**
@@ -42,10 +51,19 @@ export class TokenLayer extends Container {
   private trailZoom = 0;
   private trailsDirty = true;
 
-  constructor(chars: Map<string, Character>) {
+  private sprites: Map<string, Texture>;
+
+  constructor(chars: Map<string, Character>, sprites: Map<string, Texture> = new Map()) {
     super();
     this.chars = chars;
+    this.sprites = sprites;
     this.addChild(this.trailG);
+  }
+
+  /** On-screen width (px) of a character's figure, for laying out a party side by side. */
+  widthOf(id: string): number {
+    const tex = this.sprites.get(id);
+    return tex ? tex.width * (SPRITE_LOCAL_H / SPRITE_SRC_H) * FIGURE_SCALE : 32;
   }
 
   private view(id: string): View {
@@ -60,22 +78,44 @@ export class TokenLayer extends Container {
         .poly([11, -31, 14, -38, 17, -31]).fill(0xf4f7f9)
         .circle(10, -21, 2).fill(0x5fd35f).circle(17, -22, 2).fill(0x5fd35f).circle(14, -25, 1.6).fill(0x9cff7a);
       carry.visible = false;
-      const doll = drawDoll(id, color);
+
+      // the figure: an illustrated sprite if we have one, else the vector doll
+      const tex = this.sprites.get(id);
+      let figure: Container, top: number, halfW: number;
+      if (tex) {
+        figure = new Container();
+        const disc = new Graphics()
+          .ellipse(0, FEET_Y, 11, 3.2).fill({ color: 0x000000, alpha: 0.35 })
+          .ellipse(0, FEET_Y - 0.5, 9.5, 2.6).fill(color).stroke({ width: 1, color: 0xffffff, alpha: 0.9 });
+        const s = new Sprite(tex);
+        s.anchor.set(0.5, 1);
+        s.scale.set(SPRITE_LOCAL_H / SPRITE_SRC_H);
+        s.y = FEET_Y + 1;
+        figure.addChild(disc, s);
+        top = FEET_Y - SPRITE_LOCAL_H;
+        halfW = Math.max(11, s.width / 2);
+        carry.position.set(-14, -8); // raise the carried mountain above the taller sprite head
+      } else {
+        figure = drawDoll(id, color);
+        top = -20;
+        halfW = 11;
+      }
+
       // name tag, shown on hover
       const tag = new Text({
         text: ch.name, resolution: 3,
         style: { fill: 0xffffff, fontSize: 8, fontWeight: '600', fontFamily: FONT, stroke: { color: 0x14100a, width: 2.2, alpha: 0.85, join: 'round' } },
       });
       tag.anchor.set(0.5, 0);
-      tag.position.set(0, 17);
+      tag.position.set(0, FEET_Y + 3);
       tag.visible = false;
-      c.addChild(doll, carry, tag);
+      c.addChild(figure, carry, tag);
       c.label = ch.name;
       c.eventMode = 'static';
       c.cursor = 'help';
-      c.hitArea = new Rectangle(-11, -20, 22, 36);
-      c.on('pointerover', () => { tag.visible = true; doll.scale.set(1.15); });
-      c.on('pointerout', () => { tag.visible = false; doll.scale.set(1); });
+      c.hitArea = new Rectangle(-halfW, top, halfW * 2, FEET_Y + 2 - top);
+      c.on('pointerover', () => { tag.visible = true; figure.scale.set(1.12); });
+      c.on('pointerout', () => { tag.visible = false; figure.scale.set(1); });
       c.on('pointertap', () => this.onTap?.(id));
       v = { c, carry, base: { x: 0, y: 0 }, slot: { x: 0, y: 0 }, lift: 1 };
       this.views.set(id, v);
@@ -132,7 +172,7 @@ export class TokenLayer extends Container {
 
   private place(v: View): void {
     const z = this.zoom;
-    v.c.scale.set((v.lift * DOLL_SCALE) / z);
+    v.c.scale.set((v.lift * FIGURE_SCALE) / z);
     v.c.position.set(v.base.x + v.slot.x / z, v.base.y + (v.slot.y - (v.lift - 1) * 40) / z);
   }
 

@@ -3,6 +3,7 @@ import { axialToPixel, axialToOffset, inBounds, lonLatToPixel, offsetToAxial, pi
 import { loadContent } from './story/content.ts';
 import { addLocationPins } from './story/pins.ts';
 import { TokenLayer } from './story/tokens.ts';
+import { loadSprites } from './story/sprites.ts';
 import { StoryEngine } from './story/engine.ts';
 import { StoryUI } from './ui/storyUI.ts';
 import { PlacePopup } from './ui/placePopup.ts';
@@ -22,7 +23,7 @@ async function main(): Promise<void> {
   await app.init({ resizeTo: window, background: 0x0d2a45, antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
   document.getElementById('app')!.appendChild(app.canvas);
 
-  const [map, geoLabels, content] = await Promise.all([loadMap(), loadGeoLabels(), loadContent(), fontsReady()]);
+  const [map, geoLabels, content, sprites] = await Promise.all([loadMap(), loadGeoLabels(), loadContent(), loadSprites(), fontsReady()]);
   const t0 = performance.now();
 
   // Layer order: terrain → rivers → borders → hover outline → labels & pins → fog → trails & figures → sparkles
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
   });
   const fog = new Fog();
   fog.visible = false;
-  const tokens = new TokenLayer(content.characters);
+  const tokens = new TokenLayer(content.characters, sprites);
   tokens.onTap = () => { tapped = true; };
   const sparkles = new Sparkles();
   world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, tokens, sparkles);

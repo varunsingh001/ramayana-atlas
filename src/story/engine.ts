@@ -182,7 +182,7 @@ export class StoryEngine {
     const out = new Map<string, Point>();
     for (const ids of byLoc.values()) {
       ids.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-      const offs = slotOffsets(ids.length);
+      const offs = slotOffsets(ids.map(id => this.d.tokens.widthOf(id)));
       ids.forEach((id, k) => out.set(id, offs[k]));
     }
     return out;
