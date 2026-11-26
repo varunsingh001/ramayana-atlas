@@ -216,14 +216,13 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - Not included: Uttara Kanda (Sita's exile, Lava–Kusha). `vishala` and `valmiki_ashram` are defined but unused until then.
 
 ### Session 7: Timeline, explore mode and polish
-- [ ] Kanda-segmented timeline scrubber
+- [x] Kanda-segmented timeline (`ui/timeline.ts`): one coloured segment per Kanda sized by its event count, white thumb, current Kanda named above. Click or drag to scrub (touch too), hover tooltip with the event title. ARIA slider.
 - [x] Click a location to see a details popup (modern site, confidence, note, other traditions, its events with jump links); `ui/placePopup.ts`. Pulled forward.
 - [x] **Card** toggle in the control bar hides or shows the story card, and the map re-centres. Pulled forward.
-- [ ] Character path filter
-- [ ] "About sources and dating" panel; mobile touch controls; keyboard (←/→/space)
-- [ ] The About panel credits the map sources and states that the India boundary follows the Government of India depiction
-- [ ] The About panel lists photo credits (currently: Jatayu Earth's Center by athulnair, CC BY-SA 4.0, Wikimedia Commons, resized)
-- [ ] Deep links `#event=<id>`
+- [x] Character path filter: **Paths** menu (characters seen so far, with km) or tap a figure. Followed character's trail is bold, others are dimmed to 15%, other figures to 30%; camera frames the whole journey; banner "Following X · ≈ N km so far". `engine.follow()` / `tokens.setFocus()`.
+- [x] **About** dialog (`ui/about.ts`, native `<dialog>`): how to use, sources and sarga-numbering caveat, on dating (order, not years), confidence legend, map data, **India boundary per Government of India depiction**, art, photo (auto-listed from `locations.json`) and software credits.
+- [x] Mobile: two-row control bar (timeline + 40 px buttons); card, popups and banner sit above it via a `--controls-h` CSS variable kept in sync by ResizeObserver. Keyboard: ←/→/Space/Home/End, Esc closes menus and dialogs, arrow keys move within the Paths menu.
+- [x] Deep links `#event=<id>` are read on load **and written** as you navigate (`history.replaceState`). Gotcha: StoryUI's first render must not touch the hash, or it erases the incoming link before `main.ts` reads it.
 
 ### Session 8: Ship
 - [ ] Performance check (Lighthouse; payload under 2 MB; 60fps on a mid-range phone)

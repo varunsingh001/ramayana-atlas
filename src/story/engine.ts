@@ -74,6 +74,33 @@ export class StoryEngine {
 
   togglePlay(): void { if (this.playing) this.pause(); else this.play(); }
 
+  /** Character whose journey is highlighted (null = everyone). */
+  focus: string | null = null;
+
+  /** Follow one character: highlight their trails and frame their whole journey so far. */
+  follow(id: string | null): void {
+    this.focus = id;
+    this.d.tokens.setFocus(id);
+    this.emit();
+    if (!id) return;
+    const s = this.snapshot(this.index);
+    const pts = (s.trails.get(id) ?? []).flatMap(t => t.pts);
+    const at = s.pos.get(id);
+    if (at) pts.push(this.loc(at));
+    if (!pts.length) return;
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y), pad = 80;
+    void this.d.camera.flyToRect(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad, 900, 0.12, 1.6);
+  }
+
+  /** True if the character has appeared on the map by the current event. */
+  hasAppeared(id: string): boolean {
+    for (let k = 0; k <= this.index; k++) {
+      const e = this.events[k];
+      if ((e.place ?? []).some(p => p.char === id) || (e.moves ?? []).some(m => m.char === id)) return true;
+    }
+    return false;
+  }
+
   setFog(on: boolean): void {
     this.fogEnabled = on;
     this.d.fog.visible = on && this.index >= 0;

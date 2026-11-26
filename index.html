@@ -22,7 +22,7 @@
 
     /* ---- story card ---- */
     #card {
-      position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: var(--gap); bottom: calc(76px + env(safe-area-inset-bottom));
+      position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: var(--gap); bottom: calc(var(--controls-h, 110px) + var(--gap) + 8px + env(safe-area-inset-bottom));
       width: var(--panel-w); box-sizing: border-box; overflow-y: auto; padding: 18px 20px 20px;
       background: var(--parchment); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
       box-shadow: 0 8px 30px rgba(0,0,0,.45); line-height: 1.55; font-size: 14.5px;
@@ -50,11 +50,70 @@
     #card .begin { display: block; width: 100%; margin: 14px 0 4px; padding: 12px; font: 600 15px var(--font); color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
     #card .begin:hover { filter: brightness(1.08); }
 
+    /* ---- top bar ---- */
+    #topbar { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); display: flex; align-items: center; gap: 10px; z-index: 3; }
+    #topbar #title { position: static; }
+    #btn-about { padding: 4px 10px; font: 600 12px var(--font); color: #f3ead7; background: rgba(20,32,48,.85); border: 1px solid rgba(243,234,215,.3); border-radius: 14px; cursor: pointer; }
+    #btn-about:hover { background: rgba(40,58,82,.95); }
+    #btn-about:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+
     /* ---- controls ---- */
     #controls {
       position: fixed; right: var(--gap); bottom: max(var(--gap), env(safe-area-inset-bottom)); width: var(--panel-w); box-sizing: border-box;
-      display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(20,32,48,.92); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+      display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; background: rgba(20,32,48,.94); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.4);
     }
+    #controls .row { display: flex; align-items: center; gap: 6px; }
+    #controls .spacer { flex: 1; }
+    .tl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    #tl-kanda { font-weight: 600; color: #ffd28a; letter-spacing: .02em; }
+
+    /* ---- timeline ---- */
+    #timeline { position: relative; height: 18px; cursor: pointer; touch-action: none; outline: none; }
+    #timeline:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; border-radius: 4px; }
+    #tl-segs { position: absolute; inset: 5px 0; display: flex; gap: 3px; }
+    #tl-segs .seg { position: relative; height: 100%; border-radius: 3px; background: rgba(243,234,215,.16); overflow: hidden; }
+    #tl-segs .seg .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--kc); }
+    #tl-segs .seg.current { box-shadow: 0 0 0 1px rgba(255,210,138,.6); }
+    #tl-thumb { position: absolute; top: 1px; width: 4px; height: 16px; margin-left: -2px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 2px rgba(20,32,48,.9); pointer-events: none; transition: left .25s; }
+    #tl-tip { position: absolute; bottom: 24px; transform: translateX(-50%); max-width: 240px; padding: 5px 9px; font-size: 12px; line-height: 1.3; color: var(--ink); background: var(--parchment); border-radius: 7px; box-shadow: 0 4px 14px rgba(0,0,0,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    #tl-tip b { color: var(--accent); margin-right: 4px; }
+
+    /* ---- paths menu + follow banner ---- */
+    .menu-wrap { position: relative; }
+    #paths-menu { position: absolute; bottom: 44px; right: -60px; width: 230px; padding: 6px; background: var(--parchment); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 6; }
+    #controls #paths-menu button { display: flex; align-items: center; gap: 8px; width: 100%; height: auto; padding: 7px 8px; font: 500 13px var(--font); color: var(--ink); background: none; border: 0; border-radius: 7px; text-align: left; cursor: pointer; }
+    #controls #paths-menu button:hover, #controls #paths-menu button:focus-visible { background: rgba(181,84,27,.1); outline: none; }
+    #controls #paths-menu button[aria-checked="true"] { background: rgba(181,84,27,.16); font-weight: 600; }
+    #paths-menu .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+    #paths-menu .km { margin-left: auto; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #paths-menu .none { color: var(--muted); font-size: 12px; padding: 6px 8px; }
+    #follow {
+      position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 42px); left: 50%; transform: translateX(-50%); z-index: 4;
+      display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; font-size: 13px; font-weight: 500; color: #fff8e6;
+      background: rgba(20,32,48,.94); border: 1px solid var(--dot, rgba(243,234,215,.3)); border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.4);
+    }
+    #follow[hidden] { display: none; }
+    #btn-paths.on { color: #1b1206; background: #ffd28a; border-color: #ffd28a; }
+    #follow button { width: 26px; height: 26px; padding: 0; font: 18px/1 var(--font); color: #f3ead7; background: rgba(243,234,215,.1); border: 0; border-radius: 50%; cursor: pointer; }
+    @media (min-width: 761px) { #follow { left: calc((100% - var(--panel-w) - 2 * var(--gap)) / 2); } }
+
+    /* ---- about dialog ---- */
+    #about { width: min(640px, calc(100% - 32px)); max-height: min(80vh, 760px); padding: 0; color: var(--ink); background: var(--parchment); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+    #about::backdrop { background: rgba(5,12,22,.6); }
+    #about .inner { padding: 22px 26px 26px; font-size: 14.5px; line-height: 1.6; }
+    #about .head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 14px 26px; background: var(--parchment); border-bottom: 1px solid var(--rule); }
+    #about h2 { margin: 0; font-size: 20px; }
+    #about h3 { margin: 20px 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    #about p, #about ul { margin: 6px 0; }
+    #about ul { padding-left: 20px; }
+    #about li { margin: 3px 0; }
+    #about a { color: var(--accent); }
+    #about .close { width: 32px; height: 32px; font: 22px/1 var(--font); color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+    #about .close:hover { background: rgba(0,0,0,.06); }
+    #about .legend { display: inline-flex; align-items: center; gap: 6px; }
+    #about .pin { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ffd166; }
+    #about .pin.w { border: 1.5px solid #5a2a00; } #about .pin.t { border: 2.5px solid #8a3b00; } #about .pin.s { background: rgba(255,209,102,.15); border: 2px solid #c9a032; }
+    #about .small { font-size: 12.5px; color: var(--muted); }
     #controls button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; color: #f3ead7; background: transparent; border: 1px solid rgba(243,234,215,.25); border-radius: 8px; cursor: pointer; }
     #controls button:hover:not(:disabled) { background: rgba(243,234,215,.12); }
     #controls button:disabled { opacity: .35; cursor: default; }
@@ -80,7 +139,7 @@
     #zoom button:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
     #zoom svg { width: 15px; height: 15px; fill: currentColor; }
     #hint {
-      position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3;
+      position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 3;
       padding: 7px 14px; font-size: 13px; font-weight: 500; color: #fff8e6; background: rgba(20,32,48,.88); border: 1px solid rgba(243,234,215,.2);
       border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.35); pointer-events: none; white-space: nowrap; transition: opacity .6s;
     }
@@ -114,38 +173,65 @@
     #place-pop .conf.traditional { color: #8a5a00; }
     #place-pop .conf.speculative { color: #8a4b6b; border-style: dashed; }
     #place-pop button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    #progress { flex: 1; height: 6px; background: rgba(243,234,215,.18); border-radius: 3px; overflow: hidden; min-width: 30px; }
-    #progress-fill { height: 100%; width: 0; background: #ffb347; transition: width .4s; }
-    #counter { flex: none; font-size: 12px; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+    #counter { font-size: 12px; color: rgba(243,234,215,.75); font-variant-numeric: tabular-nums; }
 
     @media (max-width: 760px) {
       :root { --gap: 8px; }
       #title { font-size: 17px; }
-      #card { top: auto; left: var(--gap); right: var(--gap); width: auto; bottom: calc(64px + env(safe-area-inset-bottom)); max-height: 42vh; padding: 14px 16px; font-size: 14px; }
+      #card { top: auto; left: var(--gap); right: var(--gap); width: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); max-height: 38vh; padding: 14px 16px; font-size: 14px; }
       #card h2 { font-size: 20px; }
-      #controls { left: var(--gap); right: var(--gap); width: auto; gap: 4px; }
-      #controls button { width: 32px; height: 32px; }
-      #hint { font-size: 11.5px; white-space: normal; width: max-content; max-width: calc(100% - 140px); text-align: center; left: auto; right: var(--gap); transform: none; }
-      #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); width: auto; max-height: 50vh; }
+      #controls { left: var(--gap); right: var(--gap); width: auto; }
+      #controls .row { gap: 5px; }
+      #controls button { width: 40px; height: 40px; }
+      #controls .text-btn { padding: 0 9px; }
+      #paths-menu { right: -90px; }
+      #hint { box-sizing: border-box; bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 40px); font-size: 11.5px; white-space: normal; width: max-content; max-width: calc(100% - 70px); text-align: center; left: auto; right: var(--gap); transform: none; }
+      #follow { top: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); max-width: calc(100% - 2 * var(--gap)); }
+      body:not(.card-hidden) #follow { display: none; }
+      #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); width: auto; max-height: 50vh; }
+      #about .inner { padding: 16px 18px 22px; font-size: 14px; }
+      #about .head { padding: 12px 12px 12px 18px; }
     }
-    @media (prefers-reduced-motion: reduce) { #progress-fill { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { #tl-thumb { transition: none; } }
   </style>
 </head>
 <body>
   <div id="app"></div>
-  <h1 id="title">Ramayana Yatra</h1>
+  <header id="topbar">
+    <h1 id="title">Ramayana Yatra</h1>
+    <button id="btn-about" type="button" aria-haspopup="dialog">About</button>
+  </header>
   <div id="hud"></div>
   <aside id="card" aria-live="polite" aria-label="Story"></aside>
+  <div id="follow" hidden>
+    <span id="follow-text"></span>
+    <button id="follow-close" type="button" aria-label="Stop following">×</button>
+  </div>
   <nav id="controls" aria-label="Story controls">
-    <button id="btn-first" aria-label="Back to start"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
-    <button id="btn-prev" aria-label="Previous event"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2v12L3 8z"/></svg></button>
-    <button id="btn-play" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
-    <button id="btn-next" aria-label="Next event"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12l8-6z"/></svg></button>
-    <div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
-    <span id="counter"></span>
-    <button id="btn-fog" class="text-btn" aria-pressed="true" title="Fog of war: hide places the story has not reached yet">Fog</button>
-    <button id="btn-card" class="text-btn" aria-pressed="true" title="Hide the story card">Card</button>
+    <div class="tl-head">
+      <span id="tl-kanda"></span>
+      <span id="counter"></span>
+    </div>
+    <div id="timeline" role="slider" tabindex="0" aria-label="Story timeline" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+      <div id="tl-segs"></div>
+      <div id="tl-thumb" aria-hidden="true"></div>
+      <div id="tl-tip" hidden></div>
+    </div>
+    <div class="row">
+      <button id="btn-first" aria-label="Back to start"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button id="btn-prev" aria-label="Previous event"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2v12L3 8z"/></svg></button>
+      <button id="btn-play" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+      <button id="btn-next" aria-label="Next event"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12l8-6z"/></svg></button>
+      <span class="spacer"></span>
+      <div class="menu-wrap">
+        <button id="btn-paths" class="text-btn" aria-haspopup="menu" aria-expanded="false" title="Follow one character's journey">Paths</button>
+        <div id="paths-menu" role="menu" hidden></div>
+      </div>
+      <button id="btn-fog" class="text-btn" aria-pressed="true" title="Fog of war: hide places the story has not reached yet">Fog</button>
+      <button id="btn-card" class="text-btn" aria-pressed="true" title="Hide the story card">Card</button>
+    </div>
   </nav>
+  <dialog id="about" aria-labelledby="about-title"></dialog>
   <section id="place-pop" role="dialog" aria-label="Details" hidden></section>
   <div id="zoom" role="group" aria-label="Zoom">
     <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>

@@ -7,6 +7,7 @@ import { loadSprites } from './story/sprites.ts';
 import { StoryEngine } from './story/engine.ts';
 import { StoryUI } from './ui/storyUI.ts';
 import { PlacePopup } from './ui/placePopup.ts';
+import { setupAbout } from './ui/about.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
 import { LabelLayer, addGeoLabels, addRiverLabels } from './map/labels.ts';
 import { BoundaryLayer, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
@@ -42,7 +43,11 @@ async function main(): Promise<void> {
   const fog = new Fog();
   fog.visible = false;
   const tokens = new TokenLayer(content.characters, sprites);
-  tokens.onTap = () => { tapped = true; };
+  // tapping a character follows (or stops following) their journey
+  tokens.onTap = id => {
+    tapped = true;
+    if (!camera.dragged) engine.follow(engine.focus === id ? null : id);
+  };
   const sparkles = new Sparkles();
   world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, tokens, sparkles);
   app.stage.addChild(world);
@@ -52,6 +57,7 @@ async function main(): Promise<void> {
   const camera = new Camera(world, app.canvas);
   const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles });
   new StoryUI(content, engine, camera);
+  setupAbout(content);
   popup = new PlacePopup(content, engine, camera);
 
   const tileAt = (clientX: number, clientY: number): Offset | null => {

@@ -5,6 +5,8 @@ import { FONT } from '../fonts.ts';
 import { drawDoll } from './dolls.ts';
 
 interface View {
+  id: string;
+  alpha: number;
   c: Container;
   carry: Graphics;
   base: Point;  // world position
@@ -52,9 +54,12 @@ export class TokenLayer extends Container {
   private trailsDirty = true;
 
   private sprites: Map<string, Texture>;
+  private focus: string | null = null;
 
   constructor(chars: Map<string, Character>, sprites: Map<string, Texture> = new Map()) {
     super();
+    this.sortableChildren = true; // the followed figure (zIndex 1) draws over the others
+    this.trailG.zIndex = -1;     // trails always under the figures
     this.chars = chars;
     this.sprites = sprites;
     this.addChild(this.trailG);
@@ -117,7 +122,7 @@ export class TokenLayer extends Container {
       c.on('pointerover', () => { tag.visible = true; figure.scale.set(1.12); });
       c.on('pointerout', () => { tag.visible = false; figure.scale.set(1); });
       c.on('pointertap', () => this.onTap?.(id));
-      v = { c, carry, base: { x: 0, y: 0 }, slot: { x: 0, y: 0 }, lift: 1 };
+      v = { id, alpha: 1, c, carry, base: { x: 0, y: 0 }, slot: { x: 0, y: 0 }, lift: 1 };
       this.views.set(id, v);
       this.addChild(c);
     }
@@ -130,9 +135,17 @@ export class TokenLayer extends Container {
     v.base = base;
     v.slot = slot;
     v.lift = lift;
+    v.alpha = alpha;
     v.c.visible = alpha > 0;
-    v.c.alpha = alpha;
     this.place(v);
+  }
+
+  /** Highlight one character's figure and trails (others dimmed); null shows everyone equally. */
+  setFocus(id: string | null): void {
+    if (id === this.focus) return;
+    this.focus = id;
+    for (const v of this.views.values()) this.place(v);
+    this.trailsDirty = true;
   }
 
   hideAllExcept(ids: Set<string>): void {
@@ -172,7 +185,10 @@ export class TokenLayer extends Container {
 
   private place(v: View): void {
     const z = this.zoom;
-    v.c.scale.set((v.lift * FIGURE_SCALE) / z);
+    const focused = this.focus === v.id;
+    v.c.alpha = v.alpha * (this.focus && !focused ? 0.3 : 1);
+    v.c.zIndex = focused ? 1 : 0;
+    v.c.scale.set((v.lift * FIGURE_SCALE * (focused ? 1.15 : 1)) / z);
     v.c.position.set(v.base.x + v.slot.x / z, v.base.y + (v.slot.y - (v.lift - 1) * 40) / z);
   }
 
@@ -193,8 +209,9 @@ export class TokenLayer extends Container {
       g.stroke({ width: 5.5 * px, color: 0xd9bd85, cap: 'butt' });
     }
 
-    // draw Rama last so the main journey sits on top
-    const ids = [...new Set([...this.trails.keys(), ...this.live.keys()])].sort((a, b) => (a === 'rama' ? 1 : b === 'rama' ? -1 : 0));
+    // draw the focused character (else Rama) last so that journey sits on top
+    const top = this.focus ?? 'rama';
+    const ids = [...new Set([...this.trails.keys(), ...this.live.keys()])].sort((a, b) => (a === top ? 1 : b === top ? -1 : 0));
     for (const id of ids) {
       const color = parseInt((this.chars.get(id)?.color ?? '#888888').slice(1), 16);
       const lines = [...(this.trails.get(id) ?? [])];
@@ -205,7 +222,9 @@ export class TokenLayer extends Container {
         if (line.dashed) dashed(g, line.pts, 7 * px, 5 * px);
         else polyline(g, line.pts);
       }
-      g.stroke({ width: (id === 'rama' ? 3.2 : 2.4) * px, color, alpha: 0.8, cap: 'round', join: 'round' });
+      const w = this.focus ? (id === this.focus ? 4.4 : 1.6) : id === 'rama' ? 3.2 : 2.4;
+      const a = this.focus ? (id === this.focus ? 1 : 0.15) : 0.8;
+      g.stroke({ width: w * px, color, alpha: a, cap: 'round', join: 'round' });
     }
   }
 }
