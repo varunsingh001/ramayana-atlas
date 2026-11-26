@@ -7,7 +7,7 @@ const DIR_SE = 1, DIR_NW = 4; // indices into AXIAL_DIRS
 
 /** Static terrain layer: shaded hex fills, coastline, faint grid, and glyphs. */
 export function renderTerrain(map: MapData): Container {
-  const { terrain, elev, depth } = map;
+  const { terrain, elev, depth, muted } = map;
   const layer = new Container();
   const fills = new Graphics();
   const glyphs = new Graphics();
@@ -28,6 +28,7 @@ export function renderTerrain(map: MapData): Container {
       const { x, y } = axialToPixel(ax);
       const corners = hexCorners(x, y);
       const jitter = (hash(col, row) - 0.5) * 0.06;
+      const ink = muted[i] ? grey : (c: number) => c;
 
       let color: number;
       if (t === Terrain.Ocean) {
@@ -41,7 +42,7 @@ export function renderTerrain(map: MapData): Container {
         const slope = se >= 0 && nw >= 0 ? elev[se] - elev[nw] : 0;
         color = shade(TERRAIN_COLOR[t], clamp(slope * 0.006, -0.22, 0.22) + jitter);
       }
-      fills.poly(corners).fill(color);
+      fills.poly(corners).fill(ink(color));
       grid.poly(corners);
 
       if (isWater(t)) continue;
@@ -57,17 +58,17 @@ export function renderTerrain(map: MapData): Container {
 
       if (t === Terrain.Mountains || t === Terrain.Snow) {
         glyphs.poly([x - s * 0.55, y + s * 0.4, x, y - s * 0.5, x + s * 0.55, y + s * 0.4])
-          .fill(t === Terrain.Snow ? 0xb9c3cc : 0x5b544b);
+          .fill(ink(t === Terrain.Snow ? 0xb9c3cc : 0x5b544b));
         glyphs.poly([x, y - s * 0.5, x + s * 0.55, y + s * 0.4, x + s * 0.1, y + s * 0.4])
           .fill({ color: 0x000000, alpha: 0.18 }); // shadowed east face
-        glyphs.poly([x - s * 0.18, y - s * 0.14, x, y - s * 0.5, x + s * 0.18, y - s * 0.14]).fill(0xf4f7f9);
+        glyphs.poly([x - s * 0.18, y - s * 0.14, x, y - s * 0.5, x + s * 0.18, y - s * 0.14]).fill(ink(0xf4f7f9));
       } else if (t === Terrain.Hills) {
-        glyphs.poly(bump(x - s * 0.25, y + s * 0.25, s * 0.32)).fill(0x857449);
-        glyphs.poly(bump(x + s * 0.28, y + s * 0.3, s * 0.26)).fill(0x857449);
+        glyphs.poly(bump(x - s * 0.25, y + s * 0.25, s * 0.32)).fill(ink(0x857449));
+        glyphs.poly(bump(x + s * 0.28, y + s * 0.3, s * 0.26)).fill(ink(0x857449));
       } else if (t === Terrain.Forest) {
         for (const [dx, dy] of [[-0.3, 0.15], [0.3, 0.15], [0, -0.2]]) {
           const tx = x + dx * s, ty = y + dy * s;
-          glyphs.poly([tx - s * 0.2, ty + s * 0.25, tx, ty - s * 0.3, tx + s * 0.2, ty + s * 0.25]).fill(0x2a5a28);
+          glyphs.poly([tx - s * 0.2, ty + s * 0.25, tx, ty - s * 0.3, tx + s * 0.2, ty + s * 0.25]).fill(ink(0x2a5a28));
         }
       }
     }
@@ -172,6 +173,12 @@ function mix(a: number, b: number, t: number): number {
   const ch = (c: number, s: number) => (c >> s) & 255;
   const m = (s: number) => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * t) << s;
   return m(16) | m(8) | m(0);
+}
+
+/** Desaturated, slightly lightened version of a colour (for greyed-out regions). Keeps relief contrast. */
+function grey(c: number): number {
+  const l = Math.round(0.3 * ((c >> 16) & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255));
+  return mix((l << 16) | (l << 8) | l, 0xb8b8b8, 0.35);
 }
 
 /** f > 0 lightens toward white, f < 0 darkens toward black. */

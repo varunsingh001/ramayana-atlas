@@ -222,6 +222,29 @@ INDIA_MUST_CONTAIN = [
 ]
 
 
+# Countries north of India, shown greyed out (Nepal/Bhutan stay in colour: Mithila is in Nepal).
+MUTED_COUNTRIES = {"China", "Afghanistan", "Tajikistan", "Kyrgyzstan", "Uzbekistan", "Turkmenistan"}
+
+
+def muted_mask(clon: np.ndarray, clat: np.ndarray) -> np.ndarray:
+    """1 for tiles whose centre lies in a MUTED_COUNTRIES polygon (India POV, so never India's own land)."""
+    feats = json.loads((RAW / "india_pov.geojson").read_text())["features"]
+    found = {f["properties"].get("ADMIN") for f in feats} & MUTED_COUNTRIES
+    if found != MUTED_COUNTRIES:
+        raise SystemExit(f"india_pov.geojson missing countries: {MUTED_COUNTRIES - found}")
+    img = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(img)
+    for f in feats:
+        if f["properties"].get("ADMIN") not in MUTED_COUNTRIES:
+            continue
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            d.polygon([to_raster(x, y) for x, y in poly[0]], fill=1)
+            for hole in poly[1:]:
+                d.polygon([to_raster(x, y) for x, y in hole], fill=0)
+    return raster_lookup(np.asarray(img), clon, clat).astype(np.uint8)
+
+
 def india_boundary() -> list[list[float]]:
     feats = [f for f in json.loads((RAW / "india_pov.geojson").read_text())["features"]
              if f["properties"].get("ADMIN") == "India"]
@@ -325,12 +348,13 @@ def main() -> None:
     depth_q = np.clip(np.where(is_land, 0, -emean) / 25, 0, 255).astype(np.uint8)  # 25 m steps, caps at ~6 km
 
     doc = {
-        "version": 2,
+        "version": 3,
         "cols": COLS, "rows": ROWS, "hexSize": HEX_SIZE,
         "bbox": [LON0, LAT0, LON1, LAT1],
         "terrain": base64.b64encode(t.tobytes()).decode(),
         "elev25m": base64.b64encode(elev_q.tobytes()).decode(),
         "depth25m": base64.b64encode(depth_q.tobytes()).decode(),
+        "muted": base64.b64encode(muted_mask(clon, clat).tobytes()).decode(),  # 1 = greyed-out region
         "rivers": rivers,
         "india": india_boundary(),  # outer rings, flat [lon, lat, ...]
         "sources": ["Natural Earth 10m (public domain)", "Natural Earth 10m admin-0, India point of view",

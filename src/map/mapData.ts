@@ -10,6 +10,7 @@ export interface MapData {
   terrain: Uint8Array; // Terrain id per tile, row-major offset coords
   elev: Uint8Array;    // mean land elevation per tile, 25 m steps (0 for water)
   depth: Uint8Array;   // mean water depth per tile, 25 m steps (0 for land)
+  muted: Uint8Array;   // 1 = greyed-out region (countries north of India)
   rivers: RiverData[];
   india: number[][];   // official boundary (GoI point of view), outer rings as flat [lon, lat, ...]
 }
@@ -35,10 +36,10 @@ async function getJson(path: string): Promise<any> {
 /** Loads the map baked by tools/build_map.py. */
 export async function loadMap(): Promise<MapData> {
   const raw = await getJson('map.json');
-  if (raw.version !== 2 || raw.cols !== COLS || raw.rows !== ROWS) {
+  if (raw.version !== 3 || raw.cols !== COLS || raw.rows !== ROWS) {
     throw new Error('map.json does not match the hex grid in src/hex.ts — rerun tools/build_map.py');
   }
-  return { terrain: decode(raw.terrain), elev: decode(raw.elev25m), depth: decode(raw.depth25m), rivers: raw.rivers, india: raw.india };
+  return { terrain: decode(raw.terrain), elev: decode(raw.elev25m), depth: decode(raw.depth25m), muted: decode(raw.muted), rivers: raw.rivers, india: raw.india };
 }
 
 export async function loadGeoLabels(): Promise<GeoLabel[]> {
