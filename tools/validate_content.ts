@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { COLS, MAP, ROWS, lonLatToOffset, inBounds, tileIndex } from '../src/hex.ts';
 import { Terrain } from '../src/map/terrain.ts';
 
+import { EN_UI } from '../src/i18n/i18n.ts';
+
 const DATA = new URL('../public/data/', import.meta.url);
 const load = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), 'utf8'));
 
@@ -15,6 +17,8 @@ const err = (m: string) => errors.push(m);
 const { locations } = load('locations.json');
 const { characters } = load('characters.json');
 const { kandas, events } = load('events.json');
+const { labels } = load('labels.json');
+const hi = load('hi.json');
 const map = load('map.json');
 const terrain = Buffer.from(map.terrain, 'base64');
 if (terrain.length !== COLS * ROWS) err('map.json does not match the hex grid');
@@ -125,6 +129,31 @@ events.forEach((e: any, i: number) => {
 
 const unused = locations.filter((l: any) => !usedLocs.has(l.id)).map((l: any) => l.id);
 if (unused.length) warnings.push(`${unused.length} locations not yet used by any event: ${unused.join(', ')}`);
+
+// ---- Hindi translations (public/data/hi.json) ----
+const checkKeys = (where: string, enObj: any, hiObj: any) => {
+  if (!hiObj || typeof hiObj !== 'object') { err(`hi.json: missing ${where}`); return; }
+  for (const k of Object.keys(enObj)) {
+    const ev = enObj[k], hv = hiObj[k];
+    if (hv === undefined) err(`hi.json: missing ${where}.${k}`);
+    else if (ev && typeof ev === 'object' && !Array.isArray(ev)) checkKeys(`${where}.${k}`, ev, hv);
+  }
+};
+checkKeys('ui', EN_UI, hi.ui);
+for (const k of kandas) if (!hi.kandas?.[k.id]?.name || !hi.kandas?.[k.id]?.meaning) err(`hi.json: incomplete kanda ${k.id}`);
+for (const c of characters) if (!hi.characters?.[c.id]?.name || !hi.characters?.[c.id]?.role) err(`hi.json: incomplete character ${c.id}`);
+for (const l of locations) {
+  const hl = hi.locations?.[l.id];
+  if (!hl?.name || !hl?.modern || !hl?.note) err(`hi.json: incomplete location ${l.id}`);
+  if (l.image && (!hl?.image?.alt || !hl?.image?.caption)) err(`hi.json: missing image translation for location ${l.id}`);
+}
+for (const e of events) {
+  const he = hi.events?.[e.id];
+  if (!he?.title || !he?.text || !he?.significance || !he?.source) err(`hi.json: incomplete event ${e.id}`);
+  if (e.image && (!he?.image?.alt || !he?.image?.caption)) err(`hi.json: missing image translation for event ${e.id}`);
+}
+for (const l of labels) if (!hi.labels?.[l.text]?.text) err(`hi.json: missing label ${l.text}`);
+for (const r of map.rivers) if (!hi.rivers?.[r.name]) err(`hi.json: missing river ${r.name}`);
 
 for (const w of warnings) console.warn('warn:', w);
 if (errors.length) {

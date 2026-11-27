@@ -2,18 +2,19 @@ import { Container, Text, type TextStyleOptions } from 'pixi.js';
 import { lonLatToPixel } from '../hex.ts';
 import type { GeoLabel, RiverData } from './mapData.ts';
 import { FONT } from '../fonts.ts';
+import { getLang, txGeoLabel, txRiver } from '../i18n/i18n.ts';
 
 interface Item { obj: Container; min: number; max: number; opacity: number }
 
 const HALO = { color: 0x1c1408, width: 2.5, alpha: 0.75, join: 'round' } as const;
 
 const STYLES: Record<GeoLabel['kind'] | 'river' | 'epic', TextStyleOptions> = {
-  range:  { fontFamily: FONT, fontSize: 12.5, fontWeight: '600', letterSpacing: 4, fill: 0xfaf3e3, stroke: HALO },
-  region: { fontFamily: FONT, fontSize: 13.5, fontWeight: '500', letterSpacing: 0.5, fill: 0xfff6e0, stroke: HALO },
-  sea:    { fontFamily: FONT, fontSize: 14, fontWeight: '500', letterSpacing: 5, fill: 0xb9d6ee },
-  strait: { fontFamily: FONT, fontSize: 11, fontWeight: '500', letterSpacing: 0.5, fill: 0xd2e6f6 },
-  river:  { fontFamily: FONT, fontSize: 10.5, fontWeight: '500', fontStyle: 'italic', fill: 0xdcefff, stroke: { ...HALO, color: 0x10304d, width: 2.5 } },
-  epic:   { fontFamily: FONT, fontSize: 9.5, fontWeight: '600', letterSpacing: 1.5, fill: 0xffd98a, stroke: HALO },
+  range:  { fontFamily: FONT, fontSize: 12.5, fontWeight: '600', letterSpacing: 4, padding: 4, fill: 0xfaf3e3, stroke: HALO },
+  region: { fontFamily: FONT, fontSize: 13.5, fontWeight: '500', letterSpacing: 0.5, padding: 4, fill: 0xfff6e0, stroke: HALO },
+  sea:    { fontFamily: FONT, fontSize: 14, fontWeight: '500', letterSpacing: 5, padding: 4, fill: 0xb9d6ee },
+  strait: { fontFamily: FONT, fontSize: 11, fontWeight: '500', letterSpacing: 0.5, padding: 4, fill: 0xd2e6f6 },
+  river:  { fontFamily: FONT, fontSize: 10.5, fontWeight: '500', fontStyle: 'italic', padding: 4, fill: 0xdcefff, stroke: { ...HALO, color: 0x10304d, width: 2.5 } },
+  epic:   { fontFamily: FONT, fontSize: 9.5, fontWeight: '600', letterSpacing: 1.5, padding: 4, fill: 0xffd98a, stroke: HALO },
 };
 
 /**
@@ -22,6 +23,7 @@ const STYLES: Record<GeoLabel['kind'] | 'river' | 'epic', TextStyleOptions> = {
  */
 export class LabelLayer extends Container {
   private items: Item[] = [];
+  private refreshers: (() => void)[] = [];
   private lastZoom = -1;
 
   add(obj: Container, min = 0, max = Infinity, opacity = 1): void {
@@ -29,6 +31,9 @@ export class LabelLayer extends Container {
     this.addChild(obj);
     this.lastZoom = -1;
   }
+
+  onRefresh(fn: () => void): void { this.refreshers.push(fn); }
+  refreshLang(): void { for (const fn of this.refreshers) fn(); }
 
   update(zoom: number): void {
     if (zoom === this.lastZoom) return;
@@ -48,14 +53,26 @@ export function addGeoLabels(layer: LabelLayer, labels: GeoLabel[]): void {
     const c = new Container();
     c.position.copyFrom(lonLatToPixel(l.lon, l.lat));
     c.rotation = (l.angle * Math.PI) / 180;
-    const text = l.kind === 'range' || l.kind === 'sea' ? l.text.toUpperCase() : l.text;
-    const main = makeText(text, STYLES[l.kind]);
+    const baseSpacing = STYLES[l.kind].letterSpacing ?? 0;
+    const main = makeText('', STYLES[l.kind]);
     c.addChild(main);
-    if (l.epic && l.epic !== l.text) {
-      const epic = makeText(l.epic.toUpperCase(), STYLES.epic);
-      epic.y = main.height / 2 + 5;
-      c.addChild(epic);
-    }
+    const epic = l.epic && l.epic !== l.text ? makeText('', STYLES.epic) : null;
+    if (epic) c.addChild(epic);
+
+    const sync = () => {
+      const hi = getLang() === 'hi';
+      const tr = txGeoLabel(l);
+      const upper = !hi && (l.kind === 'range' || l.kind === 'sea');
+      main.style.letterSpacing = hi ? 0 : baseSpacing;
+      main.text = upper ? tr.text.toUpperCase() : tr.text;
+      if (epic && tr.epic) {
+        epic.style.letterSpacing = hi ? 0 : (STYLES.epic.letterSpacing ?? 0);
+        epic.text = hi ? tr.epic : tr.epic.toUpperCase();
+        epic.y = main.height / 2 + 5;
+      }
+    };
+    sync();
+    layer.onRefresh(sync);
     layer.add(c, l.zoom[0], l.zoom[1]);
   }
 }
@@ -66,11 +83,12 @@ export function addRiverLabels(layer: LabelLayer, rivers: RiverData[]): void {
     const pts = longestLine(r.lines).map(([lon, lat]) => lonLatToPixel(lon, lat));
     if (pts.length < 2) continue;
     const { x, y, angle } = pointAlong(pts, 0.45);
-    const c = makeText(r.name, STYLES.river);
+    const c = makeText(txRiver(r.name), STYLES.river);
     c.position.set(x, y);
     // keep text upright
     c.rotation = angle > Math.PI / 2 ? angle - Math.PI : angle < -Math.PI / 2 ? angle + Math.PI : angle;
     const min = r.rank <= 5 ? 0.2 : r.rank <= 7 ? 0.6 : 1.1;
+    layer.onRefresh(() => { c.text = txRiver(r.name); });
     layer.add(c, min);
   }
 }

@@ -1,5 +1,6 @@
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content } from '../story/content.ts';
+import { fmt, txEvent, txKanda, ui } from '../i18n/i18n.ts';
 
 // One warm colour per Kanda, light → deep as the story darkens and resolves.
 const KANDA_COLOR: Record<string, string> = {
@@ -67,10 +68,12 @@ export class Timeline {
     }
     this.thumb.style.left = `${this.xForIndex(i)}%`;
     const cur = this.engine.current;
-    const kanda = cur ? this.content.kandas.find(k => k.id === cur.kanda) : null;
-    this.kandaLabel.textContent = kanda ? `${kanda.name} · ${kanda.meaning}` : 'Prologue · the map of the epic';
+    const rawKanda = cur ? this.content.kandas.find(k => k.id === cur.kanda) : null;
+    const kanda = rawKanda ? txKanda(rawKanda) : null;
+    const u = ui();
+    this.kandaLabel.textContent = kanda ? `${kanda.name} · ${kanda.meaning}` : u.prologue;
     this.root.setAttribute('aria-valuenow', String(i + 1));
-    this.root.setAttribute('aria-valuetext', cur ? `Event ${i + 1} of ${n}: ${cur.title}` : 'Start');
+    this.root.setAttribute('aria-valuetext', cur ? fmt(u.timelineEvent, { i: i + 1, n, title: txEvent(cur).title }) : u.timelineStart);
   }
 
   private jumpTo(i: number): void {
@@ -106,7 +109,7 @@ export class Timeline {
     this.tip.replaceChildren();
     const b = document.createElement('b');
     b.textContent = String(e.order);
-    this.tip.append(b, document.createTextNode(e.title));
+    this.tip.append(b, document.createTextNode(txEvent(e).title));
     this.tip.hidden = false;
     const half = Math.min(120, this.tip.offsetWidth / 2);
     const x = Math.max(half, Math.min(root.width - half, clientX - root.left));

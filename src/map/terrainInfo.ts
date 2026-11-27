@@ -2,21 +2,10 @@
 
 import { COLS, axialToPixel, offsetToAxial, pixelToLonLat, type Offset } from '../hex.ts';
 import { haversineKm, formatKm } from '../geo.ts';
-import { Terrain, TERRAIN_NAME } from './terrain.ts';
+import { Terrain } from './terrain.ts';
 import type { GeoLabel, MapData } from './mapData.ts';
 import type { Location } from '../story/content.ts';
-
-const ABOUT: Record<Terrain, string> = {
-  [Terrain.Ocean]: 'Open ocean — the Sagara of the epic, which Hanuman leapt and the Setu crossed.',
-  [Terrain.Coast]: 'Shallow coastal waters and shoals.',
-  [Terrain.Plains]: 'Open plains and plateau land, dry for much of the year.',
-  [Terrain.Grassland]: 'Fertile river plains, the heartland of ancient kingdoms such as Kosala and Videha.',
-  [Terrain.Forest]: 'Dense forest. Sages built their hermitages in forests like these, and the exile was spent in them.',
-  [Terrain.Hills]: 'Hill country: old, worn ranges such as the Aravalli, Vindhya, Satpura and the Ghats.',
-  [Terrain.Mountains]: 'High mountains. The Himalaya (Himavat) is the abode of sages and gods in the epic.',
-  [Terrain.Snow]: 'Snow-capped peaks of the high Himalaya.',
-  [Terrain.Desert]: 'Arid desert: the Thar, called Maru in Sanskrit.',
-};
+import { fmt, txGeoLabel, txLoc, txRiver, txTerrain, ui } from '../i18n/i18n.ts';
 
 export interface TerrainInfo {
   title: string;
@@ -25,6 +14,7 @@ export interface TerrainInfo {
 }
 
 export function describeTile(o: Offset, map: MapData, labels: GeoLabel[], locations: Iterable<Location>): TerrainInfo {
+  const u = ui();
   const i = o.row * COLS + o.col;
   const t = map.terrain[i] as Terrain;
   const c = axialToPixel(offsetToAxial(o));
@@ -32,9 +22,9 @@ export function describeTile(o: Offset, map: MapData, labels: GeoLabel[], locati
   const facts: string[] = [];
 
   if (t === Terrain.Ocean || t === Terrain.Coast) {
-    if (map.depth[i]) facts.push(`Depth ≈ ${(map.depth[i] * 25).toLocaleString('en-IN')} m`);
+    if (map.depth[i]) facts.push(fmt(u.depth, { m: (map.depth[i] * 25).toLocaleString('en-IN') }));
   } else {
-    facts.push(`Elevation ≈ ${(map.elev[i] * 25).toLocaleString('en-IN')} m above sea level`);
+    facts.push(fmt(u.elevation, { m: (map.elev[i] * 25).toLocaleString('en-IN') }));
   }
 
   // named region / range nearby
@@ -46,8 +36,9 @@ export function describeTile(o: Offset, map: MapData, labels: GeoLabel[], locati
     if (d < bestD) { bestD = d; best = l; }
   }
   if (best && bestD < 2.2) {
-    const name = best.epic && best.epic !== best.text ? `${best.text} (${best.epic})` : best.text;
-    facts.push(best.kind === 'range' ? `Near the ${name} range` : `In or near ${name}`);
+    const tr = txGeoLabel(best);
+    const name = tr.epic && tr.epic !== tr.text ? `${tr.text} (${tr.epic})` : tr.text;
+    facts.push(fmt(best.kind === 'range' ? u.nearRange : u.nearRegion, { name }));
   }
 
   // nearest river
@@ -60,8 +51,8 @@ export function describeTile(o: Offset, map: MapData, labels: GeoLabel[], locati
       }
     }
   }
-  if (riverD < 0.15) facts.push(`On the ${river}`);
-  else if (riverD < 0.4) facts.push(`Near the ${river}`);
+  if (riverD < 0.15) facts.push(fmt(u.onRiver, { name: txRiver(river) }));
+  else if (riverD < 0.4) facts.push(fmt(u.nearRiver, { name: txRiver(river) }));
 
   // nearest story place
   let place: Location | null = null, placeKm = Infinity;
@@ -69,10 +60,11 @@ export function describeTile(o: Offset, map: MapData, labels: GeoLabel[], locati
     const km = haversineKm(lon, lat, l.lon, l.lat);
     if (km < placeKm) { placeKm = km; place = l; }
   }
-  if (place && placeKm < 200) facts.push(`Nearest story place: ${place.name} (${formatKm(placeKm)})`);
+  if (place && placeKm < 200) facts.push(fmt(u.nearestPlace, { name: txLoc(place).name, km: formatKm(placeKm) }));
 
-  if (map.muted[i]) facts.push('Beyond the lands of the story (shown greyed out)');
+  if (map.muted[i]) facts.push(u.outsideStoryLands);
   facts.push(`${lat.toFixed(2)}° N, ${lon.toFixed(2)}° E`);
 
-  return { title: TERRAIN_NAME[t], about: ABOUT[t], facts };
+  const tr = txTerrain(t);
+  return { title: tr.name, about: tr.about, facts };
 }

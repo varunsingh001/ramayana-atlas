@@ -1,4 +1,5 @@
 import type { PlaceImage } from '../story/content.ts';
+import { ui } from '../i18n/i18n.ts';
 
 /** <figure> with the photo, caption and licence attribution (TASL: title/author/source/licence). */
 export function placeFigure(img: PlaceImage): HTMLElement {
@@ -16,7 +17,7 @@ export function placeFigure(img: PlaceImage): HTMLElement {
   const credit = document.createElement('span');
   credit.className = 'credit';
   credit.append(document.createTextNode(`${img.credit}, `));
-  credit.append(link(img.license, img.licenseUrl), document.createTextNode(', via '), link('Wikimedia Commons', img.sourceUrl));
+  credit.append(link(img.license, img.licenseUrl), document.createTextNode(', via '), link(ui().wikimediaCommons, img.sourceUrl));
   if (img.changes) credit.append(document.createTextNode(` (${img.changes})`));
   cap.append(credit);
   fig.append(im, cap);

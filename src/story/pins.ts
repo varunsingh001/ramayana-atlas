@@ -3,6 +3,7 @@ import { lonLatToPixel } from '../hex.ts';
 import type { LabelLayer } from '../map/labels.ts';
 import type { Location } from './content.ts';
 import { FONT } from '../fonts.ts';
+import { txLoc } from '../i18n/i18n.ts';
 
 const TIER_MIN_ZOOM = { 1: 0, 2: 0.55, 3: 1.6 } as const;
 
@@ -21,26 +22,33 @@ export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>
     pin.addChild(g);
 
     const label = new Text({
-      text: loc.name,
+      text: '',
       resolution: 2,
       style: {
         fill: 0xffffff, fontSize: loc.tier === 1 ? 13.5 : 11.5, fontWeight: loc.tier === 1 ? '600' : '500',
-        fontFamily: FONT, stroke: { color: 0x14100a, width: 3, alpha: 0.8, join: 'round' },
+        fontFamily: FONT, padding: 4, stroke: { color: 0x14100a, width: 3, alpha: 0.8, join: 'round' },
       },
     });
-    if (loc.labelSide === 'left') label.position.set(-8 - label.width, -8);
-    else if (loc.labelSide === 'below') label.position.set(-label.width / 2, 6);
-    else label.position.set(8, -8);
     pin.addChild(label);
 
-    // generous hit area covering the pin and its label
-    const b = label.getLocalBounds();
-    const x0 = Math.min(-9, label.x + b.x - 3), y0 = Math.min(-9, label.y + b.y - 3);
-    const x1 = Math.max(9, label.x + b.x + b.width + 3), y1 = Math.max(9, label.y + b.y + b.height + 3);
-    pin.hitArea = new Rectangle(x0, y0, x1 - x0, y1 - y0);
+    const sync = () => {
+      const name = txLoc(loc).name;
+      label.text = name;
+      if (loc.labelSide === 'left') label.position.set(-8 - label.width, -8);
+      else if (loc.labelSide === 'below') label.position.set(-label.width / 2, 6);
+      else label.position.set(8, -8);
+      // generous hit area covering the pin and its label
+      const b = label.getLocalBounds();
+      const x0 = Math.min(-9, label.x + b.x - 3), y0 = Math.min(-9, label.y + b.y - 3);
+      const x1 = Math.max(9, label.x + b.x + b.width + 3), y1 = Math.max(9, label.y + b.y + b.height + 3);
+      pin.hitArea = new Rectangle(x0, y0, x1 - x0, y1 - y0);
+      pin.label = name;
+    };
+    sync();
+    layer.onRefresh(sync);
+
     pin.eventMode = 'static';
     pin.cursor = 'pointer';
-    pin.label = loc.name;
     pin.on('pointertap', e => { e.stopPropagation(); onSelect(loc); });
     // hover: enlarge the pin and warm the label so it's clear the place is clickable
     pin.on('pointerover', () => { g.scale.set(1.5); label.style.fill = 0xffe08a; });

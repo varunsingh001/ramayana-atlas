@@ -1,7 +1,7 @@
 // Self-hosted Inter (bundled by Vite; no third-party font request).
 import '@fontsource-variable/inter';
 
-export const FONT = '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const FONT = '"Inter Variable", Inter, "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 /** Wait for Inter so canvas text (Pixi) renders with it; falls back after 3 s. */
 export async function fontsReady(): Promise<void> {

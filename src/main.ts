@@ -19,9 +19,13 @@ import { Diyas } from './fx/diyas.ts';
 import { PathFinder } from './path.ts';
 import { Camera } from './camera.ts';
 import { fontsReady } from './fonts.ts';
+import { getLang, initLang, onLangChange, setLang, txTerrain, ui } from './i18n/i18n.ts';
 
 async function main(): Promise<void> {
   const app = new Application();
+  await initLang();
+  const loadingEl = document.getElementById('loading');
+  if (loadingEl) loadingEl.textContent = ui().loading;
   await app.init({ resizeTo: window, background: 0x0d2a45, antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
   document.getElementById('app')!.appendChild(app.canvas);
 
@@ -67,6 +71,14 @@ async function main(): Promise<void> {
   });
   setupAbout(content);
   popup = new PlacePopup(content, engine, camera);
+  document.getElementById('btn-lang')!.onclick = () => {
+    void setLang(getLang() === 'en' ? 'hi' : 'en');
+  };
+  onLangChange(() => {
+    labels.refreshLang();
+    tokens.refreshLang();
+    popup?.refresh();
+  });
 
   const tileAt = (clientX: number, clientY: number): Offset | null => {
     const r = app.canvas.getBoundingClientRect();
@@ -92,7 +104,7 @@ async function main(): Promise<void> {
       if (!tapped && !camera.dragged) {
         const o = tileAt(e.clientX, e.clientY);
         if (popup!.isOpen || !o) popup!.close();
-        else popup!.openTerrain(describeTile(o, map, geoLabels, content.locations.values()), axialToPixel(offsetToAxial(o)));
+        else popup!.openTerrain(() => describeTile(o, map, geoLabels, content.locations.values()), axialToPixel(offsetToAxial(o)));
       }
       tapped = false;
     }, 0);
@@ -163,7 +175,7 @@ function enableDebugHud(app: Application, camera: Camera, tiles: Uint8Array): vo
     if (!inBounds(off)) { hud.textContent = ''; return; }
     const c = axialToPixel(ax);
     const { lon, lat } = pixelToLonLat(c.x, c.y);
-    hud.textContent = `${lat.toFixed(2)}°N ${lon.toFixed(2)}°E · ${TERRAIN_NAME[tiles[tileIndex(off)] as Terrain]} · hex ${off.col},${off.row}`;
+    hud.textContent = `${lat.toFixed(2)}°N ${lon.toFixed(2)}°E · ${txTerrain(tiles[tileIndex(off)] as Terrain).name || TERRAIN_NAME[tiles[tileIndex(off)] as Terrain]} · hex ${off.col},${off.row}`;
   });
 }
 

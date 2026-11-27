@@ -235,7 +235,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 ### Session 9+: Game layer
 - [ ] Quiz mode
 - [ ] Hanuman search mini-game
-- [ ] i18n (Hindi first)
+- [x] i18n (Hindi first) — lazy-loaded `public/data/hi.json` + English/Hindi toggle in topbar (`src/i18n/i18n.ts`)
 
 ---
 

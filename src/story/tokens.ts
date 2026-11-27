@@ -2,12 +2,14 @@ import { Container, Graphics, Rectangle, Sprite, Text, type Texture } from 'pixi
 import type { Point } from '../hex.ts';
 import type { Character } from './content.ts';
 import { FONT } from '../fonts.ts';
+import { txChar } from '../i18n/i18n.ts';
 import { drawDoll } from './dolls.ts';
 
 interface View {
   id: string;
   alpha: number;
   c: Container;
+  tag: Text;
   carry: Graphics;
   base: Point;  // world position
   slot: Point;  // screen-pixel offset (keeps a party side by side at any zoom)
@@ -107,26 +109,35 @@ export class TokenLayer extends Container {
       }
 
       // name tag, shown on hover
+      const name = txChar(ch).name;
       const tag = new Text({
-        text: ch.name, resolution: 3,
-        style: { fill: 0xffffff, fontSize: 8, fontWeight: '600', fontFamily: FONT, stroke: { color: 0x14100a, width: 2.2, alpha: 0.85, join: 'round' } },
+        text: name, resolution: 3,
+        style: { fill: 0xffffff, fontSize: 8, fontWeight: '600', fontFamily: FONT, padding: 4, stroke: { color: 0x14100a, width: 2.2, alpha: 0.85, join: 'round' } },
       });
       tag.anchor.set(0.5, 0);
       tag.position.set(0, FEET_Y + 3);
       tag.visible = false;
       c.addChild(figure, carry, tag);
-      c.label = ch.name;
+      c.label = name;
       c.eventMode = 'static';
       c.cursor = 'help';
       c.hitArea = new Rectangle(-halfW, top, halfW * 2, FEET_Y + 2 - top);
       c.on('pointerover', () => { tag.visible = true; figure.scale.set(1.12); });
       c.on('pointerout', () => { tag.visible = false; figure.scale.set(1); });
       c.on('pointertap', () => this.onTap?.(id));
-      v = { id, alpha: 1, c, carry, base: { x: 0, y: 0 }, slot: { x: 0, y: 0 }, lift: 1 };
+      v = { id, alpha: 1, c, tag, carry, base: { x: 0, y: 0 }, slot: { x: 0, y: 0 }, lift: 1 };
       this.views.set(id, v);
       this.addChild(c);
     }
     return v;
+  }
+
+  refreshLang(): void {
+    for (const [id, v] of this.views) {
+      const name = txChar(this.chars.get(id)!).name;
+      v.tag.text = name;
+      v.c.label = name;
+    }
   }
 
   /** Show a token at a world position with a screen slot offset. lift > 1 draws it larger (airborne). */

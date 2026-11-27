@@ -1,4 +1,5 @@
 import { pixelToLonLat, type Point } from './hex.ts';
+import { fmt, ui } from './i18n/i18n.ts';
 
 const EARTH_KM = 6371;
 
@@ -24,5 +25,5 @@ export function polylineKm(pts: Point[]): number {
 export function formatKm(km: number): string {
   const step = km < 100 ? 5 : km < 1000 ? 10 : 50;
   const v = Math.max(step, Math.round(km / step) * step);
-  return `≈ ${v.toLocaleString('en-IN')} km`;
+  return fmt(ui().kmApprox, { v: v.toLocaleString('en-IN') });
 }

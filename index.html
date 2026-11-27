@@ -23,7 +23,7 @@
     :root {
       --parchment: #f6ecd6; --ink: #2a1d0e; --muted: #6b5a40; --rule: #d9c39a; --accent: #b5541b;
       --panel-w: 380px; --gap: 16px;
-      --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font: "Inter Variable", Inter, "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2a45; color: #f3ead7; font-family: var(--font); -webkit-font-smoothing: antialiased; }
     #app { position: fixed; inset: 0; }
@@ -67,9 +67,10 @@
     /* ---- top bar ---- */
     #topbar { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); display: flex; align-items: center; gap: 10px; z-index: 3; }
     #topbar #title { position: static; }
-    #btn-about { padding: 4px 10px; font: 600 12px var(--font); color: #f3ead7; background: rgba(20,32,48,.85); border: 1px solid rgba(243,234,215,.3); border-radius: 14px; cursor: pointer; }
-    #btn-about:hover { background: rgba(40,58,82,.95); }
-    #btn-about:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+    #btn-about, #btn-lang { padding: 4px 10px; font: 600 12px var(--font); color: #f3ead7; background: rgba(20,32,48,.85); border: 1px solid rgba(243,234,215,.3); border-radius: 14px; cursor: pointer; }
+    #btn-about:hover, #btn-lang:hover { background: rgba(40,58,82,.95); }
+    #btn-about:focus-visible, #btn-lang:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+    html[lang="hi"] #card .kanda, html[lang="hi"] #about h3, html[lang="hi"] #place-pop .sub, html[lang="hi"] #tl-kanda { letter-spacing: normal; }
 
     /* ---- controls ---- */
     #controls {
@@ -214,6 +215,7 @@
   <header id="topbar">
     <h1 id="title">Ramayana Yatra</h1>
     <button id="btn-about" type="button" aria-haspopup="dialog">About</button>
+    <button id="btn-lang" type="button" aria-label="Switch to Hindi">हिन्दी</button>
   </header>
   <div id="hud"></div>
   <aside id="card" aria-live="polite" aria-label="Story"></aside>
