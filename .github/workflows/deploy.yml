@@ -27,7 +27,7 @@ jobs:
       - run: npm run check:hex && npm run check:content && npm run check:routes
       - run: npm run build
         env:
-          VITE_BASE: /ramayana-atlas/
+          VITE_BASE: /
       - run: touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -228,7 +228,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 ### Session 8: Ship
 - [x] Performance check (Lighthouse; payload under 2 MB; 60fps on a mid-range phone) — baked static terrain with `cacheAsTexture`, reduced grid/bevel geometry; initial transfer 545 KiB, FCP 0.8s, CLS 0, accessibility 100
 - [x] OG image and meta tags for social sharing — 1200×630 `public/og.png`, `public/favicon.svg`, `theme-color`, Open Graph and Twitter Card tags in `index.html`
-- [x] Deploy to GitHub Pages (`varunsingh001/ramayana-atlas` via GitHub Actions → https://varunsingh001.github.io/ramayana-atlas/)
+- [x] Deploy to GitHub Pages (`varunsingh001/ramayana-atlas` via GitHub Actions → https://ramayanayatra.fyi)
 - [ ] Turn on Cloudflare Web Analytics or GoatCounter
 - [ ] Share (Reddit r/india, r/hinduism, r/IndiaSpeaks, HN "Show HN", X)
 
