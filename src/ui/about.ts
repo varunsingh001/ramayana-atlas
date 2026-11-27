@@ -73,7 +73,7 @@ export function setupAbout(content: Content): void {
         h('li', null, 'Typeface: Inter by Rasmus Andersson (', a('SIL Open Font License', 'https://openfontlicense.org/'), ').'),
         h('li', null, 'Rendering: ', a('PixiJS', 'https://pixijs.com/'), ' (MIT).'),
       ),
-      h('p', { class: 'small' }, 'Made with respect for a story that is sacred to many. If you spot a mistake, or know a place better, corrections are welcome.'),
+      h('p', { class: 'small' }, 'Made with respect for a story that is sacred to many. If you spot a mistake, or know a place better, ', a('suggest a correction', 'https://github.com/varunsingh001/ramayana-atlas/issues'), '.'),
     );
 
     const head = h('div', { class: 'head' }, h('h2', { id: 'about-title' }, 'About Ramayana Yatra'), close);
