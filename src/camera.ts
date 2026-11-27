@@ -1,8 +1,10 @@
 import type { Container } from 'pixi.js';
+import { WORLD_H, WORLD_W } from './hex.ts';
 import { tween, type Tween } from './anim.ts';
 
-const MIN_ZOOM = 0.15;
 const MAX_ZOOM = 4;
+// Keep the centre of the visible viewport within India + Sri Lanka's bounding box so the map never pans off-screen.
+const BOUNDS = { minX: 150, maxX: WORLD_W - 100, minY: 80, maxY: WORLD_H - 80 };
 
 /**
  * Pan (drag) + zoom (wheel / pinch) for a world container rendered on `canvas`, plus animated framing.
@@ -33,6 +35,8 @@ export class Camera {
   get zoom(): number { return this.world.scale.x; }
   private get viewW(): number { return Math.max(100, this.canvas.clientWidth - this.insets.right); }
   private get viewH(): number { return Math.max(100, this.canvas.clientHeight - this.insets.bottom); }
+  /** Minimum zoom: never shrink the map smaller than ~85% of the "fit India + Lanka in view" scale. */
+  private get minZoom(): number { return Math.max(0.08, Math.min(this.viewW / WORLD_W, this.viewH / WORLD_H) * 0.85); }
 
   /** World → screen (canvas CSS px). */
   toScreen(wx: number, wy: number): { x: number; y: number } {
@@ -46,9 +50,11 @@ export class Camera {
 
   /** Centre the visible area on a world point at the given zoom. */
   centerOn(wx: number, wy: number, zoom = this.zoom): void {
-    const z = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+    const z = clamp(zoom, this.minZoom, MAX_ZOOM);
+    const cx = clamp(wx, BOUNDS.minX, BOUNDS.maxX);
+    const cy = clamp(wy, BOUNDS.minY, BOUNDS.maxY);
     this.world.scale.set(z);
-    this.world.position.set(this.viewW / 2 - wx * z, this.viewH / 2 - wy * z);
+    this.world.position.set(this.viewW / 2 - cx * z, this.viewH / 2 - cy * z);
   }
 
   /** Zoom so a world rectangle (origin 0,0) fits the visible area. */
@@ -60,7 +66,7 @@ export class Camera {
   /** Animate so the world rect [x0,y0]-[x1,y1] fills the visible area. Resolves when done or interrupted. */
   flyToRect(x0: number, y0: number, x1: number, y1: number, ms = 900, minZoom = 0.4, maxZoom = 2): Promise<void> {
     this.stop();
-    const z1 = clamp(Math.min(this.viewW / Math.max(1, x1 - x0), this.viewH / Math.max(1, y1 - y0)), minZoom, maxZoom);
+    const z1 = clamp(Math.min(this.viewW / Math.max(1, x1 - x0), this.viewH / Math.max(1, y1 - y0)), Math.max(minZoom, this.minZoom), Math.min(maxZoom, MAX_ZOOM));
     const c1 = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
     const z0 = this.zoom;
     const c0 = this.toWorld(this.viewW / 2, this.viewH / 2);
@@ -75,7 +81,7 @@ export class Camera {
   zoomBy(factor: number, ms = 250): Promise<void> {
     this.stop();
     const c = this.toWorld(this.viewW / 2, this.viewH / 2);
-    const z0 = this.zoom, z1 = clamp(z0 * factor, MIN_ZOOM, MAX_ZOOM);
+    const z0 = this.zoom, z1 = clamp(z0 * factor, this.minZoom, MAX_ZOOM);
     this.anim = tween(ms, t => this.centerOn(c.x, c.y, z0 * Math.pow(z1 / z0, t)));
     return this.anim.done;
   }
@@ -85,11 +91,21 @@ export class Camera {
     this.anim = null;
   }
 
+  private clampView(): void {
+    const c = this.toWorld(this.viewW / 2, this.viewH / 2);
+    const cx = clamp(c.x, BOUNDS.minX, BOUNDS.maxX);
+    const cy = clamp(c.y, BOUNDS.minY, BOUNDS.maxY);
+    if (cx !== c.x || cy !== c.y) {
+      this.world.position.set(this.viewW / 2 - cx * this.zoom, this.viewH / 2 - cy * this.zoom);
+    }
+  }
+
   private zoomAt(sx: number, sy: number, factor: number): void {
     const before = this.toWorld(sx, sy);
-    const z = clamp(this.zoom * factor, MIN_ZOOM, MAX_ZOOM);
+    const z = clamp(this.zoom * factor, this.minZoom, MAX_ZOOM);
     this.world.scale.set(z);
     this.world.position.set(sx - before.x * z, sy - before.y * z);
+    this.clampView();
   }
 
   private local(e: PointerEvent | WheelEvent): { x: number; y: number } {
@@ -114,6 +130,7 @@ export class Camera {
     if (this.pointers.size === 1) {
       this.world.x += p.x - prev.x;
       this.world.y += p.y - prev.y;
+      this.clampView();
       this.pointers.set(e.pointerId, p);
     } else if (this.pointers.size === 2) {
       this.pointers.set(e.pointerId, p);
