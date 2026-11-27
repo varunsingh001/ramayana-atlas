@@ -161,7 +161,7 @@ function setupZoomControls(camera: Camera): void {
   };
   window.addEventListener('wheel', dismiss, { passive: true });
   window.addEventListener('pointerdown', dismiss);
-  setTimeout(dismiss, 12000);
+  setTimeout(dismiss, 7000);
 }
 
 /** ?debug: show the hovered tile's lat/lon and terrain in a HUD. */

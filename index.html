@@ -25,7 +25,7 @@
       --panel-w: 380px; --gap: 16px;
       --font: "Inter Variable", Inter, "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2a45; color: #f3ead7; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+    html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #0d2a45; color: #f3ead7; font-family: var(--font); -webkit-font-smoothing: antialiased; }
     #app { position: fixed; inset: 0; }
     #app canvas { display: block; cursor: grab; }
     #app canvas:active { cursor: grabbing; }
@@ -192,20 +192,32 @@
 
     @media (max-width: 760px) {
       :root { --gap: 8px; }
-      #title { font-size: 17px; }
-      #card { top: auto; left: var(--gap); right: var(--gap); width: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); max-height: 38vh; padding: 14px 16px; font-size: 14px; }
-      #card h2 { font-size: 20px; }
-      #controls { left: var(--gap); right: var(--gap); width: auto; }
-      #controls .row { gap: 5px; }
-      #controls button { width: 40px; height: 40px; }
-      #controls .text-btn { padding: 0 9px; }
-      #paths-menu { right: -90px; }
-      #hint { box-sizing: border-box; bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 40px); font-size: 11.5px; white-space: normal; width: max-content; max-width: calc(100% - 70px); text-align: center; left: auto; right: var(--gap); transform: none; }
-      #follow { top: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); max-width: calc(100% - 2 * var(--gap)); }
-      body:not(.card-hidden) #follow { display: none; }
-      #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); width: auto; max-height: 50vh; }
+      #topbar { max-width: calc(100vw - 2 * var(--gap)); gap: 6px; }
+      #title { font-size: clamp(15px, 4.3vw, 18px); white-space: nowrap; }
+      #btn-about, #btn-lang { padding: 4px 9px; font-size: 11.5px; white-space: nowrap; }
+      #card { top: auto; left: var(--gap); right: var(--gap); width: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); max-height: 42dvh; padding: 12px 14px; font-size: 13.5px; line-height: 1.48; -webkit-overflow-scrolling: touch; }
+      #card h2 { font-size: 18px; margin: 2px 0 6px; }
+      #card .place { font-size: 12.5px; padding-bottom: 6px; }
+      #card .place-img, #place-pop .place-img { margin: 8px 0; }
+      #card .place-img img, #place-pop .place-img img { max-height: 135px; object-fit: cover; }
+      #card .begin { padding: 10px 12px; margin: 10px 0 4px; font-size: 14.5px; }
+      #controls { left: var(--gap); right: var(--gap); width: auto; padding: 7px 8px 8px; gap: 5px; }
+      #controls .row { gap: 4px; }
+      #controls button { width: 36px; height: 38px; }
+      #controls .text-btn { padding: 0 8px; font-size: 11.5px; }
+      .menu-wrap { position: static; }
+      #paths-menu { right: 0; bottom: calc(100% + 6px); max-height: 46dvh; overflow-y: auto; width: min(230px, calc(100vw - 2 * var(--gap))); }
+      #hint { box-sizing: border-box; bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 40px); left: 50px; right: var(--gap); width: auto; max-width: none; transform: none; white-space: normal; text-align: center; font-size: 11px; padding: 5px 10px; line-height: 1.35; }
+      body.following #hint { display: none; }
+      #follow { top: calc(max(12px, env(safe-area-inset-top)) + 40px); bottom: auto; left: 50px; right: var(--gap); transform: none; justify-content: space-between; font-size: 12px; padding: 5px 5px 5px 12px; }
+      #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); width: auto; max-height: 48dvh; z-index: 6; }
+      #about { max-height: 85dvh; }
       #about .inner { padding: 16px 18px 22px; font-size: 14px; }
       #about .head { padding: 12px 12px 12px 18px; }
+    }
+    @media (max-width: 380px) {
+      #controls button { width: 32px; height: 36px; }
+      #controls .text-btn { padding: 0 6px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) { #tl-thumb { transition: none; } }
   </style>

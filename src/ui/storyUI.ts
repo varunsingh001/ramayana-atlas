@@ -184,6 +184,7 @@ export class StoryUI {
 
   private renderFollow(): void {
     const id = this.engine.focus;
+    document.body.classList.toggle('following', !!id);
     this.followBox.hidden = !id;
     this.btn.paths.classList.toggle('on', !!id);
     if (!id) return;
