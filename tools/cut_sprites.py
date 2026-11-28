@@ -103,6 +103,29 @@ def main() -> None:
         crop.save(OUT / f"{cid}.png", optimize=True)
         meta[cid] = {"w": w, "h": hh}
         print(f"{cid:12s} {w}x{hh}  ({(OUT / f'{cid}.png').stat().st_size // 1024} KB)")
+
+    # Optional single-sprite extras on #FF00FF (e.g. Pushpaka Vimana)
+    extras = [("pushpaka", 220)]
+    for cid, target_w in extras:
+        epath = ROOT / "art" / "raw" / f"{cid}.jpg"
+        if not epath.exists():
+            epath = ROOT / "art" / "raw" / f"{cid}.png"
+        if not epath.exists():
+            continue
+        eimg = np.asarray(Image.open(epath).convert("RGB"))
+        ea = key_alpha(eimg)
+        ergb = despill(eimg, ea)
+        esolid = ea > 0.5
+        ys, xs = np.nonzero(esolid)
+        ergba = np.dstack([ergb, (ea * 255).astype(np.uint8)])
+        crop = Image.fromarray(ergba[max(0, ys.min() - pad):ys.max() + 1 + pad, max(0, xs.min() - pad):xs.max() + 1 + pad], "RGBA")
+        s = target_w / crop.width
+        w, hh = round(crop.width * s), round(crop.height * s)
+        crop = crop.resize((w, hh), Image.LANCZOS)
+        crop.save(OUT / f"{cid}.png", optimize=True)
+        meta[cid] = {"w": w, "h": hh}
+        print(f"{cid:12s} {w}x{hh}  ({(OUT / f'{cid}.png').stat().st_size // 1024} KB)")
+
     (OUT / "sprites.json").write_text(json.dumps(meta, indent=1))
 
 

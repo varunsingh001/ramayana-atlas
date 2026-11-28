@@ -57,6 +57,8 @@ export class TokenLayer extends Container {
 
   private sprites: Map<string, Texture>;
   private focus: string | null = null;
+  private vimana: { c: Container; sprite: Sprite; shadow: Graphics; pos: Point; dir: Point; lift: number; alpha: number } | null = null;
+  private vimanaActive = false;
 
   constructor(chars: Map<string, Character>, sprites: Map<string, Texture> = new Map()) {
     super();
@@ -186,12 +188,60 @@ export class TokenLayer extends Container {
     this.trailsDirty = true;
   }
 
+  /** Show or hide the Pushpaka Vimana in flight at `pos`, facing `dir`, scaled by `lift`. */
+  setPushpaka(pos: Point | null, dir: Point = { x: 1, y: 0 }, lift = 1, alpha = 1): void {
+    if (!pos || alpha <= 0 || !this.sprites.has('pushpaka')) {
+      this.vimanaActive = false;
+      if (this.vimana) this.vimana.c.visible = false;
+      return;
+    }
+    if (!this.vimana) {
+      const tex = this.sprites.get('pushpaka')!;
+      const c = new Container();
+      c.zIndex = -0.2;
+      c.eventMode = 'none';
+      const shadow = new Graphics().ellipse(0, 0, 26, 8).fill({ color: 0x08131f, alpha: 0.32 });
+      const sprite = new Sprite(tex);
+      sprite.anchor.set(0.5, 0.72);
+      c.addChild(shadow, sprite);
+      this.addChild(c);
+      this.vimana = { c, sprite, shadow, pos, dir, lift, alpha };
+    }
+    this.vimanaActive = true;
+    this.vimana.pos = pos;
+    this.vimana.dir = dir;
+    this.vimana.lift = lift;
+    this.vimana.alpha = alpha;
+    this.vimana.c.visible = true;
+    this.placePushpaka();
+  }
+
   update(zoom: number): void {
     if (zoom !== this.zoom) {
       this.zoom = zoom;
       for (const v of this.views.values()) this.place(v);
+      if (this.vimanaActive) this.placePushpaka();
     }
     if (this.trailsDirty || Math.abs(zoom / (this.trailZoom || zoom) - 1) > 0.05) this.drawTrails();
+  }
+
+  private placePushpaka(): void {
+    const v = this.vimana;
+    if (!v || !this.vimanaActive) return;
+    const z = this.zoom;
+    const baseScale = (90 / v.sprite.texture.width) * FIGURE_SCALE;
+    const s = (baseScale * v.lift) / z;
+    const face = v.dir.x < 0 ? -1 : 1;
+    const slope = Math.atan2(v.dir.y, Math.abs(v.dir.x) || 1);
+    const tilt = Math.max(-0.22, Math.min(0.22, slope * 0.35)) * face;
+    v.c.alpha = v.alpha;
+    v.c.position.set(v.pos.x, v.pos.y);
+    v.sprite.scale.set(face * s, s);
+    v.sprite.rotation = tilt;
+    v.sprite.y = -((v.lift - 1) * 44) / z;
+    v.shadow.scale.set((v.lift * 0.9) / z);
+    v.shadow.y = 10 / z;
+    v.shadow.alpha = Math.max(0.25, 1 - (v.lift - 1) * 0.45);
   }
 
   private place(v: View): void {
