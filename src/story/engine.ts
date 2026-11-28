@@ -265,11 +265,10 @@ export class StoryEngine {
       for (const { m, r } of moves) {
         const k = r.length ? t : 1;
         const s0 = slotsBefore.get(m.char) ?? { x: 0, y: 0 }, s1 = slotsAfter.get(m.char) ?? s0;
-        const lift = airborne(m) ? 1 + 0.6 * Math.sin(Math.PI * k) : 1;
-        const slot = vimanaLead && m.mode === 'flight'
-          ? { x: (s0.x + (s1.x - s0.x) * k) * 0.55, y: -36 } // ride compactly above the flying Vimana deck
-          : { x: s0.x + (s1.x - s0.x) * k, y: s0.y + (s1.y - s0.y) * k };
-        tokens.pose(m.char, r.at(k), slot, 1, vimanaLead && m.mode === 'flight' ? 0.85 + 0.45 * Math.sin(Math.PI * k) : lift);
+        const onVimana = !!vimanaLead && m.mode === 'flight';
+        const lift = airborne(m) && !onVimana ? 1 + 0.6 * Math.sin(Math.PI * k) : 1;
+        const alpha = onVimana ? Math.max(0, 1 - t / 0.15, (t - 0.85) / 0.15) : 1;
+        tokens.pose(m.char, r.at(k), { x: s0.x + (s1.x - s0.x) * k, y: s0.y + (s1.y - s0.y) * k }, alpha, lift);
         tokens.setLive(m.char, r.upTo(k), airborne(m));
         fog.revealAlong([r.at(k)], REVEAL_ALONG_PATH);
         if ((e.magic || (vimanaLead && m === vimanaLead.m)) && Math.random() < 0.45) sparkles.burst(r.at(k), 1, 18);
@@ -278,7 +277,7 @@ export class StoryEngine {
         const { r } = vimanaLead;
         const p0 = r.at(Math.max(0, t - 0.02)), p1 = r.at(Math.min(1, t + 0.02));
         const lift = 1 + 0.65 * Math.sin(Math.PI * t);
-        const alpha = Math.min(1, t / 0.1, (1 - t) / 0.1);
+        const alpha = Math.min(1, t / 0.15, (1 - t) / 0.15);
         tokens.setPushpaka(r.at(t), { x: p1.x - p0.x, y: p1.y - p0.y }, lift, alpha);
       }
       fog.commit();

@@ -229,7 +229,7 @@ export class TokenLayer extends Container {
     const v = this.vimana;
     if (!v || !this.vimanaActive) return;
     const z = this.zoom;
-    const baseScale = (90 / v.sprite.texture.width) * FIGURE_SCALE;
+    const baseScale = (80 / v.sprite.texture.width) * FIGURE_SCALE;
     const s = (baseScale * v.lift) / z;
     const face = v.dir.x < 0 ? -1 : 1;
     const slope = Math.atan2(v.dir.y, Math.abs(v.dir.x) || 1);
