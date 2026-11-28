@@ -9,6 +9,7 @@ import type { PathFinder, Route } from '../path.ts';
 import type { Content, StoryEvent } from './content.ts';
 import { slotOffsets, type TokenLayer, type Trail } from './tokens.ts';
 import type { Sparkles } from '../fx/sparkles.ts';
+import type { Narrator } from '../audio/narrator.ts';
 import { haversineKm, polylineKm } from '../geo.ts';
 
 const REVEAL_AT_LOCATION = 5; // hex radius uncovered around each event location
@@ -30,6 +31,7 @@ export interface EngineDeps {
   fog: Fog;
   camera: Camera;
   sparkles: Sparkles;
+  narrator?: Narrator;
 }
 
 const airborne = (m: Move) => m.mode === 'flight' || m.mode === 'leap';
@@ -45,6 +47,13 @@ export class StoryEngine {
 
   constructor(deps: EngineDeps) {
     this.d = deps;
+    deps.narrator?.onChange(() => {
+      if (this.playing && this.timer && deps.narrator?.enabled) {
+        clearTimeout(this.timer);
+        this.timer = 0;
+        void this.waitAndAdvance(this.gen, deps.narrator.currentGen);
+      }
+    });
   }
 
   get events(): StoryEvent[] { return this.d.content.events; }
@@ -69,6 +78,8 @@ export class StoryEngine {
   pause(): void {
     this.playing = false;
     clearTimeout(this.timer);
+    this.timer = 0;
+    this.d.narrator?.stop();
     this.emit();
   }
 
@@ -114,10 +125,13 @@ export class StoryEngine {
     i = Math.max(-1, Math.min(this.events.length - 1, i));
     const gen = ++this.gen;
     clearTimeout(this.timer);
+    this.timer = 0;
     const stepping = animate && i === this.index + 1 && i >= 0;
     if (stepping) this.apply(this.snapshot(this.index)); // settle any half-finished animation first
     this.index = i;
     this.d.fog.visible = this.fogEnabled && i >= 0;
+    this.d.narrator?.play(this.events[i]?.id ?? 'intro');
+    const audioGen = this.d.narrator?.currentGen ?? 0;
     this.emit();
 
     if (stepping) {
@@ -126,12 +140,21 @@ export class StoryEngine {
       this.apply(this.snapshot(i));
       if (this.playing) {
         if (this.isLast) this.pause();
+        else if (this.d.narrator?.enabled) await this.waitAndAdvance(gen, audioGen);
         else this.timer = window.setTimeout(() => this.next(), readingTime(this.events[i]));
       }
     } else {
       this.apply(this.snapshot(i));
       this.frame(i, 700);
     }
+  }
+
+  private async waitAndAdvance(gen: number, audioGen: number): Promise<void> {
+    const minPause = wait(2500);
+    await this.d.narrator?.whenEnded(audioGen);
+    await wait(600);
+    await minPause;
+    if (gen === this.gen && this.playing && !this.isLast) this.next();
   }
 
   // ---------- state ----------

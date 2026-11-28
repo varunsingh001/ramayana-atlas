@@ -21,6 +21,8 @@ export const EN_UI = {
   playBtn: 'Play',
   pauseBtn: 'Pause',
   nextBtn: 'Next event',
+  audioOff: 'Listen to narration',
+  audioOn: 'Mute narration',
   pathsBtn: 'Paths',
   pathsTitle: "Follow one character's journey",
   fogBtn: 'Fog',

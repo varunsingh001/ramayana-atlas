@@ -1,4 +1,5 @@
 import type { Camera } from '../camera.ts';
+import type { Narrator } from '../audio/narrator.ts';
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content, StoryEvent } from '../story/content.ts';
 import { formatKm } from '../geo.ts';
@@ -28,6 +29,7 @@ export class StoryUI {
     prev: document.getElementById('btn-prev') as HTMLButtonElement,
     play: document.getElementById('btn-play') as HTMLButtonElement,
     next: document.getElementById('btn-next') as HTMLButtonElement,
+    audio: document.getElementById('btn-audio') as HTMLButtonElement,
     fog: document.getElementById('btn-fog') as HTMLButtonElement,
     card: document.getElementById('btn-card') as HTMLButtonElement,
   };
@@ -36,15 +38,18 @@ export class StoryUI {
   private content: Content;
   private engine: StoryEngine;
   private camera: Camera;
+  private narrator: Narrator;
 
-  constructor(content: Content, engine: StoryEngine, camera: Camera) {
+  constructor(content: Content, engine: StoryEngine, camera: Camera, narrator: Narrator) {
     this.content = content;
     this.engine = engine;
     this.camera = camera;
+    this.narrator = narrator;
     this.btn.first.onclick = () => engine.first();
     this.btn.prev.onclick = () => engine.prev();
     this.btn.play.onclick = () => engine.togglePlay();
     this.btn.next.onclick = () => { engine.pause(); engine.next(); };
+    this.btn.audio.onclick = () => narrator.setEnabled(!narrator.enabled, engine.current?.id ?? 'intro');
     this.btn.fog.onclick = () => engine.setFog(!engine.fogEnabled);
     this.btn.card.onclick = () => {
       const hidden = document.body.classList.toggle('card-hidden');
@@ -87,13 +92,27 @@ export class StoryUI {
       else if (e.key === ' ') { e.preventDefault(); engine.togglePlay(); }
       else if (e.key === 'Home') engine.first();
       else if (e.key === 'End') engine.last();
+      else if (e.key === 'm' || e.key === 'M') narrator.setEnabled(!narrator.enabled, engine.current?.id ?? 'intro');
       else return;
     });
     window.addEventListener('resize', () => { this.updateInsets(); engine.reframe(); });
     engine.onChange(() => this.render());
-    onLangChange(() => { this.syncChrome(); this.render(true); });
+    narrator.onChange(() => this.syncAudioBtn());
+    onLangChange(() => {
+      this.syncChrome();
+      this.render(true);
+      if (narrator.enabled) narrator.play(engine.current?.id ?? 'intro');
+    });
     this.syncChrome();
     this.render();
+  }
+
+  private syncAudioBtn(): void {
+    const on = this.narrator.enabled;
+    const label = on ? ui().audioOn : ui().audioOff;
+    this.btn.audio.setAttribute('aria-pressed', String(on));
+    this.btn.audio.setAttribute('aria-label', label);
+    this.btn.audio.title = label;
   }
 
   private syncChrome(): void {
@@ -109,6 +128,7 @@ export class StoryUI {
     this.btn.first.setAttribute('aria-label', u.firstBtn);
     this.btn.prev.setAttribute('aria-label', u.prevBtn);
     this.btn.next.setAttribute('aria-label', u.nextBtn);
+    this.syncAudioBtn();
     this.btn.paths.textContent = u.pathsBtn;
     this.btn.paths.title = u.pathsTitle;
     this.btn.fog.textContent = u.fogBtn;

@@ -6,6 +6,7 @@ import { TokenLayer } from './story/tokens.ts';
 import { loadSprites } from './story/sprites.ts';
 import { StoryEngine } from './story/engine.ts';
 import { StoryUI } from './ui/storyUI.ts';
+import { Narrator } from './audio/narrator.ts';
 import { PlacePopup } from './ui/placePopup.ts';
 import { setupAbout } from './ui/about.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
@@ -61,8 +62,9 @@ async function main(): Promise<void> {
   document.getElementById('loading')?.remove();
 
   const camera = new Camera(world, app.canvas);
-  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles });
-  new StoryUI(content, engine, camera);
+  const narrator = new Narrator();
+  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles, narrator });
+  new StoryUI(content, engine, camera, narrator);
   // Diwali: light diyas around the place of any 'celebrate' event
   engine.onChange(() => {
     const e = engine.current;

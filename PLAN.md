@@ -236,6 +236,7 @@ Each session is about 2–4 hours. **To resume, open this file and find the firs
 - [ ] Quiz mode
 - [ ] Hanuman search mini-game
 - [x] i18n (Hindi first) — lazy-loaded `public/data/hi.json` + English/Hindi toggle in topbar (`src/i18n/i18n.ts`)
+- [x] Narration audio (Hindi & English) — lazy-loaded `public/audio/{en,hi}/*.mp3` generated via `tools/gen_audio.py`, synced with autoplay & language toggle (`src/audio/narrator.ts`)
 
 ---
 
