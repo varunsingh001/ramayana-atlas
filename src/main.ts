@@ -124,12 +124,15 @@ async function main(): Promise<void> {
     if (popup?.isOpen) popup.update();
   });
 
-  // Start view. URL hash: #event=<id> jumps to an event; #@lon,lat,zoom centres the map (debug).
+  // Start view. URL hash: #event=<id> or /stop/<id>/ jumps to an event; #@lon,lat,zoom centres the map (debug).
   const hash = location.hash;
   const ev = /^#event=([\w-]+)$/.exec(hash);
+  const stopPath = /^\/(?:(?:en|hi)\/)?stop\/([\w-]+)\/?$/.exec(location.pathname);
   const at = /^#@(-?[\d.]+),(-?[\d.]+),([\d.]+)$/.exec(hash);
-  if (ev) {
-    const i = content.events.findIndex(e => e.id === ev[1]);
+  if (ev || stopPath) {
+    const rawId = (ev?.[1] ?? stopPath?.[1])!;
+    const id = rawId === 'ram-setu' ? 'setu' : rawId;
+    const i = content.events.findIndex(e => e.id === id);
     await engine.goTo(i, false);
   } else {
     await engine.goTo(-1, false);

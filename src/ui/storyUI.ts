@@ -119,7 +119,7 @@ export class StoryUI {
 
   private syncChrome(): void {
     const u = ui();
-    document.title = u.docTitle;
+    if (!/^\/(?:(?:en|hi)\/)?stop\//.test(location.pathname)) document.title = u.docTitle;
     document.getElementById('title')!.textContent = u.appTitle;
     document.getElementById('btn-about')!.textContent = u.aboutBtn;
     const langBtn = document.getElementById('btn-lang')!;
@@ -157,8 +157,22 @@ export class StoryUI {
       this.card.replaceChildren(...(engine.current ? this.eventCard(engine.current) : this.introCard()));
       this.card.scrollTop = scroll;
       // shareable link to this moment (replaceState: don't flood the back button)
-      const hash = engine.current ? `#event=${engine.current.id}` : '';
-      if (!firstRender && location.hash !== hash && !location.hash.startsWith('#@')) history.replaceState(null, '', hash || location.pathname + location.search);
+      const onStop = /^\/(?:(?:en|hi)\/)?stop\//.test(location.pathname);
+      if (onStop && engine.current) {
+        const te = txEvent(engine.current), loc = txLoc(this.content.locations.get(engine.current.location)!);
+        document.title = `${te.title} (${loc.name}) — ${ui().appTitle}`;
+      }
+      if (!firstRender && !location.hash.startsWith('#@')) {
+        if (onStop) {
+          const base = import.meta.env.BASE_URL;
+          const prefix = getLang() === 'hi' ? 'hi/' : '';
+          const nextUrl = engine.current ? `${base}${prefix}stop/${engine.current.id}/${location.search}` : `${base}${getLang()}/${location.search}`;
+          if (location.pathname + location.search !== nextUrl) history.replaceState(null, '', nextUrl);
+        } else {
+          const hash = engine.current ? `#event=${engine.current.id}` : '';
+          if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+        }
+      }
     }
     this.counter.textContent = `${i + 1} / ${n}`;
     this.timeline.render();
@@ -321,7 +335,8 @@ export class StoryUI {
     const out: HTMLElement[] = [this.sheetBar(`${e.order}. ${te.title}`)];
 
     out.push(el('div', 'kanda', kanda ? `${kanda.name} · ${kanda.meaning}` : e.kanda));
-    out.push(el('h2', '', te.title));
+    const onStop = /^\/(?:(?:en|hi)\/)?stop\//.test(location.pathname);
+    out.push(el(onStop ? 'h1' : 'h2', '', te.title));
 
     const place = el('div', 'place');
     place.append(el('strong', '', loc.name), el('span', '', ` — ${loc.modern} `), el('span', `conf ${loc.confidence}`, u.confidence[loc.confidence]));
@@ -367,7 +382,15 @@ export class StoryUI {
     out.push(chips);
 
     if (loc.alt?.length) out.push(el('p', 'alt', fmt(u.otherTraditionsCard, { list: loc.alt.join('; ') })));
+    if (onStop) out.push(el('p', 'alt', loc.note));
     out.push(el('p', 'src', fmt(u.sourcePrefix, { source: te.source })));
+    if (onStop) {
+      const p = el('p', 'src');
+      const a = el('a', '', u.allStopsBtn);
+      a.href = `${import.meta.env.BASE_URL}${getLang() === 'hi' ? 'hi/' : ''}stops/`;
+      p.append(a);
+      out.push(p);
+    }
     const who = txChar(this.content.characters.get(this.engine.focus ?? 'rama')!);
     const whoKm = this.engine.travelledKm(who.id, this.engine.index);
     if (whoKm > 0) out.push(el('p', 'total', fmt(u.travelledTotal, { name: who.name, km: formatKm(whoKm) })));

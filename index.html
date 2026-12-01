@@ -36,19 +36,19 @@
     #title { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; text-shadow: 0 1px 4px rgba(0,0,0,.7); pointer-events: none; }
     #hud { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: var(--gap); font: 12px ui-monospace, Menlo, monospace; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
     #hud:empty { display: none; }
-    #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px; letter-spacing: 0.02em; opacity: 0.85; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px; letter-spacing: 0.02em; opacity: 0.85; pointer-events: none; z-index: 1; }
 
     /* ---- story card ---- */
     #card {
       position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: var(--gap); bottom: calc(var(--controls-h, 110px) + var(--gap) + 8px + env(safe-area-inset-bottom));
-      width: var(--panel-w); box-sizing: border-box; overflow-y: auto; padding: 18px 20px 20px;
+      width: var(--panel-w); box-sizing: border-box; overflow-y: auto; padding: 18px 20px 20px; z-index: 2;
       background: var(--parchment); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
       box-shadow: 0 8px 30px rgba(0,0,0,.45); line-height: 1.55; font-size: 14.5px;
     }
     #card:empty { display: none; }
     #card .sheet-bar { display: none; }
     #card .kanda { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-    #card h2 { margin: 4px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+    #card h1, #card h2 { margin: 4px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
     #card .place { font-size: 13.5px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
     #card .place strong { color: var(--ink); }
     #card .conf { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; white-space: nowrap; }
@@ -72,7 +72,7 @@
 
     /* ---- top bar ---- */
     #topbar { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); display: flex; align-items: center; gap: 10px; z-index: 3; }
-    #topbar #title { position: static; }
+    #topbar #title { position: static; pointer-events: auto; color: inherit; text-decoration: none; }
     #btn-about, #btn-lang { padding: 4px 10px; font: 600 12px var(--font); color: #f3ead7; background: rgba(20,32,48,.85); border: 1px solid rgba(243,234,215,.3); border-radius: 14px; cursor: pointer; }
     #btn-about:hover, #btn-lang:hover { background: rgba(40,58,82,.95); }
     #btn-about:focus-visible, #btn-lang:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
@@ -80,7 +80,7 @@
 
     /* ---- controls ---- */
     #controls {
-      position: fixed; right: var(--gap); bottom: max(var(--gap), env(safe-area-inset-bottom)); width: var(--panel-w); box-sizing: border-box;
+      position: fixed; right: var(--gap); bottom: max(var(--gap), env(safe-area-inset-bottom)); width: var(--panel-w); box-sizing: border-box; z-index: 3;
       display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; background: rgba(20,32,48,.94); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.4);
     }
     #controls .row { display: flex; align-items: center; gap: 6px; }
@@ -232,7 +232,7 @@
       body.card-peek #card .sheet-label { display: block; }
       #card .sheet-chev { flex: none; width: 16px; height: 16px; fill: var(--muted); transition: transform .18s; }
       body.card-peek #card .sheet-chev { transform: rotate(180deg); }
-      #card h2 { font-size: 17.5px; margin: 2px 0 6px; }
+      #card h1, #card h2 { font-size: 17.5px; margin: 2px 0 6px; }
       #card .place { font-size: 12.5px; padding-bottom: 6px; }
       #card .place-img, #place-pop .place-img { margin: 8px 0; }
       #card .place-img img, #place-pop .place-img img { max-height: 105px; object-fit: cover; }
@@ -268,7 +268,7 @@
       #hint { display: none; }
       #zoom button { width: 32px; height: 32px; font-size: 18px; }
       #card { padding: 10px 14px 12px; font-size: 13px; line-height: 1.45; }
-      #card h2 { font-size: 17px; margin: 2px 0 5px; }
+      #card h1, #card h2 { font-size: 17px; margin: 2px 0 5px; }
       #card .place-img img, #place-pop .place-img img { max-height: 85px; object-fit: cover; }
       #controls { padding: 5px 8px 6px; gap: 4px; }
       #controls .row { gap: 4px; }

@@ -149,9 +149,10 @@ export function onLangChange(fn: () => void): void { listeners.push(fn); }
 
 export async function initLang(): Promise<void> {
   const param = new URLSearchParams(location.search).get('lang');
-  const pathLang = /^\/(en|hi)(\/|$)/.exec(location.pathname)?.[1];
+  const p = location.pathname;
+  const pathLang: Lang | null = /^\/hi(\/|$)/.test(p) ? 'hi' : /^\/(?:en|stops)(\/|$)|^\/stop\//.test(p) ? 'en' : null;
   const saved = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } })();
-  const wanted: Lang = param === 'hi' || param === 'en' ? param : pathLang === 'hi' || pathLang === 'en' ? pathLang : saved === 'hi' ? 'hi' : 'en';
+  const wanted: Lang = param === 'hi' || param === 'en' ? param : pathLang ?? (saved === 'hi' ? 'hi' : 'en');
   await setLang(wanted, false);
 }
 
@@ -166,9 +167,14 @@ export async function setLang(lang: Lang, notify = true): Promise<void> {
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* private mode */ }
   if (notify) {
     const base = import.meta.env.BASE_URL;
-    if (location.pathname === base || /^\/(en|hi)\/?$/.test(location.pathname)) {
-      history.replaceState(null, '', `${base}${lang}/${location.search}${location.hash}`);
+    const p = location.pathname;
+    let nextPath: string | null = null;
+    if (p === base || /^\/(en|hi)\/?$/.test(p)) nextPath = `${base}${lang}/`;
+    else if (/^\/(?:hi\/)?stop\/([\w-]+)\/?$/.test(p)) {
+      const slug = /^\/(?:hi\/)?stop\/([\w-]+)\/?$/.exec(p)![1];
+      nextPath = `${base}${lang === 'hi' ? 'hi/' : ''}stop/${slug}/`;
     }
+    if (nextPath) history.replaceState(null, '', `${nextPath}${location.search}${location.hash}`);
     for (const fn of listeners) fn();
   }
 }
