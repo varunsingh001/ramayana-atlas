@@ -1,57 +1,50 @@
-# Branding prompts (Nano Banana Pro): logo, landing hero, social card
+# Branding prompts (Nano Banana Pro): logo, landing hero, social card (v2, modern)
 
-Style should match the character sheet (`art/raw/sheet.jpg`): attach it as a **style reference** in every prompt below so the characters look the same as on the map.
+v1 prompts produced dated, low-quality results: words like "painterly", "storybook", "calligraphic flair", "decorative flourish" and "flat vector" pull models toward vintage clip art. v2 asks for **contemporary, premium** output and lists what to avoid.
 
-**Map rule:** never let the model draw a map of India or any political borders. Generated outlines are inaccurate and would break the requirement that India's boundary follow the Government of India depiction. Every prompt below says "no maps, no borders"; keep it.
+## Settings that matter
+- **Output resolution: choose 2K or 4K** in Nano Banana Pro (the default is lower). Set the aspect ratio in the UI too, not only in the prompt.
+- **Attach `art/raw/sheet.jpg`** as a style reference for anything with characters.
+- **One change at a time:** if a result is close, reply with an edit ("make the lighting warmer", "simplify the background") instead of regenerating from scratch. Nano Banana is strongest at iterative edits.
+- **Map rule:** never let the model draw a map of India or political borders (they'd be inaccurate; the site must follow the Government of India depiction). Keep "no maps, no borders".
+- Generate the hero **without text**; the site sets title and tagline in HTML (sharp, bilingual, searchable).
 
-**Text tip:** Nano Banana Pro renders text well, but generate each asset **twice**: once with the text baked in, and once **without text**. The text-free version lets the site set the title in HTML, which stays sharp, translates (English / हिन्दी) and is readable by search engines and screen readers. Use the baked-text version for the social card, where HTML isn't possible.
-
-Tagline options (pick one, use it everywhere):
-- **"Walk the epic, place by place."** / हिन्दी: **"स्थान-स्थान पर रामायण की यात्रा"**
-- "From Ayodhya to Lanka: the Ramayana, mapped." / "अयोध्या से लंका तक: नक्शे पर रामायण"
-- "Every step of the epic, on the land where it happened."
+Tagline: **"Walk the epic, place by place."** / **"स्थान-स्थान पर रामायण की यात्रा"**
 
 ---
 
-## 1. Logo emblem (square, for header, favicon and app icon)
+## 1. Logo emblem (app-icon style)
 
 ```
-Design a logo emblem for an educational website called "Ramayana Yatra" (a journey through the Indian epic Ramayana on an illustrated map). A circular emblem: a golden bow (Kodanda) drawn back with an arrow pointing forward to the upper right, as if setting out on a journey. Behind it, a small glowing clay diya flame and a few soft rays of a rising sun. Inside the circle, a gentle hint of landscape: a winding river and a stepping-stone path (suggesting the Setu) curving toward a distant small island. Colour palette: saffron orange #E8873A, deep gold #F2C230, warm maroon #6B1F1A and cream #F6ECD6. Clean modern flat vector style with subtle depth, bold simple shapes that stay recognisable at 32 pixels, thin gold outline ring. Respectful and joyful, not religious kitsch. No text inside the emblem, no maps, no country borders, no people. Centred on a single flat solid magenta background (#FF00FF), with no gradient, no shadow and no other elements. Square 1:1, high resolution.
+A modern minimalist logo mark for "Ramayana Yatra", an interactive map that tells the Indian epic Ramayana as a journey. Contemporary app-icon design, in the spirit of today's premium travel and education brands. Concept: a single bold geometric arrow-and-bow shape, an elegant curved bow whose arrow becomes a path sweeping forward to the upper right, ending in a small glowing point like a diya flame or a destination marker. Use negative space cleverly; maximum 3 colours: deep saffron #E8873A to warm gold #F5B942 smooth gradient on the mark, with a rich indigo #1E2A5A rounded-square background tile. Crisp clean edges, perfect symmetry and balance, subtle soft inner glow, no texture. Must read clearly at 32 px. Avoid: ornate details, vintage or antique style, parchment, clip art, religious kitsch, gold foil filigree, thin lines, text, people, maps, country borders. Square 1:1, ultra sharp, 4K.
 ```
+Variation to try: replace the concept with *"a stylised footprint-trail of dots that curves into the shape of a bow"* or *"a minimal monoline Setu bridge of stepping stones forming an upward arc"*.
 
-## 2. Wordmark lockup (horizontal logo with name)
-
-```
-A horizontal logo lockup for "Ramayana Yatra": on the left, a circular emblem with a golden drawn bow and arrow pointing right, a small diya flame and soft sunrise rays in saffron, gold and maroon (exactly like the attached emblem if provided). To its right, the words "Ramayana Yatra" in an elegant modern serif with subtle Indian calligraphic flair (graceful curves on the R and Y, a small decorative flourish), deep maroon #6B1F1A with a thin gold edge. Under the name, a small line in Devanagari: "रामायण यात्रा" in matching style. Clean, premium, minimal, perfectly legible, correct spelling. No maps, no borders, no people. Flat solid magenta background (#FF00FF), no gradient. Wide 3:1 canvas, high resolution.
-```
-
-## 3. Landing hero (first page, behind the "Begin the journey" card)
-
-Attach `art/raw/sheet.jpg` as the character style reference.
+## 2. Wordmark (logo + name)
 
 ```
-A wide cinematic illustration for the landing page of "Ramayana Yatra", an educational journey through the Indian epic Ramayana. Use the attached character sheet as the exact style reference for the characters (same chibi proportions, outlines, shading and costumes).
-
-Scene: at golden hour, Rama (blue skin, bow), Sita (red sari, veil), Lakshmana (bow, quiver) and Hanuman (monkey hero with a mace) walk together along a winding path, seen from behind and slightly to the side, looking toward the horizon. The path leads past a sacred river with stone ghats and small temples, through green forest and over gentle hills, then down to a shining sea where a long causeway of stones (the Setu) stretches toward a misty, distant island with a faint golden city on a hill. Warm sunrise light, saffron and gold sky, a few birds, small diyas glowing along the riverbank, soft atmospheric depth. Painterly modern animated-film quality, rich but not cluttered.
-
-Composition: the characters in the lower right third; the left 40% of the image is calm sky and soft landscape with low detail, left clear for a title and button to be placed on top later. No text, no logos, no watermark, no maps, no country borders. Aspect ratio 16:9, high resolution.
+A clean modern horizontal logo lockup: on the left the attached logo mark (rounded indigo tile with a saffron-gold bow-and-arrow path). To its right the name "Ramayana Yatra" set in a contemporary geometric sans-serif, semi-bold, generous letter spacing, in warm off-white #FFF6E6; directly beneath, smaller, "रामायण यात्रा" in a matching modern Devanagari sans-serif in saffron #F5B942. Minimal, premium, perfectly kerned, exact spelling, crisp vector-quality edges. Solid deep indigo #141C3A background. Avoid: serif flourishes, calligraphy, ornaments, gradients on text, drop shadows, vintage styling, maps, borders. Wide 4:1, 4K.
 ```
+(Ask for a second version "on a solid white background with the text in deep indigo #1E2A5A" for light contexts.)
 
-**Mobile variant:** same prompt but "Aspect ratio 9:16 (portrait). Characters in the lower half; the top 35% is calm sky left clear for a title."
-
-## 4. Social sharing card (WhatsApp / X / Facebook preview, 1200×630)
-
-Attach the character sheet (and the emblem, if made).
+## 3. Landing hero (behind the intro card): attach the character sheet
 
 ```
-A social media preview card for "Ramayana Yatra", aspect ratio 1.91:1 (1200 by 630). Use the attached character sheet as the style reference. On the right half: Rama, Sita, Lakshmana and Hanuman in the same chibi animated style, standing together on a riverbank at golden hour with diyas glowing and the stone causeway of the Setu stretching to a distant island behind them. On the left half, over a calm saffron-to-cream gradient sky, the title "Ramayana Yatra" in an elegant modern serif in deep maroon with a thin gold edge, and below it the tagline "Walk the epic, place by place." in a clean modern sans-serif, plus a small line "रामायण यात्रा". Spelling must be exactly correct. Generous margins, everything important at least 60 px from the edges, readable when shown small. No maps, no country borders, no watermark.
+A breathtaking cinematic key art still in the style of a modern high-end 3D animated feature film (stylised characters, physically based rendering, global illumination, volumetric god rays, soft depth of field, rich colour grading). Use the attached character sheet as the exact design reference for the characters: same faces, costumes and chibi proportions, rendered in polished 3D.
+
+Scene, wide establishing shot at golden hour: Rama (blue skin, bow), Sita (red sari, veil), Lakshmana (bow and quiver) and Hanuman (mace on his shoulder) stand on a rocky headland in the lower right, seen from slightly behind, gazing out over a vast glowing sea. From the shore a long causeway of floating stones (the Setu) arcs across luminous turquoise shallows toward a distant misty island crowned by a faint golden city. Behind them, a lush river valley with stone ghats and tiny warm diya lights. Dramatic sky: warm amber sun low on the horizon, soft clouds catching pink and gold light, a few birds. Sense of scale, wonder and adventure; clean, uncluttered composition.
+
+Composition for a website: the left 40% of the frame is open sky and soft sea with low detail (space for a title). Avoid: painting texture, watercolour, vintage tones, sepia, parchment, flat clip art, oversaturation, text, logos, watermark, maps, country borders. 16:9, 4K, razor sharp.
+```
+**Phone version:** same prompt with *"Vertical 9:16. Characters in the lower third; top 40% open sky for a title."*
+
+## 4. Social sharing card (1200×630): attach the character sheet and the logo mark
+
+```
+A premium social media preview card, 1.91:1. Right 55%: the four heroes (Rama, Sita, Lakshmana, Hanuman) from the attached character sheet, rendered as a polished modern 3D animated-film still, standing on a shoreline at golden hour with the stone causeway of the Setu glowing behind them toward a distant island, with volumetric light and soft depth of field. Left 45%: a smooth deep indigo #141C3A to midnight-blue gradient panel blending softly into the image, holding the attached logo mark (small), the title "Ramayana Yatra" in a bold contemporary geometric sans-serif in warm white, and the tagline "Walk the epic, place by place." in a lighter weight in saffron #F5B942, plus a small "रामायण यात्रा". Exact spelling, crisp text, strong contrast, everything at least 60 px from the edges, legible as a small thumbnail. Avoid: vintage, parchment, ornate frames, serif flourishes, clutter, watermark, maps, country borders. 4K.
 ```
 
 ---
 
 ## After generating
-Save the PNGs to `art/raw/` as `emblem.png`, `wordmark.png`, `hero.png` (and `hero-portrait.png`), `og.png`. Then the code needs to:
-- key out the magenta on the emblem and wordmark (same method as `tools/cut_sprites.py`) and export the favicon sizes (32, 180, 192, 512);
-- put the text-free hero behind the intro card, with the title, tagline and button in HTML;
-- copy `og.png` (resized to 1200×630) to `public/og.png` for the Open Graph tags;
-- add credits to the About dialog (AI-generated with Nano Banana Pro from original prompts).
+Save to `art/raw/` as `emblem.png`, `wordmark.png`, `hero.png`, `hero-portrait.png`, `og.png`. The code then: exports favicon and app-icon sizes (32/180/192/512) from the emblem, places the text-free hero behind the intro card with HTML title, tagline and button, resizes `og.png` to 1200×630 into `public/og.png` for Open Graph, and adds an "AI-generated with Nano Banana Pro" credit in About.
