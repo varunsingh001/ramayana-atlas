@@ -303,6 +303,7 @@
       #landing-sub { margin: 10px 0 18px; }
       .landing-actions button { flex: 1 1 auto; padding: 13px 16px; font-size: 15px; }
     }
+    @media (orientation: portrait) { #landing img { object-position: 50% 50%; } } /* 9:16 art: heroes centred */
     @media (prefers-reduced-motion: reduce) { #landing { transition: none; } }
   </style>
 </head>
@@ -310,8 +311,7 @@
   <script>/* skip the landing hero for deep links (stop pages, #event=, debug #@) */ if (/\/stops?\/|#event=|#@/.test(location.pathname + location.hash)) document.documentElement.classList.add('no-landing');</script>
   <section id="landing" aria-labelledby="landing-title">
     <picture>
-      <!-- add a 9:16 /images/hero-portrait.webp (art/branding-prompts.md, phone version) and uncomment:
-      <source type="image/webp" media="(orientation: portrait) and (max-width: 760px)" srcset="/images/hero-portrait.webp" /> -->
+      <source type="image/webp" media="(orientation: portrait)" srcset="/images/hero-portrait.webp" />
       <source type="image/webp" srcset="/images/hero-800.webp 800w, /images/hero.webp 1376w" sizes="100vw" />
       <img id="landing-img" src="/images/hero.jpg" width="1376" height="768" fetchpriority="high" decoding="async" alt="Rama, Sita, Lakshmana and Hanuman stand on a rocky headland at sunrise, looking toward a line of stones crossing the sea to a distant golden city on an island." />
     </picture>
