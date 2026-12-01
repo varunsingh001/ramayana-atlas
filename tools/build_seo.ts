@@ -141,7 +141,7 @@ function localizeEntryHtml(baseHtml: string, lang: 'en' | 'hi'): string {
     enUrl: `${ORIGIN}/en/`,
     hiUrl: `${ORIGIN}/hi/`,
     xDefaultUrl: `${ORIGIN}/`,
-    ogImage: `${ORIGIN}/og.png`,
+    ogImage: `${ORIGIN}/${lang === 'hi' ? 'og-hi.jpg' : 'og.jpg'}`,
     cardHtml,
   });
 }
@@ -160,7 +160,7 @@ function renderStopMapPage(baseHtml: string, e: StoryEvent, idx: number, lang: '
     ? `${te.title} (${tloc.name}) — रामायण यात्रा`
     : `${tloc.name} in the Ramayana: ${te.title} — Ramayana Yatra`;
   const desc = clip(`${tloc.name} (${tloc.modern}): ${te.text} ${te.significance}`);
-  const ogImg = photo ? `${ORIGIN}/${photo.src}` : `${ORIGIN}/og.png`;
+  const ogImg = photo ? `${ORIGIN}/${photo.src}` : `${ORIGIN}/${lang === 'hi' ? 'og-hi.jpg' : 'og.jpg'}`;
 
   const prev = idx > 0 ? events[idx - 1] : null;
   const next = idx < events.length - 1 ? events[idx + 1] : null;
