@@ -67,7 +67,13 @@ export function setupAbout(content: Content): void {
         h('li', null, ab.artFont),
         h('li', null, ab.artRender),
       ),
-      h('p', { class: 'small' }, ab.footer, a(getLang() === 'hi' ? 'सुधार का सुझाव दें' : 'suggest a correction', 'https://github.com/varunsingh001/ramayana-atlas/issues'), '.'),
+      h('p', { class: 'small' },
+        h('a', { href: `${import.meta.env.BASE_URL}${getLang() === 'hi' ? 'hi/' : ''}stops/` }, u.allStopsBtn),
+        ' · ',
+        ab.footer,
+        a(getLang() === 'hi' ? 'सुधार का सुझाव दें' : 'suggest a correction', 'https://github.com/varunsingh001/ramayana-atlas/issues'),
+        '.',
+      ),
     );
 
     const head = h('div', { class: 'head' }, h('h2', { id: 'about-title' }, u.aboutTitle), close);

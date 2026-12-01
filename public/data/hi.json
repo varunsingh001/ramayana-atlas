@@ -1,7 +1,9 @@
 {
   "ui": {
     "appTitle": "रामायण यात्रा",
+    "docTitle": "रामायण यात्रा — वाल्मीकि रामायण का संवादात्मक मानचित्र",
     "aboutBtn": "परिचय",
+    "allStopsBtn": "सभी 74 पड़ाव देखें",
     "langSwitchBtn": "English",
     "langSwitchLabel": "अंग्रेज़ी में बदलें",
     "loading": "भारत का मानचित्र खुल रहा है…",

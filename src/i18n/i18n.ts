@@ -6,7 +6,9 @@ export type Lang = 'en' | 'hi';
 
 export const EN_UI = {
   appTitle: 'Ramayana Yatra',
+  docTitle: "Ramayana Yatra — Interactive Map of Rama's Journey",
   aboutBtn: 'About',
+  allStopsBtn: 'Browse all 74 stops',
   langSwitchBtn: 'हिन्दी',
   langSwitchLabel: 'Switch to Hindi',
   loading: 'Unrolling the map of Bharata…',
@@ -147,8 +149,9 @@ export function onLangChange(fn: () => void): void { listeners.push(fn); }
 
 export async function initLang(): Promise<void> {
   const param = new URLSearchParams(location.search).get('lang');
+  const pathLang = /^\/(en|hi)(\/|$)/.exec(location.pathname)?.[1];
   const saved = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } })();
-  const wanted: Lang = param === 'hi' || param === 'en' ? param : saved === 'hi' ? 'hi' : 'en';
+  const wanted: Lang = param === 'hi' || param === 'en' ? param : pathLang === 'hi' || pathLang === 'en' ? pathLang : saved === 'hi' ? 'hi' : 'en';
   await setLang(wanted, false);
 }
 
@@ -161,7 +164,13 @@ export async function setLang(lang: Lang, notify = true): Promise<void> {
   currentLang = lang;
   document.documentElement.lang = lang;
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* private mode */ }
-  if (notify) for (const fn of listeners) fn();
+  if (notify) {
+    const base = import.meta.env.BASE_URL;
+    if (location.pathname === base || /^\/(en|hi)\/?$/.test(location.pathname)) {
+      history.replaceState(null, '', `${base}${lang}/${location.search}${location.hash}`);
+    }
+    for (const fn of listeners) fn();
+  }
 }
 
 export function ui(): UiStrings {

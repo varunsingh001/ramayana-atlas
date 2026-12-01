@@ -3,14 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Ramayana Yatra</title>
-  <meta name="description" content="Follow the journey of the Ramayana across an animated hex map of India and Lanka." />
+  <title>रामायण यात्रा · Ramayana Yatra — Interactive Map of Rama's Journey</title>
+  <meta name="description" content="Follow the 74 stops of the Valmiki Ramayana across an interactive hex map of India and Sri Lanka, with narration in English and Hindi (रामायण यात्रा)." />
   <meta name="theme-color" content="#0d2a45" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://ramayanayatra.fyi/" />
+  <link rel="alternate" hreflang="x-default" href="https://ramayanayatra.fyi/" />
+  <link rel="alternate" hreflang="en" href="https://ramayanayatra.fyi/en/" />
+  <link rel="alternate" hreflang="hi" href="https://ramayanayatra.fyi/hi/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ramayanayatra.fyi/" />
-  <meta property="og:title" content="Ramayana Yatra" />
-  <meta property="og:description" content="Follow the journey of the Ramayana across an animated hex map of India and Lanka." />
+  <meta property="og:title" content="रामायण यात्रा · Ramayana Yatra — Interactive Map of Rama's Journey" />
+  <meta property="og:description" content="Follow the 74 stops of the Valmiki Ramayana across an interactive hex map of India and Sri Lanka, with narration in English and Hindi." />
   <meta property="og:image" content="https://ramayanayatra.fyi/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -62,6 +66,7 @@
     #card .chip::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--dot, transparent); vertical-align: 0; }
     #card .chip.plain::before { display: none; }
     #card .alt, #card .src, #card .hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+    #card .src a { color: var(--accent); font-weight: 500; }
     #card .begin { display: block; width: 100%; margin: 14px 0 4px; padding: 12px; font: 600 15px var(--font); color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
     #card .begin:hover { filter: brightness(1.08); }
 
@@ -281,7 +286,11 @@
     <button id="btn-lang" type="button" aria-label="Switch to Hindi">हिन्दी</button>
   </header>
   <div id="hud"></div>
-  <aside id="card" aria-live="polite" aria-label="Story"></aside>
+  <aside id="card" aria-live="polite" aria-label="Story">
+    <h2>Ramayana Yatra · रामायण यात्रा</h2>
+    <p class="text">Follow Rama, Sita and Lakshmana across the map of Bharata: from Ayodhya on the Sarayu, through the forests of Dandaka, to Lanka across the sea. Each step of the story happens at a real place you can explore.</p>
+    <p class="src">Primary source: the Valmiki Ramayana · <a href="/stops/">Browse all 74 stops</a> · <a href="/en/">English</a> · <a href="/hi/">हिन्दी</a></p>
+  </aside>
   <div id="follow" hidden>
     <span id="follow-text"></span>
     <button id="follow-close" type="button" aria-label="Stop following">×</button>

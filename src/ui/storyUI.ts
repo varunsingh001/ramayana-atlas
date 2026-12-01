@@ -3,7 +3,7 @@ import type { Narrator } from '../audio/narrator.ts';
 import type { StoryEngine } from '../story/engine.ts';
 import type { Content, StoryEvent } from '../story/content.ts';
 import { formatKm } from '../geo.ts';
-import { fmt, onLangChange, txChar, txEvent, txKanda, txLoc, ui } from '../i18n/i18n.ts';
+import { fmt, getLang, onLangChange, txChar, txEvent, txKanda, txLoc, ui } from '../i18n/i18n.ts';
 import { placeFigure } from './placeImage.ts';
 import { Timeline } from './timeline.ts';
 
@@ -119,7 +119,7 @@ export class StoryUI {
 
   private syncChrome(): void {
     const u = ui();
-    document.title = u.appTitle;
+    document.title = u.docTitle;
     document.getElementById('title')!.textContent = u.appTitle;
     document.getElementById('btn-about')!.textContent = u.aboutBtn;
     const langBtn = document.getElementById('btn-lang')!;
@@ -296,6 +296,10 @@ export class StoryUI {
     const begin = el('button', 'begin', u.beginBtn);
     begin.onclick = () => this.engine.play();
     const total = this.content.events.length;
+    const stopsP = el('p', 'src');
+    const stopsLink = el('a', '', u.allStopsBtn);
+    stopsLink.href = `${import.meta.env.BASE_URL}${getLang() === 'hi' ? 'hi/' : ''}stops/`;
+    stopsP.append(stopsLink);
     return [
       this.sheetBar(u.appTitle),
       el('h2', '', u.appTitle),
@@ -303,6 +307,7 @@ export class StoryUI {
       begin,
       el('p', 'hint', fmt(u.introHint, { total })),
       el('p', 'src', u.introSource),
+      stopsP,
     ];
   }
 

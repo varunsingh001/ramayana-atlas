@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node tools/build_seo.ts",
     "preview": "vite preview",
     "typecheck": "tsc",
     "check:hex": "node tools/check_hex.ts",
