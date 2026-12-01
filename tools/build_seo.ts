@@ -110,6 +110,14 @@ function patchAppShell(baseHtml: string, opts: {
   out = out.replace(/<button id="btn-about"([^>]*)>[^<]*<\/button>/, `<button id="btn-about"$1>${esc(u.aboutBtn)}</button>`);
   out = out.replace(/<button id="btn-lang"([^>]*)>[^<]*<\/button>/, `<button id="btn-lang" type="button" aria-label="${esc(u.langSwitchLabel)}">${esc(u.langSwitchBtn)}</button>`);
   out = out.replace(/<div id="loading">[^<]*<\/div>/, `<div id="loading">${esc(u.loading)}</div>`);
+  // landing hero (shown on entry pages; an inline script hides it on /stop/ and /stops/ pages)
+  out = out.replace(/(<img id="landing-img"[^>]*alt=")[^"]*"/, `$1${esc(u.landingImgAlt)}"`);
+  out = out.replace(/<h2 id="landing-title">[^<]*<\/h2>/, `<h2 id="landing-title">${esc(u.appTitle)}</h2>`);
+  out = out.replace(/<p id="landing-tagline">[^<]*<\/p>/, `<p id="landing-tagline">${esc(u.landingTagline)}</p>`);
+  out = out.replace(/<p id="landing-sub">[^<]*<\/p>/, `<p id="landing-sub">${esc(u.landingSub)}</p>`);
+  out = out.replace(/<button id="landing-begin"([^>]*)>[^<]*<\/button>/, `<button id="landing-begin"$1>${esc(u.beginBtn)}</button>`);
+  out = out.replace(/<button id="landing-explore"([^>]*)>[^<]*<\/button>/, `<button id="landing-explore"$1>${esc(u.exploreBtn)}</button>`);
+  out = out.replace(/<button id="landing-lang"([^>]*)>[^<]*<\/button>/, `<button id="landing-lang"$1>${esc(u.langSwitchBtn)}</button>`);
   out = out.replace(/<aside id="card"[^>]*>[\s\S]*?<\/aside>/, `<aside id="card" aria-live="polite" aria-label="Story">\n${opts.cardHtml}\n  </aside>`);
   return out;
 }

@@ -9,6 +9,7 @@ import { StoryUI } from './ui/storyUI.ts';
 import { Narrator } from './audio/narrator.ts';
 import { PlacePopup } from './ui/placePopup.ts';
 import { setupAbout } from './ui/about.ts';
+import { setupLanding } from './ui/landing.ts';
 import { loadGeoLabels, loadMap } from './map/mapData.ts';
 import { LabelLayer, addGeoLabels, addRiverLabels } from './map/labels.ts';
 import { BoundaryLayer, createHoverMarker, renderRivers, renderTerrain } from './map/render.ts';
@@ -143,6 +144,10 @@ async function main(): Promise<void> {
       camera.centerOn(p.x, p.y, +at[3]);
     }
   }
+
+  // Landing hero: enable its buttons now the map is ready (deep links never show it)
+  if (ev || stopPath || at) document.getElementById('landing')?.setAttribute('hidden', '');
+  else setupLanding(() => engine.play());
 
   if (new URLSearchParams(location.search).has('debug')) {
     enableDebugHud(app, camera, map.terrain);
