@@ -4,9 +4,9 @@ import { reducedMotion, wait } from '../anim.ts';
 import type { Camera } from '../camera.ts';
 import type { StoryEngine } from '../story/engine.ts';
 
-/** Regions the landing camera drifts through: the whole journey, then its chapters north → south. */
+/** Regions the landing camera drifts through: the whole journey (full India incl. J&K/Ladakh + Lanka), then its chapters north → south. */
 const TOUR: [number, number, number, number][] = [ // [lonW, latS, lonE, latN]
-  [70.5, 5.6, 89.5, 33.5],  // the whole epic
+  [68.0, 5.4, 97.4, 37.8],  // full India (incl. J&K/Ladakh & Arunachal) + Lanka
   [79.2, 23.8, 87.2, 28.2], // Ayodhya, Mithila, the Ganga, Chitrakoot
   [72.6, 17.0, 83.5, 25.8], // Dandakaranya, Panchavati
   [72.8, 13.6, 79.8, 21.2], // Kishkindha, the road south
@@ -49,7 +49,7 @@ export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () =>
     const stacked = window.matchMedia('(max-width: 760px), (orientation: portrait)').matches;
     camera.lockedInsets = stacked
       ? { top: Math.round(r.bottom + 8), right: 0, bottom: 0, left: 0 }
-      : { top: 0, right: 0, bottom: 0, left: Math.round(r.right * 0.55) }; // map runs under the dark panel edge
+      : { top: 12, right: 12, bottom: 12, left: Math.round(r.right * 0.65) }; // map frames full India beside the dark panel
   };
   const rect = (k: number) => {
     const [w, s, e, n] = TOUR[k];

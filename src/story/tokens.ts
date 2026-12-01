@@ -20,8 +20,8 @@ interface View {
 export interface Trail { pts: Point[]; dashed: boolean }
 
 const FIGURE_SCALE = 1.5;    // local figure units → screen px
-const SPRITE_LOCAL_H = 40;   // sprite figures are 40 local units tall (≈60 px on screen); vector dolls ≈34
-const SPRITE_SRC_H = 168;    // tallest sprite height in the PNGs (tools/cut_sprites.py TARGET_H), one shared scale
+const SPRITE_LOCAL_H = 46;   // sprite figures are 46 local units tall (≈69 px on screen); vector dolls ≈34
+const SPRITE_SRC_H = 220;    // tallest sprite height in the PNGs (tools/cut_sprites.py TARGET_H), one shared scale
 const FEET_Y = 14;           // local y of the feet for both sprites and dolls
 const SLOT_GAP = 2;          // screen px between figures standing together
 const SLOT_LIFT = -34;       // figures stand just above the location pin
