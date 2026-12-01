@@ -13,12 +13,27 @@ Tagline: **"Walk the epic, place by place."** / **"स्थान-स्था�
 
 ---
 
-## 1. Logo emblem (app-icon style)
+## 1. Logo mark
 
+A strong mark is **one bold shape carrying one idea**, recognisable as a silhouette at 32 px. Stacking symbols (e.g. a candle over an arrow) makes each one weak. Explore first, then refine one.
+
+### 1a. Explore: four concepts in one image
 ```
-A modern minimalist logo mark for "Ramayana Yatra", an interactive map that tells the Indian epic Ramayana as a journey. Contemporary app-icon design, in the spirit of today's premium travel and education brands. Concept: a single bold geometric arrow-and-bow shape, an elegant curved bow whose arrow becomes a path sweeping forward to the upper right, ending in a small glowing point like a diya flame or a destination marker. Use negative space cleverly; maximum 3 colours: deep saffron #E8873A to warm gold #F5B942 smooth gradient on the mark, with a rich indigo #1E2A5A rounded-square background tile. Crisp clean edges, perfect symmetry and balance, subtle soft inner glow, no texture. Must read clearly at 32 px. Avoid: ornate details, vintage or antique style, parchment, clip art, religious kitsch, gold foil filigree, thin lines, text, people, maps, country borders. Square 1:1, ultra sharp, 4K.
+A logo design exploration board: a 2x2 grid of four distinct modern logo marks for "Ramayana Yatra", an interactive map that tells the Indian epic Ramayana as a journey. Each mark sits centred on its own rounded-square tile of deep indigo #1E2A5A, separated by white gutters. Every mark is a single bold, simple, geometric shape in a smooth saffron #E8873A to gold #F5B942 gradient: one idea per mark, strong silhouette, generous negative space, works at 32 px, no small details, no text.
+
+1. (top left) MAP PIN + BOW: a location map pin whose curved outline is formed by a drawn archer's bow, with the arrow's point forming the pin's sharp tip pointing down.
+2. (top right) SETU ARC: five rounded stepping stones rising in a smooth arch like a bridge, the last stone glowing brighter, like a destination.
+3. (bottom left) BOW MONOGRAM: a bold letter "R" whose curved bowl is a drawn bow and whose leg is the arrow, shooting forward.
+4. (bottom right) LEAP ARC: one confident sweeping arc trajectory across a small rising sun disc, suggesting Hanuman's leap, made of a single brush-free geometric stroke.
+
+Contemporary premium brand design, like a top design studio's identity work: flat, crisp vector-quality edges, perfect geometry. Avoid: candles, flames on top of other symbols, multiple combined icons, ornaments, gold filigree, gradients with texture, people, faces, deities, text, maps, country borders, vintage style. Square 1:1, 4K.
 ```
-Variation to try: replace the concept with *"a stylised footprint-trail of dots that curves into the shape of a bow"* or *"a minimal monoline Setu bridge of stepping stones forming an upward arc"*.
+
+### 1b. Refine the chosen concept (example: Map pin + bow)
+```
+A single modern logo mark for "Ramayana Yatra": a location map pin whose entire outline is formed by a drawn archer's bow (the bow's curve makes the pin's round top), with the bowstring as the pin's inner edge and the arrow running vertically through it so the arrowhead forms the pin's sharp tip at the bottom. One unified shape, bold and balanced, with clever negative space where the string meets the arrow. Smooth saffron #E8873A to gold #F5B942 gradient on the mark, centred on a deep indigo #1E2A5A rounded-square tile. Flat, crisp, vector-quality edges, perfect symmetry, no texture, no shadow. Must stay recognisable at 32 px. Avoid: candles, flames, extra symbols, thin hairlines, ornaments, text, people, maps, country borders. Square 1:1, 4K.
+```
+For other concepts, keep the same structure and swap the description (e.g. *"five rounded stepping stones rising in a single smooth arch like a bridge; the last stone glows brighter"*). Ask for **"the same mark in solid white on transparent-looking flat magenta #FF00FF"** to get a version that can be cut out for the header.
 
 ## 2. Wordmark (logo + name)
 
