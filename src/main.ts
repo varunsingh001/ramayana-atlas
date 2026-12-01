@@ -133,6 +133,7 @@ async function main(): Promise<void> {
     const rawId = (ev?.[1] ?? stopPath?.[1])!;
     const id = rawId === 'ram-setu' ? 'setu' : rawId;
     const i = content.events.findIndex(e => e.id === id);
+    engine.setFog(false);
     await engine.goTo(i, false);
   } else {
     await engine.goTo(-1, false);
