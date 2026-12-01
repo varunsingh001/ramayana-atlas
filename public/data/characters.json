@@ -5,7 +5,7 @@
     { "id": "sita", "name": "Sita", "role": "Princess of Mithila, wife of Rama", "side": "mithila", "token": true, "color": "#d6336c", "initial": "S" },
     { "id": "lakshmana", "name": "Lakshmana", "role": "Rama's brother and constant companion", "side": "ayodhya", "token": true, "color": "#e8a317", "initial": "L" },
     { "id": "bharata", "name": "Bharata", "role": "Son of Kaikeyi, regent of Ayodhya", "side": "ayodhya", "token": true, "color": "#2b9348", "initial": "B" },
-    { "id": "shatrughna", "name": "Shatrughna", "role": "Lakshmana's twin, companion of Bharata", "side": "ayodhya", "token": false },
+    { "id": "shatrughna", "name": "Shatrughna", "role": "Lakshmana's twin, companion of Bharata", "side": "ayodhya", "token": true, "color": "#9b2c5c", "initial": "Sh" },
     { "id": "dasharatha", "name": "Dasharatha", "role": "King of Kosala", "side": "ayodhya", "token": false },
     { "id": "kausalya", "name": "Kausalya", "role": "Senior queen, mother of Rama", "side": "ayodhya", "token": false },
     { "id": "kaikeyi", "name": "Kaikeyi", "role": "Queen, mother of Bharata", "side": "ayodhya", "token": false },

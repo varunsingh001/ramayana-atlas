@@ -53,6 +53,7 @@ export class StoryUI {
     this.btn.fog.onclick = () => engine.setFog(!engine.fogEnabled);
     this.btn.card.onclick = () => {
       const hidden = document.body.classList.toggle('card-hidden');
+      if (!hidden) document.body.classList.remove('card-peek');
       this.btn.card.setAttribute('aria-pressed', String(!hidden));
       this.btn.card.title = hidden ? ui().cardShow : ui().cardHide;
       this.updateInsets();
@@ -73,6 +74,7 @@ export class StoryUI {
       document.documentElement.style.setProperty('--controls-h', `${this.controls.offsetHeight}px`);
       this.updateInsets();
     }).observe(this.controls);
+    new ResizeObserver(() => this.updateInsets()).observe(this.card);
 
     // arrow keys move between menu items
     this.pathsMenu.addEventListener('keydown', e => {
@@ -218,15 +220,75 @@ export class StoryUI {
   /** Tell the camera which part of the screen the card covers. */
   private updateInsets(): void {
     const mobile = window.matchMedia('(max-width: 760px)').matches;
+    const compact = mobile || window.innerHeight <= 520;
+    const topbar = document.getElementById('topbar')?.getBoundingClientRect();
+    const follow = !this.followBox.hidden ? this.followBox.getBoundingClientRect() : null;
+    const top = compact ? Math.round(Math.max(topbar?.bottom ?? 0, follow?.bottom ?? 0) + 6) : 0;
     if (document.body.classList.contains('card-hidden')) {
       const c = this.controls.getBoundingClientRect();
-      this.camera.insets = { right: 0, bottom: mobile ? Math.max(0, window.innerHeight - c.top) : 0 };
+      this.camera.insets = { top, right: 0, bottom: mobile ? Math.max(0, window.innerHeight - c.top) : 0 };
       return;
     }
     const r = this.card.getBoundingClientRect();
     this.camera.insets = mobile
-      ? { right: 0, bottom: Math.max(0, window.innerHeight - r.top) }
-      : { right: Math.max(0, window.innerWidth - r.left + 8), bottom: 0 };
+      ? { top, right: 0, bottom: Math.max(0, window.innerHeight - r.top) }
+      : { top, right: Math.max(0, window.innerWidth - r.left + 8), bottom: 0 };
+  }
+
+  private sheetBar(title: string): HTMLButtonElement {
+    const bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = 'sheet-bar';
+    const syncLabel = () => {
+      const peek = document.body.classList.contains('card-peek');
+      bar.setAttribute('aria-label', peek ? ui().sheetExpand : ui().sheetCollapse);
+    };
+    const grip = el('span', 'sheet-grip');
+    grip.setAttribute('aria-hidden', 'true');
+    const lbl = el('span', 'sheet-label', title);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'sheet-chev');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M3.5 6 8 10.5 12.5 6l-1-1L8 8.5 4.5 5z');
+    svg.append(path);
+    bar.append(grip, lbl, svg);
+    syncLabel();
+
+    let startY = 0;
+    let swiped = false;
+    bar.addEventListener('pointerdown', e => {
+      startY = e.clientY;
+      swiped = false;
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', e => {
+      if (!bar.hasPointerCapture(e.pointerId) || swiped) return;
+      const dy = e.clientY - startY;
+      if (dy < -24) {
+        swiped = true;
+        if (document.body.classList.contains('card-peek')) document.body.classList.remove('card-peek');
+        else document.body.classList.add('card-expanded');
+        syncLabel(); this.updateInsets(); this.engine.reframe();
+      } else if (dy > 24) {
+        swiped = true;
+        if (document.body.classList.contains('card-expanded')) document.body.classList.remove('card-expanded');
+        else document.body.classList.add('card-peek');
+        syncLabel(); this.updateInsets(); this.engine.reframe();
+      }
+    });
+    bar.onclick = () => {
+      if (swiped) return;
+      const peek = document.body.classList.contains('card-peek');
+      if (peek) document.body.classList.remove('card-peek');
+      else {
+        document.body.classList.remove('card-expanded');
+        document.body.classList.add('card-peek');
+      }
+      syncLabel(); this.updateInsets(); this.engine.reframe();
+    };
+    return bar;
   }
 
   private introCard(): HTMLElement[] {
@@ -235,6 +297,7 @@ export class StoryUI {
     begin.onclick = () => this.engine.play();
     const total = this.content.events.length;
     return [
+      this.sheetBar(u.appTitle),
       el('h2', '', u.appTitle),
       el('p', 'text', u.introText),
       begin,
@@ -250,7 +313,7 @@ export class StoryUI {
     const rk = content.kandas.find(k => k.id === e.kanda);
     const kanda = rk ? txKanda(rk) : null;
     const loc = txLoc(content.locations.get(e.location)!);
-    const out: HTMLElement[] = [];
+    const out: HTMLElement[] = [this.sheetBar(`${e.order}. ${te.title}`)];
 
     out.push(el('div', 'kanda', kanda ? `${kanda.name} · ${kanda.meaning}` : e.kanda));
     out.push(el('h2', '', te.title));

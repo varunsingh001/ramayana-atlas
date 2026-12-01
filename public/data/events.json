@@ -22,7 +22,7 @@
       "id": "birth-of-princes", "order": 2, "kanda": "bala", "location": "ayodhya",
       "title": "Four princes are born",
       "present": ["dasharatha", "kausalya", "kaikeyi", "sumitra"],
-      "place": [{ "char": "rama", "at": "ayodhya" }, { "char": "lakshmana", "at": "ayodhya" }, { "char": "bharata", "at": "ayodhya" }],
+      "place": [{ "char": "rama", "at": "ayodhya" }, { "char": "lakshmana", "at": "ayodhya" }, { "char": "bharata", "at": "ayodhya" }, { "char": "shatrughna", "at": "ayodhya" }],
       "text": "Kausalya gives birth to Rama, Kaikeyi to Bharata, and Sumitra to the twins Lakshmana and Shatrughna. The brothers grow up skilled and devoted to one another. Lakshmana is never far from Rama.",
       "significance": "Rama's birth on Navami of Chaitra is celebrated today as Rama Navami.",
       "source": "Bala Kanda, sarga 18"
@@ -114,7 +114,10 @@
       "id": "vivaha", "order": 10, "kanda": "bala", "location": "mithila",
       "title": "Four weddings",
       "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "dasharatha", "janaka", "vasishtha", "vishvamitra"],
-      "moves": [{ "char": "bharata", "from": "ayodhya", "to": "mithila", "mode": "chariot" }],
+      "moves": [
+        { "char": "bharata", "from": "ayodhya", "to": "mithila", "mode": "chariot" },
+        { "char": "shatrughna", "from": "ayodhya", "to": "mithila", "mode": "chariot" }
+      ],
       "exit": ["vishvamitra"],
       "text": "Dasharatha comes from Ayodhya with Bharata and Shatrughna. Rama marries Sita, and Lakshmana marries her sister Urmila. Bharata and Shatrughna marry Mandavi and Shrutakirti, daughters of Janaka's brother Kushadhvaja. Vishvamitra then leaves for the Himalaya.",
       "significance": "Joins the houses of Kosala and Videha.",
@@ -128,7 +131,8 @@
         { "char": "rama", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
         { "char": "sita", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
         { "char": "lakshmana", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
-        { "char": "bharata", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" }
+        { "char": "bharata", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" },
+        { "char": "shatrughna", "from": "mithila", "to": "parashurama_meeting", "mode": "chariot" }
       ],
       "text": "On the way home, the fierce Parashurama blocks the road, angry that Shiva's bow was broken. He challenges Rama to string Vishnu's bow. Rama does so at once, and Parashurama recognises who Rama is and withdraws.",
       "significance": "One avatar of Vishnu yields to the next.",
@@ -142,7 +146,8 @@
         { "char": "rama", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
         { "char": "sita", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
         { "char": "lakshmana", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
-        { "char": "bharata", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" }
+        { "char": "bharata", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" },
+        { "char": "shatrughna", "from": "parashurama_meeting", "to": "ayodhya", "mode": "chariot" }
       ],
       "text": "The wedding party returns to a rejoicing Ayodhya. Soon after, Bharata and Shatrughna leave to stay with their grandfather in Kekaya. Rama and Sita live happily for twelve years.",
       "significance": "Bharata's absence will matter greatly in what follows.",
@@ -152,7 +157,10 @@
       "id": "to-kekaya", "order": 13, "kanda": "bala", "location": "kekaya",
       "title": "Bharata goes to Kekaya",
       "present": ["bharata", "shatrughna"],
-      "moves": [{ "char": "bharata", "from": "ayodhya", "to": "kekaya", "mode": "chariot" }],
+      "moves": [
+        { "char": "bharata", "from": "ayodhya", "to": "kekaya", "mode": "chariot" },
+        { "char": "shatrughna", "from": "ayodhya", "to": "kekaya", "mode": "chariot" }
+      ],
       "text": "Bharata, with Shatrughna, travels to Girivraja, the capital of his mother's family, far to the north-west.",
       "significance": "Bharata is away and knows nothing of the plot made in his name.",
       "source": "Bala Kanda, sarga 77; Ayodhya Kanda, sarga 1"
@@ -261,7 +269,10 @@
       "id": "bharata-returns", "order": 24, "kanda": "ayodhya", "location": "ayodhya",
       "title": "Bharata comes home",
       "present": ["bharata", "shatrughna", "kaikeyi", "kausalya", "vasishtha"],
-      "moves": [{ "char": "bharata", "from": "kekaya", "to": "ayodhya", "mode": "chariot" }],
+      "moves": [
+        { "char": "bharata", "from": "kekaya", "to": "ayodhya", "mode": "chariot" },
+        { "char": "shatrughna", "from": "kekaya", "to": "ayodhya", "mode": "chariot" }
+      ],
       "text": "Messengers bring Bharata back, unaware of what has happened. He finds his father dead and his brother exiled in his name. He rejects Kaikeyi's gift of the kingdom and performs his father's funeral rites.",
       "significance": "Bharata's refusal of power is as celebrated as Rama's acceptance of exile.",
       "source": "Ayodhya Kanda, sargas 68–77"
@@ -270,7 +281,10 @@
       "id": "bharata-sets-out", "order": 25, "kanda": "ayodhya", "location": "prayag",
       "title": "Bharata goes to bring Rama back",
       "present": ["bharata", "guha", "bharadvaja"],
-      "moves": [{ "char": "bharata", "from": "ayodhya", "to": "prayag", "mode": "chariot" }],
+      "moves": [
+        { "char": "bharata", "from": "ayodhya", "to": "prayag", "mode": "chariot" },
+        { "char": "shatrughna", "from": "ayodhya", "to": "prayag", "mode": "chariot" }
+      ],
       "text": "Bharata sets out with the queens, the ministers and an army to bring Rama home. Guha at first suspects an attack, then weeps at Bharata's sincerity. At Prayaga, Bharadvaja tests him and then feasts the whole host by the power of his austerities.",
       "significance": "Everyone, even the sages, doubts Bharata until they see his heart.",
       "source": "Ayodhya Kanda, sargas 82–92"
@@ -279,7 +293,10 @@
       "id": "padukas", "order": 26, "kanda": "ayodhya", "location": "chitrakoot",
       "title": "The sandals of Rama",
       "present": ["bharata", "rama", "sita", "lakshmana", "vasishtha", "kausalya", "kaikeyi"],
-      "moves": [{ "char": "bharata", "from": "prayag", "to": "chitrakoot", "mode": "walk" }],
+      "moves": [
+        { "char": "bharata", "from": "prayag", "to": "chitrakoot", "mode": "walk" },
+        { "char": "shatrughna", "from": "prayag", "to": "chitrakoot", "mode": "walk" }
+      ],
       "text": "At Chitrakuta, Bharata begs Rama to return and rule. Rama learns of his father's death and offers rites in the Mandakini, but he will not break his father's word. Bharata takes Rama's sandals (padukas) to rule in his name until the fourteen years are over.",
       "significance": "The padukas on the throne are one of the great images of selfless duty.",
       "source": "Ayodhya Kanda, sargas 99–112"
@@ -288,7 +305,10 @@
       "id": "nandigram", "order": 27, "kanda": "ayodhya", "location": "nandigram",
       "title": "Rule from Nandigrama",
       "present": ["bharata", "shatrughna"],
-      "moves": [{ "char": "bharata", "from": "chitrakoot", "to": "nandigram", "mode": "chariot" }],
+      "moves": [
+        { "char": "bharata", "from": "chitrakoot", "to": "nandigram", "mode": "chariot" },
+        { "char": "shatrughna", "from": "chitrakoot", "to": "nandigram", "mode": "chariot" }
+      ],
       "text": "Bharata will not live in the palace. He places the sandals on the throne at Nandigrama outside Ayodhya and governs as Rama's servant, wearing bark and matted hair like his brother.",
       "significance": "Bharata keeps his own exile beside the city for fourteen years.",
       "source": "Ayodhya Kanda, sargas 113–115"
@@ -777,6 +797,7 @@
         { "char": "sita", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
         { "char": "lakshmana", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
         { "char": "bharata", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
+        { "char": "shatrughna", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
         { "char": "sugriva", "from": "nandigram", "to": "ayodhya", "mode": "chariot" },
         { "char": "hanuman", "from": "nandigram", "to": "ayodhya", "mode": "chariot" }
       ],

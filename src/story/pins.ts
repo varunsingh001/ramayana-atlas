@@ -37,10 +37,10 @@ export function addLocationPins(layer: LabelLayer, locations: Iterable<Location>
       if (loc.labelSide === 'left') label.position.set(-8 - label.width, -8);
       else if (loc.labelSide === 'below') label.position.set(-label.width / 2, 6);
       else label.position.set(8, -8);
-      // generous hit area covering the pin and its label
+      // generous hit area covering the pin and its label (large enough for finger taps)
       const b = label.getLocalBounds();
-      const x0 = Math.min(-9, label.x + b.x - 3), y0 = Math.min(-9, label.y + b.y - 3);
-      const x1 = Math.max(9, label.x + b.x + b.width + 3), y1 = Math.max(9, label.y + b.y + b.height + 3);
+      const x0 = Math.min(-14, label.x + b.x - 4), y0 = Math.min(-14, label.y + b.y - 4);
+      const x1 = Math.max(14, label.x + b.x + b.width + 4), y1 = Math.max(14, label.y + b.y + b.height + 4);
       pin.hitArea = new Rectangle(x0, y0, x1 - x0, y1 - y0);
       pin.label = name;
     };

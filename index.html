@@ -42,6 +42,7 @@
       box-shadow: 0 8px 30px rgba(0,0,0,.45); line-height: 1.55; font-size: 14.5px;
     }
     #card:empty { display: none; }
+    #card .sheet-bar { display: none; }
     #card .kanda { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
     #card h2 { margin: 4px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
     #card .place { font-size: 13.5px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
@@ -198,30 +199,76 @@
       :root { --gap: 8px; }
       #topbar { max-width: calc(100vw - 2 * var(--gap)); gap: 6px; }
       #title { font-size: clamp(15px, 4.3vw, 18px); white-space: nowrap; }
-      #btn-about, #btn-lang { padding: 4px 9px; font-size: 11.5px; white-space: nowrap; }
-      #card { top: auto; left: var(--gap); right: var(--gap); width: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); max-height: 42dvh; padding: 12px 14px; font-size: 13.5px; line-height: 1.48; -webkit-overflow-scrolling: touch; }
-      #card h2 { font-size: 18px; margin: 2px 0 6px; }
+      #btn-about, #btn-lang { min-height: 32px; padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+      #zoom { top: calc(max(12px, env(safe-area-inset-top)) + 44px); gap: 6px; }
+      #zoom button { width: 38px; height: 38px; }
+      #hint { display: none; }
+      #timeline { height: 28px; }
+      #tl-segs { inset: 10px 0; }
+      #tl-thumb { top: 5px; width: 6px; height: 18px; margin-left: -3px; }
+      #card {
+        top: auto; left: 0; right: 0; width: auto; bottom: calc(var(--controls-h, 108px) - 2px);
+        max-height: 36dvh; padding: 0 14px 14px; font-size: 13.5px; line-height: 1.48;
+        border-radius: 14px 14px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+        -webkit-overflow-scrolling: touch; overscroll-behavior: contain; transition: max-height .2s ease;
+      }
+      @media (max-height: 680px) { #card { max-height: 31dvh; } }
+      body.card-expanded #card { max-height: 66dvh; }
+      body.card-peek #card { max-height: 46px; padding-bottom: 0; overflow: hidden; }
+      #card .sheet-bar {
+        position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+        width: calc(100% + 28px); margin: 0 -14px 4px; padding: 6px 14px 4px;
+        background: var(--parchment); border: 0; border-bottom: 1px solid rgba(217,195,154,.45);
+        color: var(--ink); font: 600 13px var(--font); text-align: left; cursor: pointer; touch-action: none;
+      }
+      #card .sheet-grip { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); width: 34px; height: 4px; border-radius: 2px; background: rgba(107,90,64,.35); }
+      #card .sheet-label { display: none; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 4px; }
+      body.card-peek #card .sheet-bar { justify-content: flex-start; margin-bottom: 0; border-bottom: 0; padding: 12px 14px 10px; }
+      body.card-peek #card .sheet-label { display: block; }
+      #card .sheet-chev { flex: none; width: 16px; height: 16px; fill: var(--muted); transition: transform .18s; }
+      body.card-peek #card .sheet-chev { transform: rotate(180deg); }
+      #card h2 { font-size: 17.5px; margin: 2px 0 6px; }
       #card .place { font-size: 12.5px; padding-bottom: 6px; }
       #card .place-img, #place-pop .place-img { margin: 8px 0; }
-      #card .place-img img, #place-pop .place-img img { max-height: 135px; object-fit: cover; }
+      #card .place-img img, #place-pop .place-img img { max-height: 105px; object-fit: cover; }
       #card .begin { padding: 10px 12px; margin: 10px 0 4px; font-size: 14.5px; }
-      #controls { left: var(--gap); right: var(--gap); width: auto; padding: 7px 8px 8px; gap: 5px; }
+      #controls {
+        left: 0; right: 0; bottom: 0; width: auto;
+        padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); gap: 4px;
+        border-radius: 12px 12px 0 0; border-top: 1px solid rgba(243,234,215,.16);
+      }
       #controls .row { gap: 4px; }
-      #controls button { width: 36px; height: 38px; }
-      #controls .text-btn { padding: 0 8px; font-size: 11.5px; }
+      #controls button { width: 38px; height: 40px; }
+      #controls .text-btn { padding: 0 8px; font-size: 12px; }
       .menu-wrap { position: static; }
-      #paths-menu { right: 0; bottom: calc(100% + 6px); max-height: 46dvh; overflow-y: auto; width: min(230px, calc(100vw - 2 * var(--gap))); }
-      #hint { box-sizing: border-box; bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 40px); left: 50px; right: var(--gap); width: auto; max-width: none; transform: none; white-space: normal; text-align: center; font-size: 11px; padding: 5px 10px; line-height: 1.35; }
-      body.following #hint { display: none; }
-      #follow { top: calc(max(12px, env(safe-area-inset-top)) + 40px); bottom: auto; left: 50px; right: var(--gap); transform: none; justify-content: space-between; font-size: 12px; padding: 5px 5px 5px 12px; }
-      #place-pop { transform: none !important; left: var(--gap); right: var(--gap); top: auto; bottom: calc(var(--controls-h, 110px) + var(--gap) + 6px + env(safe-area-inset-bottom)); width: auto; max-height: 48dvh; z-index: 6; }
+      #paths-menu { right: 8px; bottom: calc(100% + 6px); max-height: 46dvh; overflow-y: auto; width: min(240px, calc(100vw - 16px)); }
+      #follow { top: calc(max(12px, env(safe-area-inset-top)) + 44px); bottom: auto; left: 54px; right: var(--gap); transform: none; justify-content: space-between; font-size: 12px; padding: 5px 5px 5px 12px; }
+      #place-pop {
+        transform: none !important; left: 0; right: 0; top: auto; bottom: var(--controls-h, 108px);
+        width: auto; max-height: 55dvh; z-index: 6; overscroll-behavior: contain;
+        border-radius: 14px 14px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+      }
+      #place-pop .close { width: 38px; height: 38px; font-size: 22px; }
       #about { max-height: 85dvh; }
       #about .inner { padding: 16px 18px 22px; font-size: 14px; }
       #about .head { padding: 12px 12px 12px 18px; }
     }
     @media (max-width: 380px) {
-      #controls button { width: 32px; height: 36px; }
-      #controls .text-btn { padding: 0 6px; font-size: 11px; }
+      #controls { padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
+      #controls button { width: 34px; height: 38px; }
+      #controls .text-btn { padding: 0 7px; font-size: 11.5px; }
+    }
+    @media (max-height: 520px) and (min-width: 521px) {
+      :root { --panel-w: min(344px, 44vw); --gap: 8px; }
+      #hint { display: none; }
+      #zoom button { width: 32px; height: 32px; font-size: 18px; }
+      #card { padding: 10px 14px 12px; font-size: 13px; line-height: 1.45; }
+      #card h2 { font-size: 17px; margin: 2px 0 5px; }
+      #card .place-img img, #place-pop .place-img img { max-height: 85px; object-fit: cover; }
+      #controls { padding: 5px 8px 6px; gap: 4px; }
+      #controls .row { gap: 4px; }
+      #controls button { width: 30px; height: 32px; }
+      #controls .text-btn { padding: 0 7px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) { #tl-thumb { transition: none; } }
   </style>
@@ -274,5 +321,6 @@
   <div id="hint" aria-hidden="true">Scroll or pinch to zoom · Drag to pan · Click places &amp; terrain to learn more</div>
   <div id="loading">Unrolling the map of Bharata…</div>
   <script type="module" src="/src/main.ts"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7abce45985ee41579adc5f02adf63c25"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

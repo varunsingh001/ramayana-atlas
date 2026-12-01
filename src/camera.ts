@@ -11,7 +11,7 @@ const BOUNDS = { minX: 150, maxX: WORLD_W - 100, minY: 80, maxY: WORLD_H - 80 };
  * `insets` reserve screen space (e.g. under the story card) so framing centres in the visible area.
  */
 export class Camera {
-  insets = { right: 0, bottom: 0 };
+  insets = { top: 0, right: 0, bottom: 0 };
   /** True if the current/last pointer gesture moved the map (so it was a drag, not a click). */
   dragged = false;
   private downAt = { x: 0, y: 0 };
@@ -34,7 +34,8 @@ export class Camera {
 
   get zoom(): number { return this.world.scale.x; }
   private get viewW(): number { return Math.max(100, this.canvas.clientWidth - this.insets.right); }
-  private get viewH(): number { return Math.max(100, this.canvas.clientHeight - this.insets.bottom); }
+  private get viewH(): number { return Math.max(100, this.canvas.clientHeight - this.insets.top - this.insets.bottom); }
+  private get midY(): number { return this.insets.top + this.viewH / 2; }
   /** Minimum zoom: never shrink the map smaller than ~85% of the "fit India + Lanka in view" scale. */
   private get minZoom(): number { return Math.max(0.08, Math.min(this.viewW / WORLD_W, this.viewH / WORLD_H) * 0.85); }
 
@@ -54,7 +55,7 @@ export class Camera {
     const cx = clamp(wx, BOUNDS.minX, BOUNDS.maxX);
     const cy = clamp(wy, BOUNDS.minY, BOUNDS.maxY);
     this.world.scale.set(z);
-    this.world.position.set(this.viewW / 2 - cx * z, this.viewH / 2 - cy * z);
+    this.world.position.set(this.viewW / 2 - cx * z, this.midY - cy * z);
   }
 
   /** Zoom so a world rectangle (origin 0,0) fits the visible area. */
@@ -69,7 +70,7 @@ export class Camera {
     const z1 = clamp(Math.min(this.viewW / Math.max(1, x1 - x0), this.viewH / Math.max(1, y1 - y0)), Math.max(minZoom, this.minZoom), Math.min(maxZoom, MAX_ZOOM));
     const c1 = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
     const z0 = this.zoom;
-    const c0 = this.toWorld(this.viewW / 2, this.viewH / 2);
+    const c0 = this.toWorld(this.viewW / 2, this.midY);
     this.anim = tween(ms, t => {
       const z = z0 * Math.pow(z1 / z0, t);
       this.centerOn(c0.x + (c1.x - c0.x) * t, c0.y + (c1.y - c0.y) * t, z);
@@ -80,7 +81,7 @@ export class Camera {
   /** Animated zoom about the centre of the visible area. */
   zoomBy(factor: number, ms = 250): Promise<void> {
     this.stop();
-    const c = this.toWorld(this.viewW / 2, this.viewH / 2);
+    const c = this.toWorld(this.viewW / 2, this.midY);
     const z0 = this.zoom, z1 = clamp(z0 * factor, this.minZoom, MAX_ZOOM);
     this.anim = tween(ms, t => this.centerOn(c.x, c.y, z0 * Math.pow(z1 / z0, t)));
     return this.anim.done;
@@ -92,11 +93,11 @@ export class Camera {
   }
 
   private clampView(): void {
-    const c = this.toWorld(this.viewW / 2, this.viewH / 2);
+    const c = this.toWorld(this.viewW / 2, this.midY);
     const cx = clamp(c.x, BOUNDS.minX, BOUNDS.maxX);
     const cy = clamp(c.y, BOUNDS.minY, BOUNDS.maxY);
     if (cx !== c.x || cy !== c.y) {
-      this.world.position.set(this.viewW / 2 - cx * this.zoom, this.viewH / 2 - cy * this.zoom);
+      this.world.position.set(this.viewW / 2 - cx * this.zoom, this.midY - cy * this.zoom);
     }
   }
 

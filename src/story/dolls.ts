@@ -67,6 +67,10 @@ const DRAW: Record<string, (g: G, ring: number) => void> = {
     stand(g, ring); bow(g); body(g, 0xe8873a, GOLD); arms(g, SKIN.fair);
     head(g, SKIN.fair); hair(g); crown(g, -13.5, 4.2);
   },
+  shatrughna(g, ring) {
+    stand(g, ring); bow(g, -9); body(g, 0x9b2c5c, GOLD); arms(g, SKIN.fair);
+    head(g, SKIN.fair); hair(g); crown(g, -13.5, 4.2);
+  },
   sita(g, ring) {
     stand(g, ring); body(g, 0xc2185b, GOLD, 8); arms(g, SKIN.fair);
     head(g, SKIN.fair); hair(g);

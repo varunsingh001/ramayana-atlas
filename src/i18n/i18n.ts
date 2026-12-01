@@ -30,6 +30,8 @@ export const EN_UI = {
   cardBtn: 'Card',
   cardShow: 'Show the story card',
   cardHide: 'Hide the story card',
+  sheetExpand: 'Expand story',
+  sheetCollapse: 'Minimize story',
   everyone: 'Everyone',
   pathsEmpty: 'Start the story to follow its characters.',
   following: 'Following {name}',
