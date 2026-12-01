@@ -117,6 +117,7 @@ function patchAppShell(baseHtml: string, opts: {
   out = out.replace(/<p id="landing-sub">[^<]*<\/p>/, `<p id="landing-sub">${esc(u.landingSub)}</p>`);
   out = out.replace(/<button id="landing-begin"([^>]*)>[^<]*<\/button>/, `<button id="landing-begin"$1>${esc(u.beginBtn)}</button>`);
   out = out.replace(/<button id="landing-explore"([^>]*)>[^<]*<\/button>/, `<button id="landing-explore"$1>${esc(u.exploreBtn)}</button>`);
+  out = out.replace(/<a id="landing-stops" href="[^"]*">[^<]*<\/a>/, `<a id="landing-stops" href="/${opts.lang === 'hi' ? 'hi/' : ''}stops/">${esc(u.allStopsBtn)}</a>`);
   out = out.replace(/<button id="landing-lang"([^>]*)>[^<]*<\/button>/, `<button id="landing-lang"$1>${esc(u.langSwitchBtn)}</button>`);
   out = out.replace(/<aside id="card"[^>]*>[\s\S]*?<\/aside>/, `<aside id="card" aria-live="polite" aria-label="Story">\n${opts.cardHtml}\n  </aside>`);
   return out;
@@ -394,6 +395,13 @@ function buildSitemap(): string {
   }).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+}
+
+// Dev server mode (vite.config.ts): print one stops directory page to stdout instead of building dist/.
+const printIdx = process.argv.indexOf('--print-stops');
+if (printIdx > 0) {
+  process.stdout.write(renderStopsIndex(process.argv[printIdx + 1] === 'hi' ? 'hi' : 'en'));
+  process.exit(0);
 }
 
 const baseHtml = readFileSync(resolve(DIST, 'index.html'), 'utf8');

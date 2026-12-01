@@ -1,4 +1,4 @@
-import { onLangChange, ui } from '../i18n/i18n.ts';
+import { getLang, onLangChange, ui } from '../i18n/i18n.ts';
 import { lonLatToPixel } from '../hex.ts';
 import { reducedMotion, wait } from '../anim.ts';
 import type { Camera } from '../camera.ts';
@@ -35,6 +35,9 @@ export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () =>
     document.getElementById('landing-sub')!.textContent = u.landingSub;
     document.getElementById('landing-stats')!.textContent = u.landingStats;
     begin.textContent = u.beginBtn;
+    const stops = document.getElementById('landing-stops') as HTMLAnchorElement;
+    stops.textContent = u.allStopsBtn;
+    stops.href = `${import.meta.env.BASE_URL}${getLang() === 'hi' ? 'hi/' : ''}stops/`;
     explore.textContent = u.exploreBtn;
     lang.textContent = u.langSwitchBtn;
     lang.setAttribute('aria-label', u.langSwitchLabel);

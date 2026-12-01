@@ -296,12 +296,15 @@
     #landing-tagline { margin: .45em 0 0; font-size: clamp(18px, 1.9vw, 27px); font-weight: 600; color: #ffcf7f; letter-spacing: -0.01em; }
     #landing-sub { margin: 16px 0 28px; max-width: 46ch; font-size: clamp(14px, 1.15vw, 16.5px); line-height: 1.6; color: rgba(255,248,236,.9); }
     .landing-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .landing-actions button { padding: 14px 24px; font: 600 16px var(--font); border-radius: 12px; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+    .landing-actions :is(button, a) { display: inline-flex; align-items: center; text-decoration: none; padding: 14px 24px; font: 600 16px var(--font); border-radius: 12px; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
     .landing-actions button:disabled { opacity: .55; cursor: progress; }
     #landing-begin { color: #1b1206; background: linear-gradient(180deg, #ffc760, #f0a13a); border: 0; box-shadow: 0 8px 26px rgba(240,161,58,.4); }
     #landing-begin:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(240,161,58,.55); }
-    #landing-explore { color: #fff8ec; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-    #landing-explore:not(:disabled):hover { background: rgba(255,255,255,.2); }
+    #landing-stops { color: #fff8ec; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    #landing-stops:hover { background: rgba(255,255,255,.2); }
+    #landing-explore { margin-top: 14px; padding: 4px 0; font: 500 14px var(--font); color: rgba(255,248,236,.78); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    #landing-explore:not(:disabled):hover { color: #fff8ec; }
+    #landing-explore:disabled { opacity: .5; cursor: progress; }
     #landing button:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
     #landing-lang { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 1; padding: 6px 14px; font: 600 13px var(--font); color: #fff8ec; background: rgba(8,14,30,.45); border: 1px solid rgba(255,255,255,.35); border-radius: 16px; cursor: pointer; }
     @media (max-width: 760px), (orientation: portrait) {
@@ -310,7 +313,7 @@
       .landing-cast { height: 52px; margin-bottom: 10px; }
       #landing-sub { margin: 8px 0 14px; }
       #landing-stats { margin: -4px 0 16px; font-size: 12px; }
-      .landing-actions button { flex: 1 1 auto; padding: 13px 16px; font-size: 15px; }
+      .landing-actions :is(button, a) { flex: 1 1 auto; justify-content: center; padding: 13px 16px; font-size: 15px; }
     }
     @media (prefers-reduced-motion: reduce) { #landing { transition: none; } }
   </style>
@@ -335,8 +338,9 @@
       <p id="landing-stats">74 stops · 35 real places · 6 Kandas · English &amp; हिन्दी</p>
       <div class="landing-actions">
         <button id="landing-begin" type="button" disabled>Begin the journey</button>
-        <button id="landing-explore" type="button" disabled>Explore the map</button>
+        <a id="landing-stops" href="/stops/">Browse all 74 stops</a>
       </div>
+      <button id="landing-explore" type="button" disabled>Explore the map</button>
     </div>
   </section>
   <div id="app"></div>
