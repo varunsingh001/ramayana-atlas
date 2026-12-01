@@ -111,7 +111,7 @@ function patchAppShell(baseHtml: string, opts: {
   out = out.replace(/<button id="btn-lang"([^>]*)>[^<]*<\/button>/, `<button id="btn-lang" type="button" aria-label="${esc(u.langSwitchLabel)}">${esc(u.langSwitchBtn)}</button>`);
   out = out.replace(/<div id="loading">[^<]*<\/div>/, `<div id="loading">${esc(u.loading)}</div>`);
   // landing hero (shown on entry pages; an inline script hides it on /stop/ and /stops/ pages)
-  out = out.replace(/(<img id="landing-img"[^>]*alt=")[^"]*"/, `$1${esc(u.landingImgAlt)}"`);
+  out = out.replace(/<p id="landing-stats">[^<]*<\/p>/, `<p id="landing-stats">${esc(u.landingStats)}</p>`);
   out = out.replace(/<h2 id="landing-title">[^<]*<\/h2>/, `<h2 id="landing-title">${esc(u.appTitle)}</h2>`);
   out = out.replace(/<p id="landing-tagline">[^<]*<\/p>/, `<p id="landing-tagline">${esc(u.landingTagline)}</p>`);
   out = out.replace(/<p id="landing-sub">[^<]*<\/p>/, `<p id="landing-sub">${esc(u.landingSub)}</p>`);

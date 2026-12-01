@@ -147,7 +147,7 @@ async function main(): Promise<void> {
 
   // Landing hero: enable its buttons now the map is ready (deep links never show it)
   if (ev || stopPath || at) document.getElementById('landing')?.setAttribute('hidden', '');
-  else setupLanding(() => engine.play());
+  else setupLanding(engine, camera, () => engine.play());
 
   if (new URLSearchParams(location.search).has('debug')) {
     enableDebugHud(app, camera, map.terrain);

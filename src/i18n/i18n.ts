@@ -46,6 +46,7 @@ export const EN_UI = {
   landingTagline: 'Walk the epic, place by place.',
   landingSub: 'The Valmiki Ramayana on an interactive map of India and Lanka: 74 stops from Ayodhya to Lanka and home again, narrated in English and Hindi.',
   exploreBtn: 'Explore the map',
+  landingStats: '74 stops · 35 real places · 6 Kandas · English & हिन्दी',
   landingImgAlt: 'Rama, Sita, Lakshmana and Hanuman stand on a rocky headland at sunrise, looking toward a line of stones crossing the sea to a distant golden city on an island.',
   introText: 'Follow Rama, Sita and Lakshmana across the map of Bharata: from Ayodhya on the Sarayu, through the forests of Dandaka, to Lanka across the sea. Each step of the story happens at a real place you can explore.',
   introHint: "{total} events across six Kandas. Use ← → to step, Space to play or pause, or drag along the timeline. Click any place or patch of land to learn about it; Paths follows one character's journey.",

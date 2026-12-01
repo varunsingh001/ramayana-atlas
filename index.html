@@ -278,12 +278,20 @@
     @media (prefers-reduced-motion: reduce) { #tl-thumb { transition: none; } }
 
     /* ---- landing hero ---- */
-    #landing { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0d1a2e; color: #fff8ec; transition: opacity .6s ease, visibility .6s; }
+    /* the live map is the backdrop; the poster (a still of it) covers it until it's ready */
+    #landing { position: fixed; inset: 0; z-index: 50; overflow: hidden; color: #fff8ec; transition: opacity .6s ease, visibility .6s; }
     .no-landing #landing, #landing[hidden] { display: none; }
     #landing.closing { opacity: 0; visibility: hidden; }
-    #landing picture, #landing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% 50%; }
-    .landing-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,14,30,.78) 0%, rgba(8,14,30,.5) 30%, rgba(8,14,30,.08) 55%, rgba(8,14,30,0) 70%); }
-    .landing-content { position: absolute; left: clamp(20px, 6vw, 96px); top: 50%; transform: translateY(-55%); width: min(540px, 44vw); }
+    .landing-open :is(#card, #controls, #topbar, #zoom, #hint, #follow, #loading) { visibility: hidden; }
+    .landing-poster, .landing-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0d2a45; }
+    .landing-poster { transition: opacity .9s ease; }
+    .landing-live .landing-poster { opacity: 0; pointer-events: none; }
+    .landing-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,13,28,.94) 0%, rgba(7,13,28,.86) 34%, rgba(7,13,28,.35) 50%, rgba(7,13,28,0) 62%); }
+    .landing-content { position: absolute; left: clamp(20px, 5vw, 88px); top: 50%; transform: translateY(-52%); width: min(600px, 44vw); }
+    .landing-cast { display: flex; align-items: flex-end; gap: 2px; height: 72px; margin-bottom: 18px; }
+    .landing-cast img { height: 100%; width: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
+    .landing-cast img:nth-child(2) { height: 92%; }
+    #landing-stats { margin: -12px 0 26px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #ffcf7f; opacity: .9; }
     #landing-title { margin: 0; font-size: clamp(40px, 5.4vw, 78px); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; text-shadow: 0 2px 28px rgba(0,0,0,.35); }
     #landing-tagline { margin: .45em 0 0; font-size: clamp(18px, 1.9vw, 27px); font-weight: 600; color: #ffcf7f; letter-spacing: -0.01em; }
     #landing-sub { margin: 16px 0 28px; max-width: 46ch; font-size: clamp(14px, 1.15vw, 16.5px); line-height: 1.6; color: rgba(255,248,236,.9); }
@@ -297,30 +305,34 @@
     #landing button:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
     #landing-lang { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 1; padding: 6px 14px; font: 600 13px var(--font); color: #fff8ec; background: rgba(8,14,30,.45); border: 1px solid rgba(255,255,255,.35); border-radius: 16px; cursor: pointer; }
     @media (max-width: 760px), (orientation: portrait) {
-      #landing img { object-position: 74% 50%; }
-      .landing-shade { background: linear-gradient(180deg, rgba(8,14,30,.82) 0%, rgba(8,14,30,.55) 34%, rgba(8,14,30,0) 58%); }
-      .landing-content { top: calc(max(20px, env(safe-area-inset-top)) + 36px); left: 20px; right: 20px; width: auto; transform: none; }
-      #landing-sub { margin: 10px 0 18px; }
+      .landing-shade { background: linear-gradient(180deg, rgba(7,13,28,.95) 0%, rgba(7,13,28,.9) 46%, rgba(7,13,28,.4) 56%, rgba(7,13,28,0) 64%); }
+      .landing-content { top: calc(max(16px, env(safe-area-inset-top)) + 34px); left: 20px; right: 20px; width: auto; transform: none; }
+      .landing-cast { height: 52px; margin-bottom: 10px; }
+      #landing-sub { margin: 8px 0 14px; }
+      #landing-stats { margin: -4px 0 16px; font-size: 12px; }
       .landing-actions button { flex: 1 1 auto; padding: 13px 16px; font-size: 15px; }
     }
-    @media (orientation: portrait) { #landing img { object-position: 50% 50%; } } /* 9:16 art: heroes centred */
     @media (prefers-reduced-motion: reduce) { #landing { transition: none; } }
   </style>
 </head>
 <body>
-  <script>/* skip the landing hero for deep links (stop pages, #event=, debug #@) */ if (/\/stops?\/|#event=|#@/.test(location.pathname + location.hash)) document.documentElement.classList.add('no-landing');</script>
+  <script>/* deep links (stop pages, #event=, debug #@) skip the landing */ document.documentElement.classList.add(/\/stops?\/|#event=|#@/.test(location.pathname + location.hash) ? 'no-landing' : 'landing-open');</script>
   <section id="landing" aria-labelledby="landing-title">
-    <picture>
-      <source type="image/webp" media="(orientation: portrait)" srcset="/images/hero-portrait.webp" />
-      <source type="image/webp" srcset="/images/hero-800.webp 800w, /images/hero.webp 1376w" sizes="100vw" />
-      <img id="landing-img" src="/images/hero.jpg" width="1376" height="768" fetchpriority="high" decoding="async" alt="Rama, Sita, Lakshmana and Hanuman stand on a rocky headland at sunrise, looking toward a line of stones crossing the sea to a distant golden city on an island." />
+    <!-- poster: a still of the live map, shown until the real map is ready, then faded out -->
+    <picture class="landing-poster" aria-hidden="true">
+      <source type="image/webp" media="(orientation: portrait)" srcset="/images/landing-map-portrait.webp" />
+      <img src="/images/landing-map.webp" width="1600" height="900" fetchpriority="high" decoding="async" alt="" />
     </picture>
     <div class="landing-shade" aria-hidden="true"></div>
     <button id="landing-lang" type="button">हिन्दी</button>
     <div class="landing-content">
+      <div class="landing-cast" aria-hidden="true">
+        <img src="/sprites/rama.png" alt="" /><img src="/sprites/sita.png" alt="" /><img src="/sprites/lakshmana.png" alt="" /><img src="/sprites/hanuman.png" alt="" />
+      </div>
       <h2 id="landing-title">Ramayana Yatra</h2>
       <p id="landing-tagline">Walk the epic, place by place.</p>
       <p id="landing-sub">The Valmiki Ramayana on an interactive map of India and Lanka: 74 stops from Ayodhya to Lanka and home again, narrated in English and Hindi.</p>
+      <p id="landing-stats">74 stops · 35 real places · 6 Kandas · English &amp; हिन्दी</p>
       <div class="landing-actions">
         <button id="landing-begin" type="button" disabled>Begin the journey</button>
         <button id="landing-explore" type="button" disabled>Explore the map</button>

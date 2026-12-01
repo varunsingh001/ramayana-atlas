@@ -204,6 +204,21 @@ export class StoryEngine {
   }
 
   /** Snap tokens, trails and fog to a snapshot (no animation). */
+  /**
+   * Landing backdrop: draw every journey of the whole epic (trails, the Setu) with no fog and no figures,
+   * without changing the story position, the card or the URL. Any later goTo() restores normal state.
+   */
+  showOverview(): void {
+    const s = this.snapshot(this.events.length - 1);
+    const { tokens, fog } = this.d;
+    tokens.hideAllExcept(new Set());
+    tokens.setTrails(s.trails, s.bridges);
+    tokens.setCarry(null);
+    tokens.setPushpaka(null);
+    this.d.sparkles.setAura(null);
+    fog.visible = false;
+  }
+
   private apply(s: Snapshot): void {
     const { tokens, fog } = this.d;
     const slots = this.slots(s.pos);
