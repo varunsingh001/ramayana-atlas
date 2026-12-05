@@ -71,12 +71,42 @@
     #card .begin:hover { filter: brightness(1.08); }
 
     /* ---- top bar ---- */
-    #topbar { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); display: flex; align-items: center; gap: 10px; z-index: 3; }
+    #topbar { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--gap); display: flex; align-items: center; gap: 8px; z-index: 3; }
     #topbar #title { position: static; pointer-events: auto; color: inherit; text-decoration: none; }
-    #btn-about, #btn-lang { padding: 4px 10px; font: 600 12px var(--font); color: #f3ead7; background: rgba(20,32,48,.85); border: 1px solid rgba(243,234,215,.3); border-radius: 14px; cursor: pointer; }
-    #btn-about:hover, #btn-lang:hover { background: rgba(40,58,82,.95); }
-    #btn-about:focus-visible, #btn-lang:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+    #btn-home, #btn-about, #btn-lang { padding: 4px 10px; font: 600 12px var(--font); color: #f3ead7; background: rgba(20,32,48,.85); border: 1px solid rgba(243,234,215,.3); border-radius: 14px; cursor: pointer; }
+    #btn-home { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+    #btn-home svg { width: 13px; height: 13px; fill: currentColor; flex: none; }
+    #btn-home:hover, #btn-about:hover, #btn-lang:hover { background: rgba(40,58,82,.95); }
+    #btn-home:focus-visible, #btn-about:focus-visible, #btn-lang:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
     html[lang="hi"] #card .kanda, html[lang="hi"] #about h3, html[lang="hi"] #place-pop .sub, html[lang="hi"] #tl-kanda { letter-spacing: normal; }
+
+    /* ---- share bars (landing + story card) ---- */
+    .share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+    .share-row .share-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+    .share-row .share-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+      font: 600 12px var(--font); text-decoration: none; color: var(--ink); background: #fff8e8; border: 1px solid var(--rule);
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .share-row .share-btn:hover { border-color: var(--accent); background: #fff; transform: translateY(-1px); }
+    .share-row .share-btn svg { width: 13px; height: 13px; fill: currentColor; flex: none; }
+    .share-row .share-whatsapp svg { color: #16803c; }
+    .share-row .share-facebook svg { color: #1877f2; }
+    .share-row .share-x svg { color: #1f1a14; }
+    .landing-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+    .landing-share .share-label { font-size: 12.5px; font-weight: 500; color: rgba(255,248,236,.68); margin-right: 2px; }
+    .landing-share .share-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font: 600 12px var(--font); text-decoration: none; color: #fff8ec;
+      background: rgba(14,22,42,.58); border: 1px solid rgba(255,255,255,.22);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .landing-share .share-btn:hover { background: rgba(28,42,74,.78); border-color: rgba(255,207,127,.5); transform: translateY(-1px); }
+    .landing-share .share-btn svg { width: 13px; height: 13px; fill: currentColor; flex: none; }
+    .landing-share .share-whatsapp svg { color: #5ce27f; }
+    .landing-share .share-facebook svg { color: #6fb1ff; }
+    .landing-share .share-x svg { color: #f3ead7; }
 
     /* ---- controls ---- */
     #controls {
@@ -203,8 +233,9 @@
     @media (max-width: 760px) {
       :root { --gap: 8px; }
       #topbar { max-width: calc(100vw - 2 * var(--gap)); gap: 6px; }
-      #title { font-size: clamp(15px, 4.3vw, 18px); white-space: nowrap; }
-      #btn-about, #btn-lang { min-height: 32px; padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+      #title { font-size: clamp(14px, 4vw, 17px); white-space: nowrap; }
+      #btn-home, #btn-about, #btn-lang { min-height: 32px; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+      #btn-home span { display: none; }
       #zoom { top: calc(max(12px, env(safe-area-inset-top)) + 44px); gap: 6px; }
       #zoom button { width: 38px; height: 38px; }
       #hint { display: none; }
@@ -370,11 +401,18 @@
         <a id="landing-stops" href="/stops/">Browse all 74 stops</a>
       </div>
       <button id="landing-explore" type="button" disabled>Explore the map</button>
+      <div class="landing-share" aria-label="Share">
+        <span class="share-label">Share</span>
+        <a class="share-btn share-whatsapp" href="https://wa.me/?text=Ramayana%20Yatra%20%E2%80%94%20Interactive%20Map%20of%20Rama%27s%20Journey%20https%3A%2F%2Framayanayatra.fyi%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.94 9.94 0 0 0-8.44 15.17L2.5 21.5l4.46-1.08A9.95 9.95 0 1 0 12.04 2Zm5.79 14.08c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.12 1.01-2.41c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.1.98 2.04 1.29 2.33 1.43.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"/></svg><span>WhatsApp</span></a>
+        <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Framayanayatra.fyi%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.29-.04-1.3-.13-2.48-.13-2.45 0-4.13 1.5-4.13 4.25V9.6H7.4v3.2h2.78V21h3.32Z"/></svg><span>Facebook</span></a>
+        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?text=Ramayana%20Yatra%20%E2%80%94%20Interactive%20Map%20of%20Rama%27s%20Journey&url=https%3A%2F%2Framayanayatra.fyi%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg><span>X</span></a>
+      </div>
     </div>
   </section>
   <div id="app"></div>
   <header id="topbar">
     <h1 id="title">Ramayana Yatra</h1>
+    <button id="btn-home" type="button" aria-label="Home" title="Home"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 1.5 7.2H3.5V14h3.2V9.8h2.6V14h3.2V7.2h2z"/></svg><span>Home</span></button>
     <button id="btn-about" type="button" aria-haspopup="dialog">About</button>
     <button id="btn-lang" type="button" aria-label="Switch to Hindi">हिन्दी</button>
   </header>

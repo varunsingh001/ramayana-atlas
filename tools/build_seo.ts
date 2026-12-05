@@ -107,6 +107,7 @@ function patchAppShell(baseHtml: string, opts: {
     ? `<a id="title" href="/${opts.lang}/">${esc(u.appTitle)}</a>`
     : `<h1 id="title">${esc(u.appTitle)}</h1>`;
   out = out.replace(/<h1 id="title">[^<]*<\/h1>/, topTitleTag);
+  out = out.replace(/<button id="btn-home"([^>]*)>([\s\S]*?)<span>[^<]*<\/span><\/button>/, `<button id="btn-home" type="button" aria-label="${esc(u.homeBtn)}" title="${esc(u.homeBtn)}">$2<span>${esc(u.homeBtn)}</span></button>`);
   out = out.replace(/<button id="btn-about"([^>]*)>[^<]*<\/button>/, `<button id="btn-about"$1>${esc(u.aboutBtn)}</button>`);
   out = out.replace(/<button id="btn-lang"([^>]*)>[^<]*<\/button>/, `<button id="btn-lang" type="button" aria-label="${esc(u.langSwitchLabel)}">${esc(u.langSwitchBtn)}</button>`);
   out = out.replace(/<div id="loading">[^<]*<\/div>/, `<div id="loading">${esc(u.loading)}</div>`);
@@ -268,6 +269,13 @@ const INDEX_STYLE = `
   .grid a:hover { border-color: var(--accent); }
   .grid .num { font-size: 12px; font-weight: 700; color: var(--accent); min-width: 24px; }
   .grid .loc { margin-left: auto; font-size: 12.5px; color: var(--muted); text-align: right; }
+  .share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 8px; }
+  .share-row .share-label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  .share-row .share-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; font: 600 12.5px var(--font); text-decoration: none; color: var(--ink); background: #fff8e8; border: 1px solid var(--rule); }
+  .share-row .share-btn:hover { border-color: var(--accent); }
+  .share-row .share-btn svg { width: 13px; height: 13px; fill: currentColor; }
+  .share-row .share-whatsapp svg { color: #16803c; }
+  .share-row .share-facebook svg { color: #1877f2; }
   @media (max-width: 600px) { .card { padding: 18px 16px; } .grid .loc { display: none; } }
 `;
 
@@ -296,6 +304,8 @@ function renderStopsIndex(lang: 'en' | 'hi'): string {
   }).join('\n');
 
   const mapCta = lang === 'hi' ? 'संवादात्मक मानचित्र खोलें →' : 'Open the interactive map →';
+  const shareText = `${title} — ${u.appTitle}`;
+  const shareBar = `<div class="share-row" aria-label="${esc(u.shareLabel)}"><span class="share-label">${esc(u.shareLabel)}</span><a class="share-btn share-whatsapp" href="https://wa.me/?text=${encodeURIComponent(`${shareText} ${canonical}`)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.94 9.94 0 0 0-8.44 15.17L2.5 21.5l4.46-1.08A9.95 9.95 0 1 0 12.04 2Zm5.79 14.08c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.12 1.01-2.41c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.1.98 2.04 1.29 2.33 1.43.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"/></svg>WhatsApp</a><a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.29-.04-1.3-.13-2.48-.13-2.45 0-4.13 1.5-4.13 4.25V9.6H7.4v3.2h2.78V21h3.32Z"/></svg>Facebook</a><a class="share-btn share-x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonical)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg>X</a></div>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -314,6 +324,7 @@ function renderStopsIndex(lang: 'en' | 'hi'): string {
 <body>
   <header>
     <a class="brand" href="/${lang}/">${esc(u.appTitle)}</a>
+    <a class="pill" href="/${lang}/">${esc(u.homeBtn)}</a>
     <a class="pill" href="${lang === 'hi' ? '/stops/' : '/hi/stops/'}">${esc(u.langSwitchBtn)}</a>
   </header>
   <main>
@@ -322,6 +333,7 @@ function renderStopsIndex(lang: 'en' | 'hi'): string {
       <h1>${esc(u.allStopsBtn)}</h1>
       <p>${esc(desc)}</p>
       <a class="cta" href="/${lang}/">${esc(mapCta)}</a>
+      ${shareBar}
       ${sections}
     </section>
   </main>

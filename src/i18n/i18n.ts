@@ -7,7 +7,12 @@ export type Lang = 'en' | 'hi';
 export const EN_UI = {
   appTitle: 'Ramayana Yatra',
   docTitle: "Ramayana Yatra — Interactive Map of Rama's Journey",
+  homeBtn: 'Home',
   aboutBtn: 'About',
+  shareLabel: 'Share',
+  shareWhatsApp: 'Share on WhatsApp',
+  shareFacebook: 'Share on Facebook',
+  shareX: 'Share on X',
   allStopsBtn: 'Browse all 74 stops',
   langSwitchBtn: 'हिन्दी',
   langSwitchLabel: 'Switch to Hindi',

@@ -312,6 +312,60 @@ def india_boundary() -> list[list[float]]:
     return rings
 
 
+def state_borders() -> list[list[float]]:
+    """Internal Indian state/UT boundaries (post-2019), as flat [lon, lat, ...] polylines.
+    Draws only segments shared between two different Indian states/UTs (never outer borders or coastlines)."""
+    path = RAW / "india_states.geojson"
+    if not path.exists():
+        return []
+    feats = json.loads(path.read_text())["features"]
+    img = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(img)
+    for k, f in enumerate(feats, start=1):
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            d.polygon([to_raster(x, y) for x, y in poly[0]], fill=k)
+            for hole in poly[1:]:
+                d.polygon([to_raster(x, y) for x, y in hole], fill=0)
+    state_img = np.asarray(img)
+
+    off = 0.035  # degrees to each side of segment midpoint
+    lines: list[list[float]] = []
+    for k, f in enumerate(feats, start=1):
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            ring = np.array(poly[0])
+            if len(ring) < 2:
+                continue
+            a, b = ring[:-1], ring[1:]
+            mid = (a + b) / 2
+            dv = b - a
+            n = np.hypot(dv[:, 0], dv[:, 1])
+            n[n == 0] = 1
+            nx, ny = -dv[:, 1] / n * off, dv[:, 0] / n * off
+            left = raster_lookup(state_img, mid[:, 0] + nx, mid[:, 1] + ny)
+            right = raster_lookup(state_img, mid[:, 0] - nx, mid[:, 1] - ny)
+            # Keep only shared internal borders between state k and a higher-ID state (deduplicated).
+            keep = ((left == k) & (right > k)) | ((right == k) & (left > k))
+            run: list = []
+            for i, flag in enumerate(keep):
+                if flag:
+                    if not run:
+                        run.append(a[i])
+                    run.append(b[i])
+                elif run:
+                    lines.append(run); run = []
+            if run:
+                lines.append(run)
+    out = []
+    for line in lines:
+        s = douglas_peucker(np.array(line), 0.02)
+        length = float(np.hypot(*np.diff(s, axis=0).T).sum()) if len(s) >= 2 else 0.0
+        if length >= 0.12:
+            out.append([round(float(v), 3) for v in s.ravel()])
+    return out
+
+
 # ---------- elevation ----------
 def load_elevation():
     data = np.loadtxt(RAW / "etopo.csv", delimiter=",", dtype=np.float32)
@@ -405,7 +459,7 @@ def main() -> None:
     depth_q = np.clip(np.where(is_land, 0, -emean) / 25, 0, 255).astype(np.uint8)  # 25 m steps, caps at ~6 km
 
     doc = {
-        "version": 4,
+        "version": 5,
         "cols": COLS, "rows": ROWS, "hexSize": HEX_SIZE,
         "bbox": [LON0, LAT0, LON1, LAT1],
         "terrain": base64.b64encode(t.tobytes()).decode(),
@@ -415,8 +469,9 @@ def main() -> None:
         "rivers": rivers,
         "india": india_boundary(),  # outer rings, flat [lon, lat, ...]
         "borders": country_borders(land_img),  # other countries' land borders, flat polylines
+        "states": state_borders(),  # internal Indian state/UT boundaries, flat polylines
         "sources": ["Natural Earth 10m (public domain)", "Natural Earth 10m admin-0, India point of view",
-                    "NOAA ETOPO1 (public domain)"],
+                    "India state boundaries (DataMeet / Census 2011 lineage)", "NOAA ETOPO1 (public domain)"],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, separators=(",", ":")))

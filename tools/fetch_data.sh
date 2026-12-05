@@ -18,6 +18,13 @@ fetch "$NE/ne_10m_minor_islands.geojson" minor_islands.geojson
 fetch "$NE/ne_10m_rivers_lake_centerlines.geojson" rivers.geojson
 # Country borders as depicted by the Government of India (Natural Earth "point of view" edition).
 fetch "$NE/ne_10m_admin_0_countries_ind.geojson" india_pov.geojson
+# India state and UT boundaries (post-2019 Ladakh/J&K, Telangana, Dadra & Daman merger).
+if [[ ! -s "raw/india_states.geojson" ]]; then
+  echo "fetching india_states.geojson"
+  curl -fsSL --retry 3 "https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/geojson/india.geojson" -o raw/india_full.geojson.part
+  python3 -c 'import json; d=json.load(open("raw/india_full.geojson.part")); b={}; [b.setdefault(f["properties"]["st_nm"],{"type":"Feature","properties":{"st_nm":f["properties"]["st_nm"]},"geometry":f["geometry"]}) for f in d["features"] if not f["properties"].get("district")]; [b.setdefault(f["properties"]["st_nm"],{"type":"Feature","properties":{"st_nm":f["properties"]["st_nm"]},"geometry":f["geometry"]}) for f in d["features"] if f["properties"].get("district")==f["properties"].get("st_nm")]; open("raw/india_states.geojson","w").write(json.dumps({"type":"FeatureCollection","features":[b[k] for k in sorted(b)]}))'
+  rm -f raw/india_full.geojson.part
+fi
 # lat 4..38, lon 65..99, every 2nd sample (~2 arc-min). CSV: lat,lon,altitude
 fetch "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.csv0?altitude%5B(4):2:(38)%5D%5B(65):2:(99)%5D" etopo.csv
 

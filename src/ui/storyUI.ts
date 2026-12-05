@@ -5,6 +5,7 @@ import type { Content, StoryEvent } from '../story/content.ts';
 import { formatKm } from '../geo.ts';
 import { fmt, getLang, onLangChange, txChar, txEvent, txKanda, txLoc, ui } from '../i18n/i18n.ts';
 import { placeFigure } from './placeImage.ts';
+import { makeShareRow, publicOrigin } from './share.ts';
 import { Timeline } from './timeline.ts';
 
 /** Builds a DOM element; text is always set via textContent (never parsed as HTML). */
@@ -121,6 +122,11 @@ export class StoryUI {
     const u = ui();
     if (!/^\/(?:(?:en|hi)\/)?stop\//.test(location.pathname)) document.title = u.docTitle;
     document.getElementById('title')!.textContent = u.appTitle;
+    const homeBtn = document.getElementById('btn-home')!;
+    homeBtn.setAttribute('aria-label', u.homeBtn);
+    homeBtn.title = u.homeBtn;
+    const homeSpan = homeBtn.querySelector('span');
+    if (homeSpan) homeSpan.textContent = u.homeBtn;
     document.getElementById('btn-about')!.textContent = u.aboutBtn;
     const langBtn = document.getElementById('btn-lang')!;
     langBtn.textContent = u.langSwitchBtn;
@@ -314,6 +320,7 @@ export class StoryUI {
     const stopsLink = el('a', '', u.allStopsBtn);
     stopsLink.href = `${import.meta.env.BASE_URL}${getLang() === 'hi' ? 'hi/' : ''}stops/`;
     stopsP.append(stopsLink);
+    const shareUrl = `${publicOrigin()}${getLang() === 'hi' ? '/hi/' : '/'}`;
     return [
       this.sheetBar(u.appTitle),
       el('h2', '', u.appTitle),
@@ -322,6 +329,7 @@ export class StoryUI {
       el('p', 'hint', fmt(u.introHint, { total })),
       el('p', 'src', u.introSource),
       stopsP,
+      makeShareRow(shareUrl, `${u.docTitle} — ${u.landingTagline}`),
     ];
   }
 
@@ -395,6 +403,8 @@ export class StoryUI {
     const whoKm = this.engine.travelledKm(who.id, this.engine.index);
     if (whoKm > 0) out.push(el('p', 'total', fmt(u.travelledTotal, { name: who.name, km: formatKm(whoKm) })));
     if (this.engine.isLast) out.push(el('p', 'hint', u.endingHint));
+    const shareUrl = `${publicOrigin()}${getLang() === 'hi' ? '/hi' : ''}/stop/${e.id}/`;
+    out.push(makeShareRow(shareUrl, `${te.title} (${loc.name}) — ${u.appTitle}`));
     return out;
   }
 }

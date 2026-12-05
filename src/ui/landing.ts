@@ -3,6 +3,7 @@ import { lonLatToPixel } from '../hex.ts';
 import { reducedMotion, wait } from '../anim.ts';
 import type { Camera } from '../camera.ts';
 import type { StoryEngine } from '../story/engine.ts';
+import { publicOrigin, shareHref, type ShareTarget } from './share.ts';
 
 /** Regions the landing camera drifts through: the whole journey (full India incl. J&K/Ladakh + Lanka), then its chapters north → south. */
 const TOUR: [number, number, number, number][] = [ // [lonW, latS, lonE, latN]
@@ -16,17 +17,18 @@ const LEG_MS = 7500;
 
 /**
  * Full-screen landing: the live map (every journey of the epic drawn as trails) drifts behind a text
- * panel. The static HTML (title, poster image) paints before the map loads; the poster fades out once
- * the live map is ready. Deep links (stop pages, #event=, #@) skip it via an inline script.
+ * panel. Returns an `open()` handle so the Home button can bring the landing screen back anytime.
  */
-export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () => void): void {
+export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () => void, startOpen = true): { reopen(): void } {
   const root = document.getElementById('landing');
-  if (!root || root.hidden || document.documentElement.classList.contains('no-landing')) return;
   const html = document.documentElement;
+  if (!root) return { reopen: () => {} };
+
   const begin = document.getElementById('landing-begin') as HTMLButtonElement;
   const explore = document.getElementById('landing-explore') as HTMLButtonElement;
   const lang = document.getElementById('landing-lang') as HTMLButtonElement;
   const content = root.querySelector('.landing-content') as HTMLElement;
+  const shareBox = root.querySelector('.landing-share') as HTMLElement | null;
 
   const render = () => {
     const u = ui();
@@ -41,6 +43,21 @@ export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () =>
     explore.textContent = u.exploreBtn;
     lang.textContent = u.langSwitchBtn;
     lang.setAttribute('aria-label', u.langSwitchLabel);
+    if (shareBox) {
+      shareBox.setAttribute('aria-label', u.shareLabel);
+      const lbl = shareBox.querySelector('.share-label');
+      if (lbl) lbl.textContent = u.shareLabel;
+      const url = `${publicOrigin()}${getLang() === 'hi' ? '/hi/' : '/'}`;
+      const text = `${u.docTitle} — ${u.landingTagline}`;
+      const map: [ShareTarget, string][] = [['whatsapp', u.shareWhatsApp], ['facebook', u.shareFacebook], ['x', u.shareX]];
+      for (const [target, aria] of map) {
+        const a = shareBox.querySelector(`.share-${target}`) as HTMLAnchorElement | null;
+        if (!a) continue;
+        a.href = shareHref(target, url, text);
+        a.setAttribute('aria-label', aria);
+        a.title = aria;
+      }
+    }
   };
 
   // The map sits beside the text panel (desktop: to its right; portrait phones: below it).
@@ -57,36 +74,49 @@ export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () =>
     return [a.x, a.y, b.x, b.y] as const;
   };
 
-  let open = true;
-  const tour = async () => {
+  let open = false;
+  let tourGen = 0;
+  const tour = async (g: number) => {
     camera.stop();
     const [x0, y0, x1, y1] = rect(0);
     await camera.flyToRect(x0, y0, x1, y1, 0, 0.05, 3);
-    if (reducedMotion) return;
+    if (reducedMotion || g !== tourGen) return;
     await wait(3500); // hold on the whole journey first
-    for (let k = 1; open; k = (k + 1) % TOUR.length) {
+    for (let k = 1; open && g === tourGen; k = (k + 1) % TOUR.length) {
       const [a, b, c, d] = rect(k);
       await camera.flyToRect(a, b, c, d, LEG_MS, 0.05, 3);
-      if (open) await wait(k === 0 ? 3500 : 1500);
+      if (open && g === tourGen) await wait(k === 0 ? 3500 : 1500);
     }
   };
 
-  engine.showOverview();
-  lockInsets();
-  void tour();
   const onResize = () => { if (open) lockInsets(); };
   window.addEventListener('resize', onResize);
-  html.classList.add('landing-live'); // fades the poster out, revealing the live map
+
+  const show = () => {
+    open = true;
+    tourGen++;
+    engine.pause();
+    html.classList.remove('no-landing');
+    html.classList.add('landing-open', 'landing-live');
+    root.hidden = false;
+    root.classList.remove('closing');
+    render();
+    engine.showOverview();
+    lockInsets();
+    void tour(tourGen);
+    begin.disabled = explore.disabled = false;
+    begin.focus({ preventScroll: true });
+  };
 
   const close = (): void => {
     if (!open) return;
     open = false;
+    tourGen++;
     camera.stop();
     camera.lockedInsets = null;
-    window.removeEventListener('resize', onResize);
     html.classList.remove('landing-open');
     root.classList.add('closing');
-    const done = () => { root.hidden = true; };
+    const done = () => { if (!open) root.hidden = true; };
     root.addEventListener('transitionend', done, { once: true });
     setTimeout(done, 800);
     document.getElementById('btn-play')?.focus({ preventScroll: true });
@@ -104,7 +134,7 @@ export function setupLanding(engine: StoryEngine, camera: Camera, onBegin: () =>
   explore.onclick = () => { close(); void engine.goTo(-1, false); };
   lang.onclick = () => document.getElementById('btn-lang')?.click();
   onLangChange(() => { render(); if (open) lockInsets(); });
-  render();
-  begin.disabled = explore.disabled = false;
-  begin.focus({ preventScroll: true });
+
+  if (startOpen) show();
+  return { reopen: show };
 }

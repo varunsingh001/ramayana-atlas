@@ -13,6 +13,7 @@ const STYLES: Record<GeoLabel['kind'] | 'river' | 'epic', TextStyleOptions> = {
   region: { fontFamily: FONT, fontSize: 13.5, fontWeight: '500', letterSpacing: 0.5, padding: 4, fill: 0xfff6e0, stroke: HALO },
   sea:    { fontFamily: FONT, fontSize: 14, fontWeight: '500', letterSpacing: 5, padding: 4, fill: 0xb9d6ee },
   strait: { fontFamily: FONT, fontSize: 11, fontWeight: '500', letterSpacing: 0.5, padding: 4, fill: 0xd2e6f6 },
+  state:  { fontFamily: FONT, fontSize: 9.5, fontWeight: '600', letterSpacing: 1.8, align: 'center', padding: 4, fill: 0xf4ebd6, stroke: { color: 0x1c1408, width: 2, alpha: 0.45, join: 'round' } },
   river:  { fontFamily: FONT, fontSize: 10.5, fontWeight: '500', fontStyle: 'italic', padding: 4, fill: 0xdcefff, stroke: { ...HALO, color: 0x10304d, width: 2.5 } },
   epic:   { fontFamily: FONT, fontSize: 9.5, fontWeight: '600', letterSpacing: 1.5, padding: 4, fill: 0xffd98a, stroke: HALO },
 };
@@ -49,7 +50,9 @@ export class LabelLayer extends Container {
 }
 
 export function addGeoLabels(layer: LabelLayer, labels: GeoLabel[]): void {
-  for (const l of labels) {
+  // Add subtle modern state names first so geographic ranges and story pins always render on top.
+  const ordered = [...labels].sort((a, b) => (a.kind === 'state' ? 0 : 1) - (b.kind === 'state' ? 0 : 1));
+  for (const l of ordered) {
     const c = new Container();
     c.position.copyFrom(lonLatToPixel(l.lon, l.lat));
     c.rotation = (l.angle * Math.PI) / 180;
@@ -62,7 +65,7 @@ export function addGeoLabels(layer: LabelLayer, labels: GeoLabel[]): void {
     const sync = () => {
       const hi = getLang() === 'hi';
       const tr = txGeoLabel(l);
-      const upper = !hi && (l.kind === 'range' || l.kind === 'sea');
+      const upper = !hi && (l.kind === 'range' || l.kind === 'sea' || l.kind === 'state');
       main.style.letterSpacing = hi ? 0 : baseSpacing;
       main.text = upper ? tr.text.toUpperCase() : tr.text;
       if (epic && tr.epic) {
@@ -73,7 +76,7 @@ export function addGeoLabels(layer: LabelLayer, labels: GeoLabel[]): void {
     };
     sync();
     layer.onRefresh(sync);
-    layer.add(c, l.zoom[0], l.zoom[1]);
+    layer.add(c, l.zoom[0], l.zoom[1], l.kind === 'state' ? 0.56 : 1);
   }
 }
 

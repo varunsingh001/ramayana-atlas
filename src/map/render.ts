@@ -178,13 +178,15 @@ export function renderRivers(rivers: RiverData[]): Graphics {
 export class BoundaryLayer extends Container {
   private rings: number[][];
   private borders: number[][];
+  private states: number[][];
   private line = new Graphics();
   private drawnZoom = 0;
 
-  constructor(indiaRings: number[][], borders: number[][]) {
+  constructor(indiaRings: number[][], borders: number[][], states: number[][] = []) {
     super();
     this.rings = indiaRings.map(toWorld);
     this.borders = borders.map(toWorld);
+    this.states = states.map(toWorld);
     const tint = new Graphics();
     for (const r of this.rings) tint.poly(r).fill({ color: 0xff9933, alpha: 0.1 });
     this.addChild(tint, this.line);
@@ -196,6 +198,16 @@ export class BoundaryLayer extends Container {
     this.drawnZoom = zoom;
     const px = 1 / zoom; // world units per screen pixel
     const g = this.line.clear();
+
+    // Modern Indian state/UT boundaries: fine dashed administrative lines, kept subtle so story trails dominate.
+    if (this.states.length) {
+      const stateAlpha = clamp(0.24 + (zoom - 0.3) * 0.28, 0.24, 0.38);
+      traceDashed(g, this.states, 4.5 * px, 3.5 * px);
+      g.stroke({ width: 1.9 * px, color: 0xf7eed8, alpha: stateAlpha * 0.45, cap: 'round' });
+      traceDashed(g, this.states, 4.5 * px, 3.5 * px);
+      g.stroke({ width: 1.0 * px, color: 0x261d12, alpha: stateAlpha, cap: 'round' });
+    }
+
     const traceBorders = () => {
       for (const b of this.borders) {
         g.moveTo(b[0], b[1]);
@@ -210,6 +222,32 @@ export class BoundaryLayer extends Container {
     g.stroke({ width: 5 * px, color: 0x3b1d00, alpha: 0.3, join: 'round' });
     for (const r of this.rings) g.poly(r);
     g.stroke({ width: 2.75 * px, color: 0xff9933, alpha: 0.7, join: 'round' });
+  }
+}
+
+/** Dashed flat [x, y, ...] polylines with screen-space dash/gap lengths (scaled by px). */
+function traceDashed(g: Graphics, lines: number[][], dash: number, gap: number): void {
+  for (const pts of lines) {
+    if (pts.length < 4) continue;
+    let draw = true, left = dash;
+    for (let i = 2; i < pts.length; i += 2) {
+      let ax = pts[i - 2], ay = pts[i - 1];
+      const bx = pts[i], by = pts[i + 1];
+      let seg = Math.hypot(bx - ax, by - ay);
+      if (draw) g.moveTo(ax, ay);
+      while (seg > 0) {
+        const step = Math.min(left, seg);
+        const u = step / seg;
+        const nx = ax + (bx - ax) * u, ny = ay + (by - ay) * u;
+        if (draw) g.lineTo(nx, ny);
+        ax = nx; ay = ny; seg -= step; left -= step;
+        if (left <= 1e-6) {
+          draw = !draw;
+          left = draw ? dash : gap;
+          if (draw) g.moveTo(ax, ay);
+        }
+      }
+    }
   }
 }
 

@@ -36,7 +36,7 @@ async function main(): Promise<void> {
 
   // Layer order: terrain → rivers → borders → hover outline → labels & pins → fog → trails & figures → sparkles
   const world = new Container();
-  const boundaries = new BoundaryLayer(map.india, map.borders);
+  const boundaries = new BoundaryLayer(map.india, map.borders, map.states);
   const hover = createHoverMarker();
   const labels = new LabelLayer();
   addRiverLabels(labels, map.rivers);
@@ -145,9 +145,16 @@ async function main(): Promise<void> {
     }
   }
 
-  // Landing hero: enable its buttons now the map is ready (deep links never show it)
-  if (ev || stopPath || at) document.getElementById('landing')?.setAttribute('hidden', '');
-  else setupLanding(engine, camera, () => engine.play());
+  // Landing hero: enable its buttons now the map is ready (deep links start closed, Home reopens it)
+  const startOpen = !(ev || stopPath || at);
+  const landing = setupLanding(engine, camera, () => engine.play(), startOpen);
+  document.getElementById('btn-home')!.onclick = () => {
+    if (stopPath) location.assign(`${import.meta.env.BASE_URL}${getLang() === 'hi' ? 'hi/' : ''}`);
+    else {
+      if (popup?.isOpen) popup.close();
+      landing.reopen();
+    }
+  };
 
   if (new URLSearchParams(location.search).has('debug')) {
     enableDebugHud(app, camera, map.terrain);
