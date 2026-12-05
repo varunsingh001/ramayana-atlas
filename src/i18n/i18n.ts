@@ -168,7 +168,7 @@ export async function initLang(): Promise<void> {
 
 export async function setLang(lang: Lang, notify = true): Promise<void> {
   if (lang === 'hi' && !hiData) {
-    const res = await fetch(`${import.meta.env.BASE_URL}data/hi.json`);
+    const res = await fetch(`${import.meta.env.BASE_URL}data/hi.json?v=5`);
     if (!res.ok) throw new Error(`hi.json: HTTP ${res.status}`);
     hiData = await res.json();
   }
