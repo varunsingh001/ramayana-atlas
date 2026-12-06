@@ -11,7 +11,7 @@
   ],
   "events": [
     {
-      "id": "putrakameshti", "magic": true, "order": 1, "kanda": "bala", "location": "ayodhya",
+      "id": "putrakameshti", "fx": "divine", "magic": true, "order": 1, "kanda": "bala", "location": "ayodhya",
       "title": "A king prays for sons",
       "present": ["dasharatha", "vasishtha", "rishyashringa"],
       "text": "King Dasharatha of Ayodhya is rich and just, but he has no heir. After a great horse sacrifice, the sage Rishyashringa performs the putrakameshti rite. A radiant being rises from the fire with a bowl of sacred payasa, which the king shares among his three queens.",
@@ -19,7 +19,7 @@
       "source": "Bala Kanda, sargas 8–16"
     },
     {
-      "id": "birth-of-princes", "order": 2, "kanda": "bala", "location": "ayodhya",
+      "id": "birth-of-princes", "fx": "petals", "order": 2, "kanda": "bala", "location": "ayodhya",
       "title": "Four princes are born",
       "present": ["dasharatha", "kausalya", "kaikeyi", "sumitra"],
       "place": [{ "char": "rama", "at": "ayodhya" }, { "char": "lakshmana", "at": "ayodhya" }, { "char": "bharata", "at": "ayodhya" }, { "char": "shatrughna", "at": "ayodhya" }],
@@ -50,7 +50,7 @@
       "source": "Bala Kanda, sargas 22–23"
     },
     {
-      "id": "tataka", "magic": true, "order": 5, "kanda": "bala", "location": "tataka_vana",
+      "id": "tataka", "fx": "battle", "magic": true, "order": 5, "kanda": "bala", "location": "tataka_vana",
       "title": "Tataka is slain",
       "present": ["vishvamitra", "rama", "lakshmana", "tataka"],
       "moves": [
@@ -76,7 +76,7 @@
       "source": "Bala Kanda, sargas 29–30"
     },
     {
-      "id": "ahalya", "magic": true, "order": 7, "kanda": "bala", "location": "ahalya_ashram",
+      "id": "ahalya", "fx": "divine", "magic": true, "order": 7, "kanda": "bala", "location": "ahalya_ashram",
       "title": "Ahalya is freed",
       "present": ["vishvamitra", "rama", "lakshmana", "ahalya"],
       "moves": [
@@ -103,7 +103,7 @@
       "source": "Bala Kanda, sargas 50, 66"
     },
     {
-      "id": "shiva-dhanush", "magic": true, "order": 9, "kanda": "bala", "location": "mithila",
+      "id": "shiva-dhanush", "fx": "divine", "magic": true, "order": 9, "kanda": "bala", "location": "mithila",
       "title": "The bow of Shiva breaks",
       "present": ["rama", "lakshmana", "sita", "janaka", "vishvamitra"],
       "text": "Kings have failed even to lift the bow, which is carried in on an iron cart. Rama lifts it easily and strings it, and as he draws it the bow snaps with a sound like thunder. Janaka gives Sita to Rama.",
@@ -111,7 +111,7 @@
       "source": "Bala Kanda, sarga 67"
     },
     {
-      "id": "vivaha", "order": 10, "kanda": "bala", "location": "mithila",
+      "id": "vivaha", "fx": "petals", "order": 10, "kanda": "bala", "location": "mithila",
       "title": "Four weddings",
       "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "dasharatha", "janaka", "vasishtha", "vishvamitra"],
       "moves": [
@@ -124,7 +124,7 @@
       "source": "Bala Kanda, sargas 68–73"
     },
     {
-      "id": "parashurama", "magic": true, "order": 11, "kanda": "bala", "location": "parashurama_meeting",
+      "id": "parashurama", "fx": "divine", "magic": true, "order": 11, "kanda": "bala", "location": "parashurama_meeting",
       "title": "Parashurama's challenge",
       "present": ["rama", "dasharatha", "parashurama"],
       "moves": [
@@ -139,7 +139,7 @@
       "source": "Bala Kanda, sargas 74–76"
     },
     {
-      "id": "return-ayodhya", "order": 12, "kanda": "bala", "location": "ayodhya",
+      "id": "return-ayodhya", "fx": "petals", "order": 12, "kanda": "bala", "location": "ayodhya",
       "title": "Home to Ayodhya",
       "present": ["rama", "sita", "dasharatha", "bharata", "shatrughna"],
       "moves": [
@@ -258,7 +258,7 @@
       "source": "Ayodhya Kanda, sargas 55–56, 94–95"
     },
     {
-      "id": "dasharatha-dies", "order": 23, "kanda": "ayodhya", "location": "ayodhya",
+      "id": "dasharatha-dies", "fx": "sorrow", "order": 23, "kanda": "ayodhya", "location": "ayodhya",
       "title": "Dasharatha dies",
       "present": ["dasharatha", "kausalya", "sumitra"],
       "text": "When Sumantra returns alone, Dasharatha collapses. He tells Kausalya of a youthful sin: hunting by sound, he once killed young Shravana Kumara, and the boy's blind father cursed him to die grieving for a son. On the sixth night he dies calling Rama's name.",
@@ -328,7 +328,7 @@
     },
 
     {
-      "id": "viradha", "order": 29, "kanda": "aranya", "location": "sharabhanga_ashram",
+      "id": "viradha", "fx": "battle", "order": 29, "kanda": "aranya", "location": "sharabhanga_ashram",
       "title": "Into the Dandaka forest",
       "present": ["rama", "sita", "lakshmana"],
       "moves": [
@@ -388,7 +388,7 @@
       "source": "Aranya Kanda, sargas 17–18"
     },
     {
-      "id": "khara-dushana", "order": 34, "kanda": "aranya", "location": "janasthana",
+      "id": "khara-dushana", "fx": "battle", "order": 34, "kanda": "aranya", "location": "janasthana",
       "title": "Rama alone against an army",
       "present": ["rama", "lakshmana", "sita", "shurpanakha"],
       "text": "Shurpanakha runs to her brother Khara at Janasthana. Fourteen rakshasas are sent and destroyed, then Khara, Dushana and Trishiras come with fourteen thousand. Lakshmana guards Sita in a cave while Rama fights the whole army alone and slays them all.",
@@ -422,7 +422,7 @@
       "source": "Aranya Kanda, sargas 46–49"
     },
     {
-      "id": "jatayu-fights", "order": 38, "kanda": "aranya", "location": "jatayu_fall",
+      "id": "jatayu-fights", "fx": "battle", "order": 38, "kanda": "aranya", "location": "jatayu_fall",
       "title": "Jatayu's last battle",
       "present": ["jatayu", "ravana", "sita"],
       "moves": [
@@ -446,7 +446,7 @@
       "source": "Aranya Kanda, sargas 52–56"
     },
     {
-      "id": "jatayu-dies", "order": 40, "kanda": "aranya", "location": "jatayu_fall",
+      "id": "jatayu-dies", "fx": "sorrow", "order": 40, "kanda": "aranya", "location": "jatayu_fall",
       "title": "Rama's grief and Jatayu's rites",
       "present": ["rama", "lakshmana", "jatayu"],
       "moves": [
@@ -504,7 +504,7 @@
       "source": "Kishkindha Kanda, sargas 5–7"
     },
     {
-      "id": "vali", "order": 45, "kanda": "kishkindha", "location": "kishkindha",
+      "id": "vali", "fx": "battle", "order": 45, "kanda": "kishkindha", "location": "kishkindha",
       "title": "The death of Vali",
       "present": ["rama", "lakshmana", "sugriva", "hanuman", "vali", "tara"],
       "moves": [
@@ -586,7 +586,7 @@
       "source": "Sundara Kanda, sargas 14–40"
     },
     {
-      "id": "lanka-burns", "magic": true, "order": 53, "kanda": "sundara", "location": "lanka",
+      "id": "lanka-burns", "fx": "fire", "magic": true, "order": 53, "kanda": "sundara", "location": "lanka",
       "title": "Lanka burns",
       "present": ["hanuman", "ravana", "indrajit", "vibhishana"],
       "moves": [{ "char": "hanuman", "from": "ashoka_vatika", "to": "lanka", "mode": "walk" }],
@@ -675,7 +675,7 @@
       "source": "Yuddha Kanda, sargas 41–42"
     },
     {
-      "id": "nagapasha", "magic": true, "order": 62, "kanda": "yuddha", "location": "lanka",
+      "id": "nagapasha", "fx": "battle", "magic": true, "order": 62, "kanda": "yuddha", "location": "lanka",
       "title": "The serpent arrows",
       "present": ["rama", "lakshmana", "indrajit", "sugriva"],
       "text": "Ravana's son Indrajit, invisible in the clouds, binds Rama and Lakshmana with serpent arrows, the nagapasha. Sita is flown over the battlefield and believes them dead. Then Garuda, the king of birds, arrives and the serpents flee.",
@@ -683,7 +683,7 @@
       "source": "Yuddha Kanda, sargas 44–50"
     },
     {
-      "id": "kumbhakarna", "order": 63, "kanda": "yuddha", "location": "lanka",
+      "id": "kumbhakarna", "fx": "battle", "order": 63, "kanda": "yuddha", "location": "lanka",
       "title": "Kumbhakarna awakes",
       "present": ["kumbhakarna", "ravana", "rama"],
       "text": "Ravana wakes his giant brother Kumbhakarna from his long sleep with drums, elephants and mountains of food. Kumbhakarna tells Ravana plainly that he is wrong, yet fights for him out of loyalty. He devours vanaras by the hundred until Rama's arrows cut him down.",
@@ -710,7 +710,7 @@
       "source": "Yuddha Kanda, sarga 74; sargas 101–102"
     },
     {
-      "id": "indrajit", "order": 66, "kanda": "yuddha", "location": "lanka",
+      "id": "indrajit", "fx": "battle", "order": 66, "kanda": "yuddha", "location": "lanka",
       "title": "Indrajit falls",
       "present": ["lakshmana", "indrajit", "vibhishana", "hanuman"],
       "text": "Indrajit makes an illusory Sita and kills her before Hanuman's eyes, then goes to the Nikumbhila shrine for a rite that would make him invincible. Guided by Vibhishana, Lakshmana breaks the rite and, after a long duel, kills Indrajit.",
@@ -718,7 +718,7 @@
       "source": "Yuddha Kanda, sargas 80–92"
     },
     {
-      "id": "ravana-falls", "magic": true, "order": 67, "kanda": "yuddha", "location": "lanka",
+      "id": "ravana-falls", "fx": "battle", "magic": true, "order": 67, "kanda": "yuddha", "location": "lanka",
       "title": "Rama and Ravana",
       "present": ["rama", "ravana", "lakshmana", "vibhishana"],
       "exit": ["ravana"],
@@ -727,7 +727,7 @@
       "source": "Yuddha Kanda, sargas 100–108"
     },
     {
-      "id": "sita-returns", "magic": true, "order": 68, "kanda": "yuddha", "location": "suvela",
+      "id": "sita-returns", "fx": "fire", "magic": true, "order": 68, "kanda": "yuddha", "location": "suvela",
       "title": "Sita's ordeal by fire",
       "present": ["sita", "rama", "lakshmana", "vibhishana", "hanuman"],
       "moves": [{ "char": "sita", "from": "ashoka_vatika", "to": "suvela", "mode": "walk" }],
@@ -775,7 +775,7 @@
       "source": "Yuddha Kanda, sargas 125–126"
     },
     {
-      "id": "reunion", "order": 72, "kanda": "yuddha", "location": "nandigram",
+      "id": "reunion", "fx": "petals", "order": 72, "kanda": "yuddha", "location": "nandigram",
       "title": "The brothers reunited",
       "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "kausalya", "kaikeyi", "sumitra"],
       "moves": [
@@ -789,7 +789,7 @@
       "source": "Yuddha Kanda, sarga 127"
     },
     {
-      "id": "coronation", "order": 73, "kanda": "yuddha", "location": "ayodhya",
+      "id": "coronation", "fx": "petals", "order": 73, "kanda": "yuddha", "location": "ayodhya",
       "title": "Rama is crowned",
       "present": ["rama", "sita", "lakshmana", "bharata", "shatrughna", "hanuman", "sugriva", "vibhishana", "vasishtha", "kausalya"],
       "moves": [
@@ -806,7 +806,7 @@
       "source": "Yuddha Kanda, sargas 127–128"
     },
     {
-      "id": "diwali", "celebrate": true, "order": 74, "kanda": "yuddha", "location": "ayodhya",
+      "id": "diwali", "fx": "fireworks", "celebrate": true, "order": 74, "kanda": "yuddha", "location": "ayodhya",
       "title": "Lamps for the homecoming: Diwali",
       "present": ["rama", "sita", "lakshmana", "bharata", "hanuman"],
       "text": "Valmiki describes Ayodhya overflowing with joy at Rama's return: roads sprinkled and strewn with flowers, banners on every rooftop, the whole city out to welcome him. Later tradition remembers that night with rows of lamps, and for many Hindus Diwali, the festival of lights, celebrates the day Rama came home. Today Ayodhya's Deepotsav lines the ghats of the Sarayu with lakhs of clay diyas, and families across India and around the world light lamps at their doors.",

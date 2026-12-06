@@ -119,6 +119,7 @@ events.forEach((e: any, i: number) => {
   }
   if (e.magic !== undefined && typeof e.magic !== 'boolean') err(`${where}: magic must be true/false`);
   if (e.celebrate !== undefined && typeof e.celebrate !== 'boolean') err(`${where}: celebrate must be true/false`);
+  if (e.fx !== undefined && !['battle', 'fire', 'petals', 'divine', 'sorrow', 'fireworks'].includes(e.fx)) err(`${where}: unknown fx ${e.fx}`);
   if (e.image) checkImage(where, e.image);
   if (e.carry) {
     if (!isToken(e.carry.char, 'carry')) { /* reported */ }

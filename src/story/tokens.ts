@@ -270,6 +270,17 @@ export class TokenLayer extends Container {
       g.stroke({ width: 5.5 * px, color: 0xd9bd85, cap: 'butt' });
     }
 
+    // journeys in progress glow: soft golden light under the line, like a lamp carried along the road
+    const live = [...this.live.values()].filter(l => l.pts.length > 1);
+    if (live.length) {
+      for (const l of live) polyline(g, l.pts);
+      g.stroke({ width: 18 * px, color: 0xffb347, alpha: 0.12, cap: 'round', join: 'round' });
+      for (const l of live) polyline(g, l.pts);
+      g.stroke({ width: 9 * px, color: 0xffc96b, alpha: 0.28, cap: 'round', join: 'round' });
+      for (const l of live) polyline(g, l.pts);
+      g.stroke({ width: 4 * px, color: 0xfff1c4, alpha: 0.55, cap: 'round', join: 'round' });
+    }
+
     // draw the focused character (else Rama) last so that journey sits on top
     const top = this.focus ?? 'rama';
     const ids = [...new Set([...this.trails.keys(), ...this.live.keys()])].sort((a, b) => (a === top ? 1 : b === top ? -1 : 0));

@@ -18,6 +18,7 @@ import { Fog } from './map/fog.ts';
 import { TERRAIN_NAME, type Terrain } from './map/terrain.ts';
 import { Sparkles } from './fx/sparkles.ts';
 import { Diyas } from './fx/diyas.ts';
+import { EventFx } from './fx/moments.ts';
 import { PathFinder } from './path.ts';
 import { Camera } from './camera.ts';
 import { fontsReady } from './fonts.ts';
@@ -34,7 +35,7 @@ async function main(): Promise<void> {
   const [map, geoLabels, content, sprites] = await Promise.all([loadMap(), loadGeoLabels(), loadContent(), loadSprites(), fontsReady()]);
   const t0 = performance.now();
 
-  // Layer order: terrain → rivers → borders → hover outline → labels & pins → fog → trails & figures → sparkles
+  // Layer order: terrain → rivers → borders → hover outline → labels & pins → fog → event light → diyas → trails & figures → event particles → sparkles
   const world = new Container();
   const boundaries = new BoundaryLayer(map.india, map.borders, map.states);
   const hover = createHoverMarker();
@@ -57,14 +58,15 @@ async function main(): Promise<void> {
   };
   const sparkles = new Sparkles();
   const diyas = new Diyas();
-  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, diyas, tokens, sparkles);
+  const fx = new EventFx();
+  world.addChild(renderTerrain(map), renderRivers(map.rivers), boundaries, hover, labels, fog, fx.under, diyas, tokens, fx.over, sparkles);
   app.stage.addChild(world);
   console.info(`map built in ${Math.round(performance.now() - t0)} ms`);
   document.getElementById('loading')?.remove();
 
   const camera = new Camera(world, app.canvas);
   const narrator = new Narrator();
-  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles, narrator });
+  const engine = new StoryEngine({ content, paths: new PathFinder(map.terrain), tokens, fog, camera, sparkles, fx, narrator });
   new StoryUI(content, engine, camera, narrator);
   // Diwali: light diyas around the place of any 'celebrate' event
   engine.onChange(() => {
@@ -122,6 +124,7 @@ async function main(): Promise<void> {
     tokens.update(z);
     sparkles.update(ticker.deltaMS, z);
     diyas.update(ticker.deltaMS, z);
+    fx.update(ticker.deltaMS, z);
     if (popup?.isOpen) popup.update();
   });
 

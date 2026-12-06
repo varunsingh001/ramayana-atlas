@@ -9,6 +9,7 @@ import type { PathFinder, Route } from '../path.ts';
 import type { Content, StoryEvent } from './content.ts';
 import { slotOffsets, type TokenLayer, type Trail } from './tokens.ts';
 import type { Sparkles } from '../fx/sparkles.ts';
+import type { EventFx } from '../fx/moments.ts';
 import type { Narrator } from '../audio/narrator.ts';
 import { haversineKm, polylineKm } from '../geo.ts';
 
@@ -31,6 +32,7 @@ export interface EngineDeps {
   fog: Fog;
   camera: Camera;
   sparkles: Sparkles;
+  fx: EventFx;
   narrator?: Narrator;
 }
 
@@ -216,6 +218,8 @@ export class StoryEngine {
     tokens.setCarry(null);
     tokens.setPushpaka(null);
     this.d.sparkles.setAura(null);
+    this.d.fx.setScene(null);
+    this.d.fx.setHeads(null);
     fog.visible = false;
   }
 
@@ -229,6 +233,8 @@ export class StoryEngine {
     tokens.setPushpaka(null);
     const cur = this.events[this.index];
     this.d.sparkles.setAura((cur?.magic || cur?.celebrate) ? [this.loc(cur.location)] : null);
+    this.d.fx.setHeads(null);
+    this.d.fx.setScene(cur ? this.loc(cur.location) : null, cur?.fx ?? null, !!cur?.celebrate);
 
     fog.clear();
     for (let k = 0; k <= this.index; k++) {
@@ -265,8 +271,9 @@ export class StoryEngine {
     // newly placed tokens fade in at their spot
     for (const p of e.place ?? []) tokens.pose(p.char, this.loc(p.at), slotsAfter.get(p.char)!, 0);
     tokens.setCarry(e.carry?.char ?? null);
-    const { sparkles } = this.d;
+    const { sparkles, fx } = this.d;
     sparkles.setAura(null);
+    fx.setScene(null);
     if (e.magic || e.celebrate) sparkles.burst(this.loc(e.location), 24, 40);
 
     fog.reveal(this.loc(e.location), REVEAL_AT_LOCATION);
@@ -293,6 +300,9 @@ export class StoryEngine {
     const longest = Math.max(0, ...moves.map(x => x.r.length));
     const ms = moves.length ? clamp(longest / SPEED, 1400, 4800) : 400;
     const vimanaLead = moves.find(x => x.m.mode === 'flight' && (x.m.char === 'rama' || x.m.char === 'ravana'));
+    // one glowing head per distinct route (a party travelling together shares one)
+    const heads = [...new Map(moves.filter(x => x.r.length).map(x => [`${x.m.from}>${x.m.to}:${x.m.mode}`, x.r])).values()];
+    if (!moves.length) fx.ripple(this.loc(e.location));
 
     if (moves.length && !e.build) await wait(350); // let the camera start moving first
     if (gen !== this.gen) return;
@@ -318,10 +328,15 @@ export class StoryEngine {
         const alpha = Math.min(1, t / 0.15, (1 - t) / 0.15);
         tokens.setPushpaka(r.at(t), { x: p1.x - p0.x, y: p1.y - p0.y }, lift, alpha);
       }
+      fx.setHeads(heads.map(r => r.at(t)));
       fog.commit();
     }, moves.length ? undefined : linear).done;
+    fx.setHeads(null);
     if (gen !== this.gen) return;
     tokens.setPushpaka(null);
+    // arrival: rings of light where journeys end, then the place's atmosphere
+    for (const r of heads) fx.ripple(r.at(1));
+    fx.setScene(this.loc(e.location), e.fx ?? null, !!e.celebrate);
 
     // tokens that stay put but share a location with arrivals slide into their new slot
     for (const [id, at] of after.pos) {

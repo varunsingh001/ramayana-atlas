@@ -1,5 +1,7 @@
 // Story content types + loader. Schema is enforced by tools/validate_content.ts.
 
+import type { FxTheme } from '../fx/moments.ts';
+
 export type Confidence = 'widely-accepted' | 'traditional' | 'speculative';
 export type MoveMode = 'walk' | 'chariot' | 'boat' | 'flight' | 'leap' | 'bridge';
 
@@ -37,6 +39,8 @@ export interface StoryEvent {
   magic?: boolean;
   /** A festival moment (Diwali): diyas are lit around the location. */
   celebrate?: boolean;
+  /** Atmosphere at the location once the event is reached (battle sparks, fire, petals, ...). */
+  fx?: FxTheme;
   /** Photo for this event's card (overrides the location's photo). */
   image?: PlaceImage;
 }
